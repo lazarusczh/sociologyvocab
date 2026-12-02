@@ -11,11 +11,13 @@
 // 下面是逐题明细（原始答案取交卷时作答，不看订正）。考试没有逐题数据，只出现在总览里。
 
 import type { ExportInput, ExportRecord } from './studentScoreExport';
-import { buildDetailRows, filterByScope } from './studentScoreExport';
+import { buildDetailRows, filterByScope, letterFromPercent } from './studentScoreExport';
 import { SYLLABUS_LABELS } from './syllabus';
 
 export interface PdfInput extends ExportInput {
   className: string;
+  /** 纸张方向：纵向（默认）/ 横向。横向更适合成绩总览的宽表。 */
+  orientation?: 'portrait' | 'landscape';
 }
 
 const KIND_TEXT: Record<ExportRecord['kind'], string> = {
@@ -70,7 +72,6 @@ body {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
-@page { size: A4; margin: 12mm 12mm 14mm; }
 
 .toolbar {
   position: fixed; right: 14px; top: 14px; z-index: 99;
@@ -194,6 +195,7 @@ th, td { text-align: left; vertical-align: top; word-break: break-word; }
   text-align: center; color: var(--steel); font-size: 9.5pt;
 }
 .foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 8pt; color: var(--stone); }
+.foot-note { margin: 6px 0 0; font-size: 8pt; color: var(--stone); line-height: 1.5; }
 
 @media print {
   .toolbar { display: none !important; }
@@ -207,6 +209,8 @@ function overviewRow(r: ExportRecord): string {
   const bonus = r.bonus ? `+${r.bonus}` : '0';
   const card = r.cardBonus ? `+${r.cardBonus}` : '0';
   const syl = r.syllabus ? (SYLLABUS_LABELS[r.syllabus] ?? r.syllabus) : '';
+  // 考试用试卷自带的分数线等第；作业 / 测验没有官方等第，导出时按百分比补算
+  const grade = r.grade ?? letterFromPercent(r.percent);
   return `<tr>
     <td class="no">${esc(dayOf(r.date))}</td>
     <td><span class="tag ${KIND_CLASS[r.kind]}">${KIND_TEXT[r.kind]}</span></td>
@@ -218,7 +222,7 @@ function overviewRow(r: ExportRecord): string {
     <td class="num final">${num(r.final)}</td>
     <td class="num">${r.full || '—'}</td>
     <td class="num">${r.percent == null ? '—' : `${r.percent}%`}</td>
-    <td class="num">${r.grade ? esc(r.grade) : ''}</td>
+    <td class="num">${grade ? esc(grade) : ''}</td>
   </tr>`;
 }
 
@@ -255,6 +259,7 @@ function recordPage(
   const penalty = r.penalty ? `−${r.penalty}` : '0';
   const bonus = r.bonus ? `+${r.bonus}` : '0';
   const card = r.cardBonus ? `+${r.cardBonus}` : '0';
+  const grade = r.grade ?? letterFromPercent(r.percent);
   const noDetailNote = !withDetail
     ? '本次导出为仅分数记录，未包含逐题明细。'
     : (r.kind === 'paper' ? '考试只有分数记录，没有逐题作答数据。' : '这份卷子没有可展示的逐题数据。');
@@ -274,14 +279,14 @@ function recordPage(
       <div class="cell"><span>加分卡加分</span><strong class="${r.cardBonus ? 'pos' : ''}">${card}</strong></div>
       <div class="cell final"><span>最终结算分</span><strong>${num(r.final)} / ${r.full || '—'}</strong></div>
       <div class="cell"><span>百分比</span><strong>${r.percent == null ? '—' : `${r.percent}%`}</strong></div>
-      ${r.grade ? `<div class="cell"><span>等第</span><strong>${esc(r.grade)}</strong></div>` : ''}
+      ${grade ? `<div class="cell"><span>等第</span><strong>${esc(grade)}</strong></div>` : ''}
     </div>
     ${rows.length ? `<p class="record-note">原始答案取交卷时的作答，不使用订正后的答案；对错按题目快照判定。</p>${detailTable(rows)}` : `
       <div class="score-hero">
         <div class="main"><strong>${num(r.final)}</strong><span>/ ${r.full || '—'} 分</span></div>
         <div class="side">
           <span class="pct">${r.percent == null ? '—' : `${r.percent}%`}</span>
-          ${r.grade ? `<span class="grade">${esc(r.grade)}</span>` : ''}
+          ${grade ? `<span class="grade">${esc(grade)}</span>` : ''}
           <span class="which">${KIND_TEXT[r.kind]}</span>
         </div>
       </div>
@@ -294,7 +299,7 @@ export function buildStudentScoresPdfHtml(
   input: PdfInput,
   opts: { autoPrint?: boolean } = {},
 ): { html: string; records: number; details: number } {
-  const { studentName, email, className, records, quizzes, subs, scope, detail } = input;
+  const { studentName, email, className, records, quizzes, subs, scope, detail, orientation = 'portrait' } = input;
   const scoped = filterByScope(records, scope);
   const wantDetail = detail === 'detail' && scope !== 'paper';
   const allDetailRows = wantDetail
@@ -341,7 +346,9 @@ export function buildStudentScoresPdfHtml(
 <head>
 <meta charset="utf-8">
 <title>${esc(title)}</title>
-<style>${CSS}</style>
+<style>${CSS}
+@page { size: A4 ${orientation}; margin: 12mm 12mm 14mm; }
+</style>
 </head>
 <body>
   <div class="toolbar">
@@ -357,6 +364,7 @@ export function buildStudentScoresPdfHtml(
       <span class="chip">范围：${SCOPE_TEXT[scope]}</span>
       <span class="chip">${scope === 'paper' ? '仅分数记录' : (wantDetail ? '分数 + 逐题明细' : '仅分数记录')}</span>
       <span class="chip">${scoped.length} 条记录</span>
+      <span class="chip">A4 ${orientation === 'landscape' ? '横向' : '纵向'}</span>
     </div>
   </header>
 
@@ -372,6 +380,10 @@ export function buildStudentScoresPdfHtml(
     <span class="hint">最终结算分 = 原始分 − 迟交罚分 + 订正加分 + 加分卡加分（最低 0、最高满分）</span>
   </div>
   ${overview}
+  <p class="foot-note">
+    等第口径：考试按该次分数线；作业 / 测验没有官方等第，按百分比换算
+    （90 / 80 / 70 / 60 / 50 / 40 → A* / A / B / C / D / E，其余 U）。
+  </p>
 
   ${recordBlocks}
 
@@ -391,13 +403,32 @@ export function buildStudentScoresPdfHtml(
   return { html, records: scoped.length, details: allDetailRows.length };
 }
 
+/**
+ * 打印页的数据前缀：先把整份 HTML 写进新窗口的 `window.name`，再把它导航到
+ * `print.html`，由那个页面把内容写回自己并打印。
+ *
+ * 为什么不直接 `window.open('')` 再 document.write（旧做法）：
+ * 那个窗口的地址是 `about:blank`，Chrome 打印时页脚左下角显示的正是文档地址，
+ * 于是导出的 PDF 页脚会印成 "about:blank"。导航到站点自己的静态页之后，
+ * 页脚显示的就是站点地址；`print.html` 里再 `history.replaceState` 到站点根，
+ * 连 `/print.html` 这段也去掉。
+ */
+const PRINT_PAYLOAD_PREFIX = 'ss-print:';
+
 export function printStudentScoresPdf(input: PdfInput): { records: number; details: number } {
   const { html, records, details } = buildStudentScoresPdfHtml(input);
   const w = window.open('', '_blank');
   if (!w) throw new Error('浏览器拦截了新窗口，请允许本站弹窗后重试');
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
-  w.focus();
+  try {
+    // window.name 在同一标签页跨导航保留，且没有 sessionStorage 的 5MB 配额
+    w.name = PRINT_PAYLOAD_PREFIX + html;
+    w.location.replace(new URL('print.html', document.baseURI).href);
+  } catch {
+    // 兜底：与旧实现一致（页脚仍会显示 about:blank，但导出不受影响）
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+  }
   return { records, details };
 }

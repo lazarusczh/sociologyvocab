@@ -85,6 +85,7 @@ export default function StudentScorePanel() {
   const [kindFilter, setKindFilter] = useState<'all' | RecordKind>('all');
   const [exportScope, setExportScope] = useState<ExportScope>('all');
   const [exportDetail, setExportDetail] = useState<ExportDetail>('score');
+  const [exportOrientation, setExportOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [exportMsg, setExportMsg] = useState('');
 
   const load = useCallback(async () => {
@@ -286,6 +287,7 @@ export default function StudentScorePanel() {
         subs,
         scope: exportScope,
         detail: exportDetail,
+        orientation: exportOrientation,
       });
       setExportMsg(
         `已打开 PDF 打印视图（${res.records} 条记录${res.details ? `、${res.details} 条逐题明细` : ''}），请在打印窗口选择「另存为 PDF」。`,
@@ -460,6 +462,27 @@ export default function StudentScorePanel() {
                 </button>
               </div>
             )}
+            <div className="tag-filter" style={{ marginTop: '0.4rem' }}>
+              <span className="muted" style={{ fontSize: '0.85rem', alignSelf: 'center' }}>PDF 纸张：</span>
+              <button
+                className={exportOrientation === 'portrait' ? 'active' : ''}
+                onClick={() => {
+                  setExportOrientation('portrait');
+                  setExportMsg('');
+                }}
+              >
+                纵向
+              </button>
+              <button
+                className={exportOrientation === 'landscape' ? 'active' : ''}
+                onClick={() => {
+                  setExportOrientation('landscape');
+                  setExportMsg('');
+                }}
+              >
+                横向
+              </button>
+            </div>
             <div className="row" style={{ marginTop: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <button className="primary" onClick={doExportPdf} disabled={scopedCount === 0}>
                 导出 PDF（{scopedCount} 条）
@@ -476,7 +499,9 @@ export default function StudentScorePanel() {
               </span>
             </div>
             <p className="muted" style={{ fontSize: '0.8rem', margin: '0.45rem 0 0' }}>
-              PDF 走浏览器打印：打开后把打印目标改成「另存为 PDF」即可。导出范围与表格当前筛选无关；Excel 另附「说明」表写清各列口径。
+              PDF 走浏览器打印：打开后把打印目标改成「另存为 PDF」即可。导出范围与表格当前筛选无关；
+              等第一列中，考试按该次分数线，作业 / 测验按百分比换算（90/80/70/60/50/40 → A*/A/B/C/D/E，其余 U，导出时补算）。
+              横向只影响 PDF；Excel 另附「说明」表写清各列口径。
             </p>
           </div>
 

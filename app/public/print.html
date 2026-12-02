@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>学生成绩单</title>
+</head>
+<!--
+  打印载体页（成绩单导出用）。
+  成绩查询页会先把整份成绩单 HTML 写进新窗口的 window.name（前缀 ss-print:），
+  再把那个窗口导航到这里；本页取回内容、写回自己并让内容里的脚本触发打印。
+
+  这样做的唯一目的：Chrome 打印时页脚左下角显示的是「文档地址」。
+  旧的 window.open('') + document.write 方案里那个地址是 about:blank，会被印进 PDF。
+  本页再 replaceState 到站点根，页脚就只显示站点地址（9699vocab.cn）。
+
+  注意：必须等本页 load 之后再 document.open/write。在解析过程中就写，原页面的
+  剩余标记会被继续解析，结果是把载体页的 body 又并回成绩单里。
+-->
+<body style="margin:0;padding:24px;font:14px/1.6 'Microsoft YaHei',-apple-system,sans-serif;color:#5D6C7B">
+<p id="msg" hidden>没有可打印的内容。请回到「学生管理 → 成绩查询」重新导出。</p>
+<script>
+(function () {
+  var PREFIX = 'ss-print:';
+  window.addEventListener('load', function () {
+    var raw = '';
+    try { raw = window.name || ''; } catch (e) { raw = ''; }
+    window.name = '';
+    if (raw.lastIndexOf(PREFIX, 0) !== 0) {
+      var msg = document.getElementById('msg');
+      if (msg) msg.hidden = false;
+      return;
+    }
+    var payload = raw.slice(PREFIX.length);
+    // 让打印页脚显示站点地址而不是「/print.html」；同源才行，失败就保持原样
+    try { history.replaceState(null, '', location.origin + '/'); } catch (e) {}
+    document.open();
+    document.write(payload);
+    document.close();
+  });
+})();
+</script>
+</body>
+</html>

@@ -73,6 +73,23 @@ const timeOf = (iso: string | null): string => {
 
 const orBlank = (v: number | null): number | string => (v == null ? '' : v);
 
+/**
+ * 百分比 → 字母等第，仅用于**导出时**给作业 / 测验补算：
+ * 网站上作业与测验没有官方等第（等第由学校在 ManageBac 按登分结果算），
+ * 而试卷本身有分数线等第 —— 调用方应优先用记录自带的 `grade`。
+ * 分档与 `lib/score.ts` 的 `SCHOOL_PCT` 一致：90 / 80 / 70 / 60 / 50 / 40。
+ */
+export function letterFromPercent(percent: number | null): string | null {
+  if (percent == null || !Number.isFinite(percent)) return null;
+  if (percent >= 90) return 'A*';
+  if (percent >= 80) return 'A';
+  if (percent >= 70) return 'B';
+  if (percent >= 60) return 'C';
+  if (percent >= 50) return 'D';
+  if (percent >= 40) return 'E';
+  return 'U';
+}
+
 export function filterByScope(records: ExportRecord[], scope: ExportScope): ExportRecord[] {
   return scope === 'all' ? records : records.filter((r) => r.kind === scope);
 }
@@ -93,7 +110,7 @@ export function buildScoreRows(records: ExportRecord[], studentName: string, ema
     加分卡加分: r.cardBonus,
     最终结算分: orBlank(r.final),
     '百分比(%)': orBlank(r.percent),
-    等第: r.grade ?? '',
+    等第: r.grade ?? letterFromPercent(r.percent) ?? '',
     说明: r.note,
   }));
 }
@@ -248,6 +265,7 @@ export function exportStudentScoresXlsx(input: ExportInput): { records: number; 
     ['迟交罚分', '表中为负数，表示从原始分中扣除。'],
     ['原始答案', '逐题明细取交卷当时提交的作答，不使用订正后的答案；对错按题目快照判定。'],
     ['考试', '考试只有分数记录，没有逐题作答数据；百分比按该次组卷的分数线折算。'],
+    ['等第', '考试按该次分数线；作业 / 测验没有官方等第，按百分比 90/80/70/60/50/40 换算为 A*/A/B/C/D/E/U（导出时补算）。'],
     ['日期', '作业 / 测验取交卷时间；考试取组卷创建日期（组卷没有单独的考试日期字段）。'],
     ['范围', '导出按所选范围（全部 / 作业 / 测验 / 考试），与页面上表格的筛选无关。'],
   ];
