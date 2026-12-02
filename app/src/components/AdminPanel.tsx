@@ -10,6 +10,8 @@ import Grouper from './Grouper';
 import PaperResults from './PaperResults';
 import AiGatePanel from './AiGatePanel';
 import OcrMarkPanel from './OcrMarkPanel';
+import StudentScorePanel from './StudentScorePanel';
+import ScoreAlertBanner from './ScoreAlertBanner';
 
 // 教师后台（仅教师版显示）。导航两种形态，按视口宽度自动切换：
 //   · 宽屏（≥1100px）：**左侧栏**（组名当分区标题、页平铺列出）—— 与多数站点后台一致；
@@ -20,7 +22,7 @@ import OcrMarkPanel from './OcrMarkPanel';
 // 位置记忆：localStorage 记住「上次所在的组」与「每组上次所在的页」；记忆失效时回退到该组第一项。
 
 type TabKey =
-  | 'check' | 'classes' | 'quiz' | 'grouper' | 'results' | 'defreview'
+  | 'check' | 'classes' | 'scores' | 'quiz' | 'grouper' | 'results' | 'defreview'
   | 'aigate' | 'ocr' | 'vocab' | 'logic' | 'import';
 
 type GroupKey = 'task' | 'student' | 'content';
@@ -46,6 +48,7 @@ const GROUPS: GroupDef[] = [
     tabs: [
       { key: 'check', label: '打卡核验' },
       { key: 'classes', label: '班级管理' },
+      { key: 'scores', label: '成绩查询' },
       { key: 'aigate', label: 'AI 门禁' },
     ],
   },
@@ -73,6 +76,7 @@ const PAGE_HINT: Record<TabKey, string> = {
   results: '回访已保存的试卷、登记卷面分并换算百分制，可同步 ManageBac。',
   check: '查看打卡与掌握度统计，可按班级筛选。',
   classes: '建立班级、给学生分班，并绑定 ManageBac 成绩册与导入名单。',
+  scores: '按学生账户查询过往作业、测验与考试的分数记录（只读）。',
   aigate: '暂停或放行学生的 AI 问答（教师与开发者始终放行）。',
   vocab: '维护词条、释义与可接受答案；编辑后需发布才同步给学生。',
   logic: '维护词条间的逻辑关系（上下位 / 并列 / 相反）与图谱。',
@@ -152,6 +156,7 @@ export default function AdminPanel() {
     <>
       {tab === 'check' && <TeacherCheckPanel />}
       {tab === 'classes' && <ClassManager />}
+      {tab === 'scores' && <StudentScorePanel />}
       {tab === 'quiz' && <QuizManager />}
       {tab === 'grouper' && <Grouper onOpenResults={() => goTab('results')} />}
       {tab === 'results' && <PaperResults />}
@@ -175,6 +180,10 @@ export default function AdminPanel() {
       {/* 标题。不放面包屑（2026-09-15 教师决定）：宽屏由侧栏表明位置；窄屏两级药丸都在屏幕上
           且各自有选中态，面包屑只会是重复信息。 */}
       <h1 style={{ margin: '0 0 0.9rem' }}>教师后台</h1>
+
+      {/* 学生订正 / 用加分卡后的「需更新分数」提醒。放在外壳里，任意后台页都能看到；
+          多条提醒只显示一条，确认后自动换下一条。 */}
+      <ScoreAlertBanner />
 
       {wide ? (
         /* ============ 宽屏：左侧栏（与多数站点后台一致） ============ */

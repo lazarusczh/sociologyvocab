@@ -620,6 +620,16 @@ export async function listQuizzes(): Promise<Quiz[]> {
   return (data ?? []) as Quiz[];
 }
 
+// 教师端横幅用：只要卷的标识与标题，不拉 questions 快照（每次轮询都拉整卷太重）。
+export async function listQuizBriefs(): Promise<{ id: string; title: string; created_at: string }[]> {
+  const { data, error } = await supabase
+    .from('quizzes')
+    .select('id,title,created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as { id: string; title: string; created_at: string }[];
+}
+
 // 教师删除试卷（连带级联删除交卷记录）
 export async function deleteQuiz(quizId: string): Promise<void> {
   const { error } = await supabase.from('quizzes').delete().eq('id', quizId);
@@ -664,6 +674,19 @@ export async function listMySubmissions(userId: string): Promise<{ sub: QuizSubm
   const { data: quizzes } = await supabase.from('quizzes').select('*').in('id', quizIds);
   const quizMap = new Map(((quizzes ?? []) as Quiz[]).map((q) => [q.id, q]));
   return list.map((sub) => ({ sub, quiz: quizMap.get(sub.quiz_id) ?? null }));
+}
+
+// 教师按学生账户查看其全部已交卷记录（成绩查询页用）
+// 与 listMySubmissions 同一口径（status = submitted），但 user_id 是教师指定的人，不依赖 RLS 的「本人」条件。
+export async function listSubmissionsByUser(userId: string): Promise<QuizSubmission[]> {
+  const { data, error } = await supabase
+    .from('quiz_submissions')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('status', 'submitted')
+    .order('submitted_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as QuizSubmission[];
 }
 
 // ---- 题库 / mark scheme（组卷器数据底座，2026-09-05）----
@@ -1289,4 +1312,120 @@ export async function latestMbWriteLogs(quizIds: string[]): Promise<Record<strin
     }
   }
   return out;
+}
+
+// ============================================================================
+// 「订正 / 加分卡 → 需重新登分」横幅（db-migration-score-alerts.sql）
+//
+// 与 mb_write_log 的区别：那张表要求教师先用过站内登分；教师用油猴手动粘贴时
+// 永远是空的（2026-12-02 实测 0 行）。这里改成看学生侧事件 + 教师手动确认。
+// ============================================================================
+
+export interface ScoreAckRow {
+  quiz_id: string;
+  /** { "<user_id>": "c" | "b" | "cb" } */
+  events: Record<string, string>;
+  acked_by: string | null;
+  acked_at: string;
+}
+
+/** 横幅判定只需这几个字段，不拉 answers（交卷记录会一年年增长）。 */
+export interface ScoreAlertSubRow {
+  quiz_id: string;
+  user_id: string;
+  name: string | null;
+  status: string;
+  score: number;
+  grading: { bonus?: number; card_bonus?: number } | null;
+  correction: { submitted_at?: string | null } | null;
+}
+
+/** 按卷取所有已交卷记录的精简字段（仅教师可读，RLS 与单卷查看一致）。 */
+export async function listScoreAlertSubs(quizIds: string[]): Promise<ScoreAlertSubRow[]> {
+  if (quizIds.length === 0) return [];
+  const out: ScoreAlertSubRow[] = [];
+  const CHUNK = 100;
+  const PAGE = 500; // 服务端默认单次最多 1000 行；分页防止卷多时被静默截断
+  for (let i = 0; i < quizIds.length; i += CHUNK) {
+    const chunk = quizIds.slice(i, i + CHUNK);
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from('quiz_submissions')
+        .select('quiz_id,user_id,name,status,score,grading,correction')
+        .in('quiz_id', chunk)
+        .eq('status', 'submitted')
+        .order('id', { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      const rows = (data ?? []) as ScoreAlertSubRow[];
+      out.push(...rows);
+      if (rows.length < PAGE) break;
+    }
+  }
+  return out;
+}
+
+/** 加分卡使用流水（kind = bonus，ref = quiz id）；用于排序与首次上线的时间回看。 */
+export async function listBonusCardUses(
+  quizIds: string[],
+): Promise<{ user_id: string; ref: string; created_at: string }[]> {
+  if (quizIds.length === 0) return [];
+  const out: { user_id: string; ref: string; created_at: string }[] = [];
+  const CHUNK = 100;
+  const PAGE = 500;
+  for (let i = 0; i < quizIds.length; i += CHUNK) {
+    const chunk = quizIds.slice(i, i + CHUNK);
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from('card_uses')
+        .select('user_id,ref,created_at')
+        .eq('kind', 'bonus')
+        .in('ref', chunk)
+        .order('id', { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      const rows = (data ?? []) as { user_id: string; ref: string; created_at: string }[];
+      out.push(...rows);
+      if (rows.length < PAGE) break;
+    }
+  }
+  return out;
+}
+
+/** 每卷的「我已更新」确认记录（没有记录的卷不出现在结果里）。 */
+export async function listScoreAcks(quizIds: string[]): Promise<Record<string, ScoreAckRow>> {
+  if (quizIds.length === 0) return {};
+  const out: Record<string, ScoreAckRow> = {};
+  const CHUNK = 100;
+  for (let i = 0; i < quizIds.length; i += CHUNK) {
+    const chunk = quizIds.slice(i, i + CHUNK);
+    const { data, error } = await supabase
+      .from('mb_score_ack')
+      .select('*')
+      .in('quiz_id', chunk);
+    if (error) throw error;
+    for (const row of (data ?? []) as ScoreAckRow[]) out[row.quiz_id] = row;
+  }
+  return out;
+}
+
+/**
+ * 教师点「我已更新」：把当下的签名快照写进确认表。
+ *
+ * ⚠ 语义是「ManageBac 现在与站内一致了」，所以 events 要覆盖该卷**所有**已发生事件
+ *   的答卷（含加分为 0 的），否则日后重判抬高 bonus 时会误报。
+ * ⚠ 若确认期间又有学生完成订正，它的签名不在这次快照里 ⇒ 刷新后仍会提醒，不会漏。
+ */
+export async function ackScoreAlerts(quizId: string, events: Record<string, string>): Promise<void> {
+  const { data: auth } = await supabase.auth.getUser();
+  const { error } = await supabase.from('mb_score_ack').upsert(
+    {
+      quiz_id: quizId,
+      events,
+      acked_by: auth?.user?.id ?? null,
+      acked_at: new Date().toISOString(),
+    },
+    { onConflict: 'quiz_id' },
+  );
+  if (error) throw error;
 }

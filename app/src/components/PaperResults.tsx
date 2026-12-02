@@ -8,7 +8,7 @@ import {
   type GrouperRunRow, type GrouperRunScore, type MsSectionRow, type MbTaskLinkRow,
 } from '../lib/cloud';
 import { maskEmail } from '../lib/shuffle';
-import { bandLinear, buildRows, type RowSpec, type ThresholdRows } from '../lib/score';
+import { bandLinear, buildRows, gradeOf, type RowSpec } from '../lib/score';
 import { asGrade, GRADE_OPTIONS, inferGrade, type Grade } from '../lib/mbSync';
 import { copyText } from '../lib/clipboard';
 import type { AssembleSlot, BankItem } from '../lib/grouper';
@@ -23,15 +23,7 @@ const modeLabel = (r: Pick<GrouperRunRow, 'mode' | 'template_label'>) =>
   r.mode === 'template' ? (r.template_label ?? '真题模板') : (r.template_label ?? (r.mode === 'single' ? '单题布置' : '目标凑分'));
 
 // 原始分 → 等第（A* 未填时落到 A* 区间内只给 A，避免误判）
-function gradeOf(raw: number, t: ThresholdRows, aStar: number | null): string {
-  if (aStar != null && raw >= aStar) return 'A*';
-  if (raw >= t.A) return 'A';
-  if (raw >= t.B) return 'B';
-  if (raw >= t.C) return 'C';
-  if (raw >= t.D) return 'D';
-  if (raw >= t.E) return 'E';
-  return 'U';
-}
+// 已收敛到 `lib/score.ts` 的 gradeOf，成绩查询页共用同一份口径。
 
 interface ClassRow {
   id: string;

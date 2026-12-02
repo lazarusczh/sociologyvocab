@@ -62,6 +62,17 @@ export function buildRows(t: ThresholdRows, fullRaw: number, aStar: number | nul
   return rows;
 }
 
+/** 原始分 → 等第（A* 未填时落到 A* 区间内只给 A，避免误判） */
+export function gradeOf(raw: number, t: ThresholdRows, aStar: number | null): string {
+  if (aStar != null && raw >= aStar) return 'A*';
+  if (raw >= t.A) return 'A';
+  if (raw >= t.B) return 'B';
+  if (raw >= t.C) return 'C';
+  if (raw >= t.D) return 'D';
+  if (raw >= t.E) return 'E';
+  return 'U';
+}
+
 /** 档内线性插值：E = S_lo + (S_hi−S_lo)/(R_hi−R_lo) × (raw−R_lo)，越界封顶/封底 */
 export function bandLinear(raw: number, fullRaw: number, rows: RowSpec[]): number | null {
   if (raw <= 0) return 0;

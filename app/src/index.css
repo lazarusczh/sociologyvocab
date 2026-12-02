@@ -1925,3 +1925,23 @@ textarea { resize: vertical; min-height: 80px; }
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -0.05; }
 }
+
+/* 「需更新分数」横幅（教师后台任意页顶部）。
+   底色用警示黄而不是主色蓝：它是待办，不是主行动；主行动是右侧的「我已更新」。 */
+.score-alert {
+  border-left: 4px solid var(--c-warning);
+  background: var(--c-warning-bg);
+  padding: 0.9rem 1.2rem;
+}
+.score-alert__main {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.score-alert__body { flex: 1; min-width: 12rem; }
+.score-alert__title { font-weight: 600; color: var(--c-warning-ink); line-height: 1.5; }
+.score-alert__names { margin-top: 0.3rem; font-size: 0.85rem; }
+.score-alert__more { margin-top: 0.2rem; font-size: 0.8rem; }
+.score-alert__err { margin-top: 0.3rem; font-size: 0.8rem; color: var(--danger); }
