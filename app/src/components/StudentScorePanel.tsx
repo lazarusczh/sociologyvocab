@@ -6,6 +6,7 @@ import {
   listQuizzes,
   listStaffIds,
   listSubmissionsByUser,
+  listAnswerEvents,
   type ClassMbRow,
   type GrouperRunRow,
 } from '../lib/cloud';
@@ -17,6 +18,7 @@ import { SYLLABUS_LABELS } from '../lib/syllabus';
 import {
   exportStudentScoresXlsx,
   filterByScope,
+  type AnswerEvent,
   type ExportDetail,
   type ExportRecord,
   type ExportScope,
@@ -80,6 +82,7 @@ export default function StudentScorePanel() {
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>('');
   const [subs, setSubs] = useState<QuizSubmission[]>([]);
+  const [answerEvents, setAnswerEvents] = useState<Record<string, AnswerEvent[]>>({});
   const [subsLoading, setSubsLoading] = useState(false);
   const [subsError, setSubsError] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | RecordKind>('all');
@@ -136,14 +139,54 @@ export default function StudentScorePanel() {
     if (!selectedId) {
       setSubs([]);
       setSubsError('');
+      setAnswerEvents({});
       return;
     }
     setSubsLoading(true);
     setSubsError('');
     setSubs([]);
+    setAnswerEvents({});
     listSubmissionsByUser(selectedId)
-      .then((rows) => {
-        if (!cancelled) setSubs(rows);
+      .then(async (rows) => {
+        if (cancelled) return;
+        setSubs(rows);
+        // 逐题事件只有「旧版格式的答卷」用得上（题目快照被重建过时靠它还原明细）。
+        // 每份答卷单独取「交卷前后几分钟」的窗口：整段范围一次取会被 2000 条上限截断。
+        const dated = rows
+          .filter((s) => s.submitted_at)
+          .map((s) => ({ submissionId: s.id, date: s.submitted_at }));
+        if (dated.length === 0) return;
+        try {
+          const perRecord = await Promise.all(
+            dated.map(async (d) => {
+              const t = new Date(d.date as string).getTime();
+              if (Number.isNaN(t)) return [];
+              const evs = await listAnswerEvents(
+                selectedId,
+                new Date(t - 180000).toISOString(),
+                new Date(t + 15000).toISOString(),
+              );
+              return evs.map((e) => ({
+                itemId: e.item_id,
+                mode: e.mode,
+                correct: e.correct,
+                answeredAt: e.answered_at,
+                submissionId: d.submissionId,
+                date: d.date,
+              }));
+            }),
+          );
+          if (cancelled) return;
+          const flat = perRecord.flat();
+          const bySub: Record<string, AnswerEvent[]> = {};
+          for (const e of flat) {
+            const { submissionId, itemId, mode, correct, answeredAt } = e;
+            (bySub[submissionId] ??= []).push({ itemId, mode, correct, answeredAt });
+          }
+          setAnswerEvents(bySub);
+        } catch {
+          if (!cancelled) setAnswerEvents({});
+        }
       })
       .catch((e: Error) => {
         if (!cancelled) setSubsError(e.message || '读取交卷记录失败');
@@ -288,6 +331,7 @@ export default function StudentScorePanel() {
         scope: exportScope,
         detail: exportDetail,
         orientation: exportOrientation,
+        answerEvents,
       });
       setExportMsg(
         `已打开 PDF 打印视图（${res.records} 条记录${res.details ? `、${res.details} 条逐题明细` : ''}），请在打印窗口选择「另存为 PDF」。`,
@@ -312,6 +356,7 @@ export default function StudentScorePanel() {
         subs,
         scope: exportScope,
         detail: exportDetail,
+        answerEvents,
       });
       setExportMsg(
         `已导出 ${res.records} 条分数记录${res.details ? `、${res.details} 条逐题明细` : ''}。`,

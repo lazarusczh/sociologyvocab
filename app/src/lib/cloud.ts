@@ -689,6 +689,29 @@ export async function listSubmissionsByUser(userId: string): Promise<QuizSubmiss
   return (data ?? []) as QuizSubmission[];
 }
 
+// 某学生在一段时间内的逐题作答事件（交卷时由客户端写入 xp_events）。
+// 用途：个别早期作业的题目快照在交卷后被重建，旧答案对不上新题目；
+// 这些事件保留了交卷当时的题型与对错，是还原逐题明细的唯一可靠来源。
+// 读取权限：xp_events 的 RLS 允许教师 / 开发者读全部（xp_events_read_staff）。
+export async function listAnswerEvents(
+  userId: string,
+  fromIso: string,
+  toIso: string,
+): Promise<{ item_id: string; mode: string; correct: boolean; answered_at: string }[]> {
+  const { data, error } = await supabase
+    .from('xp_events')
+    .select('item_id, mode, correct, answered_at')
+    .eq('user_id', userId)
+    .eq('kind', 'answer')
+    .gte('answered_at', fromIso)
+    .lte('answered_at', toIso)
+    .order('answered_at', { ascending: true })
+    .order('id', { ascending: true })
+    .limit(2000);
+  if (error) throw error;
+  return (data ?? []) as { item_id: string; mode: string; correct: boolean; answered_at: string }[];
+}
+
 // ---- 题库 / mark scheme（组卷器数据底座，2026-09-05）----
 export interface QbRow {
   qid: string;

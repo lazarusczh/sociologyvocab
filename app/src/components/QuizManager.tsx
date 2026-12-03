@@ -518,10 +518,29 @@ export default function QuizManager() {
       syllabus: activeSyllabus,
     };
     if (draft.kind === 'homework') saveDefaultPercents(draft.latePercents);
+
+    // 已有交卷的卷子：保存设置时**不重建题目快照**。
+    // 早期做法是每次保存都按当前勾选的题型重新生成题目，导致历史答卷的 answers
+    // 与题目对不上（2026-11-08「A2 Globalisation #1」的逐题明细因此全部错乱，
+    // 只能靠交卷时的 xp_events 还原）。要换题就新建或「另存为补交卷」。
+    const originalQuiz = editingId ? quizzes.find((q) => q.id === editingId) : undefined;
+    const submittedCount = editingId ? (submissionCounts[editingId] ?? 0) : 0;
+    const keepSnapshot = Boolean(originalQuiz) && submittedCount > 0;
+    if (originalQuiz && keepSnapshot) {
+      payload.questions = originalQuiz.questions;
+      payload.question_count = totalPoints(originalQuiz.questions);
+      payload.question_types = [...new Set(originalQuiz.questions.map((q) => q.type))]
+        .sort((a, b) => ALL_TYPES.indexOf(a) - ALL_TYPES.indexOf(b));
+    }
+
     try {
       if (editingId) {
         await updateQuiz(editingId, payload);
-        setMsg(`已保存「${draft.title.trim()}」的修改`);
+        setMsg(
+          keepSnapshot
+            ? `已保存「${draft.title.trim()}」的设置；该卷已有 ${submittedCount} 份答卷，题目保持不变（要换题请新建或「另存为补交卷」）`
+            : `已保存「${draft.title.trim()}」的修改`,
+        );
       } else {
         const code = await createQuiz({ ...payload, created_by: authUser?.id ?? null });
         setMsg(`已创建「${draft.title.trim()}」，密码：${code}（请告知学生）`);

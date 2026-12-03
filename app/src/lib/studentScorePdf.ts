@@ -11,7 +11,7 @@
 // 下面是逐题明细（原始答案取交卷时作答，不看订正）。考试没有逐题数据，只出现在总览里。
 
 import type { ExportInput, ExportRecord } from './studentScoreExport';
-import { buildDetailRows, filterByScope, letterFromPercent } from './studentScoreExport';
+import { buildDetailRows, countDetailRows, filterByScope, letterFromPercent } from './studentScoreExport';
 import { SYLLABUS_LABELS } from './syllabus';
 
 export interface PdfInput extends ExportInput {
@@ -178,10 +178,11 @@ th, td { text-align: left; vertical-align: top; word-break: break-word; }
   font-size: 7.5pt; color: var(--steel); font-weight: 700; background: var(--soft);
   padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap;
 }
-.detail td { font-size: 8.5pt; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.detail td { font-size: 8pt; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .detail tr { break-inside: avoid; }
 .detail tr.ok td { background: #F7FCF8; }
 .detail tr.bad td { background: #FFF8F9; }
+.detail tr.note td { background: var(--warning-bg); color: var(--warning); font-size: 9pt; }
 .detail .no { color: var(--stone); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .detail .verdict { font-weight: 700; white-space: nowrap; }
 .detail .verdict.ok { color: var(--success); }
@@ -228,6 +229,10 @@ function overviewRow(r: ExportRecord): string {
 
 function detailTable(rows: Record<string, string | number>[]): string {
   const body = rows.map((row) => {
+    // 旧版交卷格式的答卷只给一行说明（见 studentScoreExport 的 LEGACY_DETAIL_NOTE）
+    if (row['判定'] === '—') {
+      return `<tr class="note"><td colspan="7">${esc(row['题干'])}</td></tr>`;
+    }
     const ok = row['判定'] === '对';
     return `<tr class="${ok ? 'ok' : 'bad'}">
       <td class="no">${esc(row['题号'])}</td>
@@ -239,7 +244,11 @@ function detailTable(rows: Record<string, string | number>[]): string {
       <td class="verdict ${ok ? 'ok' : 'bad'}">${ok ? '对' : '错'}</td>
     </tr>`;
   }).join('');
-  return `<table class="detail">
+  return `<table class="detail" style="table-layout:fixed">
+    <colgroup>
+      <col style="width:32px"><col style="width:44px"><col style="width:122px">
+      <col style="width:29%"><col style="width:120px"><col style="width:29%"><col style="width:34px">
+    </colgroup>
     <thead><tr>
       <th>题号</th><th>题型</th><th>词条</th><th>题干</th>
       <th>原始答案</th><th>正确答案</th><th>判定</th>
@@ -303,7 +312,7 @@ export function buildStudentScoresPdfHtml(
   const scoped = filterByScope(records, scope);
   const wantDetail = detail === 'detail' && scope !== 'paper';
   const allDetailRows = wantDetail
-    ? buildDetailRows(scoped, quizzes, subs, studentName, email)
+    ? buildDetailRows(scoped, quizzes, subs, studentName, email, input.answerEvents)
     : [];
 
   // 仅「含逐题明细」时每份记录独立成页：页首是当期标题、分数变化，下面是逐题明细。
@@ -312,7 +321,7 @@ export function buildStudentScoresPdfHtml(
   const detailRecords = wantDetail ? scoped.filter((r) => r.kind !== 'paper') : [];
   const recordBlocks = detailRecords
     .map((r, i) => {
-      const rows = buildDetailRows([r], quizzes, subs, studentName, email);
+      const rows = buildDetailRows([r], quizzes, subs, studentName, email, input.answerEvents);
       return recordPage(r, rows, i + 1, detailRecords.length, true);
     })
     .join('');
@@ -389,7 +398,7 @@ export function buildStudentScoresPdfHtml(
 
   <p class="foot">
     社会学词汇 · 学生成绩单 · ${esc(studentName || email)} · 导出于 ${esc(stamp.toLocaleString('zh-CN'))}
-    ${wantDetail ? ` · 逐题明细 ${allDetailRows.length} 条` : ''}
+    ${wantDetail ? ` · 逐题明细 ${countDetailRows(allDetailRows)} 条` : ''}
   </p>
 
   <script>
@@ -400,7 +409,7 @@ export function buildStudentScoresPdfHtml(
 </body>
 </html>`;
 
-  return { html, records: scoped.length, details: allDetailRows.length };
+  return { html, records: scoped.length, details: countDetailRows(allDetailRows) };
 }
 
 /**

@@ -18,6 +18,27 @@ import {
   isAnswerCorrect,
 } from './quiz';
 import { SYLLABUS_LABELS } from './syllabus';
+// 旧版交卷格式的判定（形态判别，不依赖分数）：形状不对的答卷重判必然「全错」，
+// 与成绩册里登记的分数相矛盾，逐题明细不能当事实展示。
+import { hasMalformedAnswers } from './regradeHints';
+
+const LEGACY_DETAIL_NOTE =
+  '这份答卷的交卷记录是旧版格式（部分答案存成了词条编号或选项文本），逐题明细无法可靠还原；'
+  + '分数请以本页登记的原始分与结算分为准。';
+
+const RESTORED_DETAIL_NOTE =
+  '这份作业的题目快照在交卷之后被重新生成（题型与选项已变），下面按交卷当时的逐题记录还原；'
+  + '选择题与匹配题的选项文本没有单独存档，所以只给出正确答案与对错。';
+
+/** 交卷时写入 `xp_events` 的一条逐题记录（见 `cloud.listAnswerEvents`） */
+export interface AnswerEvent {
+  itemId: string;
+  mode: string;
+  correct: boolean;
+  answeredAt: string;
+}
+
+const LEGACY_ID_RE = /^(?:term|sch)_[a-z0-9]+$/i;
 
 export type ExportScope = 'all' | 'homework' | 'quiz' | 'paper';
 export type ExportDetail = 'score' | 'detail';
@@ -48,6 +69,8 @@ export interface ExportInput {
   subs: QuizSubmission[];
   scope: ExportScope;
   detail: ExportDetail;
+  /** 旧版答卷的逐题事件（键 = submissionId）。没有时退化为一行说明。 */
+  answerEvents?: Record<string, AnswerEvent[]>;
 }
 
 const KIND_TEXT: Record<ExportRecord['kind'], string> = {
@@ -122,6 +145,7 @@ export function buildDetailRows(
   subs: QuizSubmission[],
   studentName: string,
   email: string,
+  answerEvents?: Record<string, AnswerEvent[]>,
 ): Record<string, string | number>[] {
   const quizById = new Map(quizzes.map((q) => [q.id, q]));
   const subById = new Map(subs.map((s) => [s.id, s]));
@@ -134,6 +158,91 @@ export function buildDetailRows(
     const quiz = quizById.get(sub.quiz_id);
     if (!quiz) continue;
     const answers = sub.answers ?? {};
+
+    // 旧版交卷格式：现在按快照重判会把当时正确的作答判成错、把词条编号当原始答案。
+    // 有交卷时的逐题事件就按事件还原（题型与对错来自当时，拼写原文取库里的作答）；
+    // 没有事件才退化为一行说明。
+    if (hasMalformedAnswers(quiz.questions, answers)) {
+      const events = answerEvents?.[sub.id] ?? [];
+      // 事件里只有 itemId，按当前快照反查词条与释义；匹配块的每个配对也要进表
+      // （块的 itemId 与第一对相同，所以先铺配对、再被块覆盖的情况要避免）
+      const info = new Map<string, { term: string; definition: string; prompt: string }>();
+      for (const q of quiz.questions) {
+        if (q.type === 'matching' && q.pairs) {
+          for (const p of q.pairs) {
+            info.set(p.itemId, { term: p.term, definition: p.definition, prompt: p.term });
+          }
+          continue;
+        }
+        info.set(q.itemId, { term: q.term, definition: q.definition, prompt: q.prompt });
+      }
+      const usable = events.filter((e) => info.has(e.itemId));
+      if (usable.length === 0) {
+        out.push({
+          姓名: studentName,
+          邮箱: email,
+          类型: KIND_TEXT[r.kind],
+          标题: quiz.title,
+          交卷时间: timeOf(sub.submitted_at),
+          题号: '—',
+          题型: '说明',
+          词条: '',
+          题干: LEGACY_DETAIL_NOTE,
+          原始答案: '',
+          正确答案: '',
+          判定: '—',
+          得分: '',
+          满分: '',
+        });
+        continue;
+      }
+      out.push({
+        姓名: studentName,
+        邮箱: email,
+        类型: KIND_TEXT[r.kind],
+        标题: quiz.title,
+        交卷时间: timeOf(sub.submitted_at),
+        题号: '—',
+        题型: '说明',
+        词条: '',
+        题干: RESTORED_DETAIL_NOTE,
+        原始答案: '',
+        正确答案: '',
+        判定: '—',
+        得分: '',
+        满分: '',
+      });
+      usable.forEach((e, i) => {
+        const it = info.get(e.itemId);
+        const raw = answers[e.itemId];
+        const rawText = typeof raw === 'string' ? raw.trim() : '';
+        const modeLabel = e.mode === 'spelling' ? '拼写'
+          : e.mode === 'choice' ? '选择'
+            : e.mode === 'matching' ? '匹配'
+              : e.mode === 'crossword' ? '填字' : e.mode;
+        // 选择题只存了选项下标、匹配题只存了配对 id，原始选项文本没有单独存档
+        const shown = e.mode === 'spelling'
+          ? (rawText && !LEGACY_ID_RE.test(rawText) ? rawText : '（原始作答未留存）')
+          : e.mode === 'matching' ? '（按配对作答）' : '（选项文本未保留）';
+        out.push({
+          姓名: studentName,
+          邮箱: email,
+          类型: KIND_TEXT[r.kind],
+          标题: quiz.title,
+          交卷时间: timeOf(sub.submitted_at),
+          题号: String(i + 1),
+          题型: modeLabel,
+          词条: it?.term ?? '',
+          题干: it?.prompt ?? '',
+          原始答案: shown,
+          正确答案: e.mode === 'matching' ? (it?.definition ?? '') : (it?.term ?? ''),
+          判定: e.correct ? '对' : '错',
+          得分: e.correct ? 1 : 0,
+          满分: 1,
+        });
+      });
+      continue;
+    }
 
     quiz.questions.forEach((q, qi) => {
       const base = {
@@ -224,6 +333,11 @@ function download(wb: XLSX.WorkBook, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** 真正的逐题行数（不含「旧版答卷」说明行），用于界面与页脚提示 */
+export function countDetailRows(rows: Record<string, string | number>[]): number {
+  return rows.filter((r) => r['判定'] !== '—').length;
+}
+
 /** 生成并下载该学生的成绩工作簿；返回导出的记录数与明细行数（供界面提示） */
 export function exportStudentScoresXlsx(input: ExportInput): { records: number; details: number } {
   const { studentName, email, records, quizzes, subs, scope, detail } = input;
@@ -241,7 +355,7 @@ export function exportStudentScoresXlsx(input: ExportInput): { records: number; 
 
   const wantDetail = detail === 'detail' && scope !== 'paper';
   const detailRows = wantDetail
-    ? buildDetailRows(scoped, quizzes, subs, studentName, email)
+    ? buildDetailRows(scoped, quizzes, subs, studentName, email, input.answerEvents)
     : [];
   if (wantDetail) {
     const dws = XLSX.utils.json_to_sheet(detailRows);
@@ -264,6 +378,7 @@ export function exportStudentScoresXlsx(input: ExportInput): { records: number; 
     ['分数变化', '最终结算分 = 原始分 − 迟交罚分 + 订正加分 + 加分卡加分（服务端结算，最低 0、最高满分）。'],
     ['迟交罚分', '表中为负数，表示从原始分中扣除。'],
     ['原始答案', '逐题明细取交卷当时提交的作答，不使用订正后的答案；对错按题目快照判定。'],
+    ['旧版答卷', '个别早期作业的交卷记录是旧版格式（部分答案存成了词条编号或选项文本）。若交卷时的逐题记录还在，明细表按当时的事件还原（题型标注「交卷时」，拼写题给出原文，选择题与匹配题的选项文本未存档、只给正确答案与对错）；若没有事件，该份记录只给一行说明。分数以登记的原始分与结算分为准。'],
     ['考试', '考试只有分数记录，没有逐题作答数据；百分比按该次组卷的分数线折算。'],
     ['等第', '考试按该次分数线；作业 / 测验没有官方等第，按百分比 90/80/70/60/50/40 换算为 A*/A/B/C/D/E/U（导出时补算）。'],
     ['日期', '作业 / 测验取交卷时间；考试取组卷创建日期（组卷没有单独的考试日期字段）。'],
@@ -278,5 +393,5 @@ export function exportStudentScoresXlsx(input: ExportInput): { records: number; 
   const base = sanitizeFileName(studentName || email || '学生');
   download(wb, `${base}_成绩_${datePart}.xlsx`);
 
-  return { records: scoped.length, details: detailRows.length };
+  return { records: scoped.length, details: countDetailRows(detailRows) };
 }
