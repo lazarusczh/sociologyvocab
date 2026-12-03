@@ -5,7 +5,8 @@ import { buildQuizQuestions, sampleItems, TYPE_LABELS, KIND_LABELS, formatDurati
 import { unitListFor } from '../lib/unitMapping';
 import { maskEmail } from '../lib/shuffle';
 import { copyText } from '../lib/clipboard';
-import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, listSubmissionsByQuizzes, latestMbWriteLogs, logMbWrite, duplicateQuiz, type MbTaskLinkRow, type ClassMbRow, type MbWriteLogRow, type RegradeEntry } from '../lib/cloud';
+import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, listSubmissionsByQuizzes, latestMbWriteLogs, logMbWrite, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type MbWriteLogRow, type RegradeEntry } from '../lib/cloud';
+import { restoreQuizDetail, type AnswerEvent } from '../lib/studentScoreExport';
 import { staleAgainstSnapshot, staleLabel, finalScoreOf, type StaleResult } from '../lib/mbStale';
 import {
   aliasClusters,
@@ -195,6 +196,7 @@ export default function QuizManager() {
   const [subs, setSubs] = useState<QuizSubmission[]>([]);
   const [regrading, setRegrading] = useState(false);
   const [submissionCounts, setSubmissionCounts] = useState<Record<string, number>>({});
+  const [answerEventsBySub, setAnswerEventsBySub] = useState<Record<string, AnswerEvent[]>>({});
   // —— ManageBac 登分快照（db-migration-mb-write-log.sql）——
   // 每卷最新一条 mb_write_log。用于在卷列表标「需重新登分」——纯站内计算，不抓 ManageBac。
   const [writeLogs, setWriteLogs] = useState<Record<string, MbWriteLogRow>>({});
@@ -557,10 +559,35 @@ export default function QuizManager() {
   const viewSubmissions = async (q: Quiz) => {
     setViewing(q);
     setError('');
+    setAnswerEventsBySub({});
     try {
-      setSubs(await listQuizSubmissions(q.id));
+      const rows = await listQuizSubmissions(q.id);
+      setSubs(rows);
       setDevIds(new Set(await listDeveloperIds()));
       setStaffIds(new Set(await listStaffIds()));
+      // 逐题事件：题目快照被重建过的旧答卷靠它还原当时的题型与对错。
+      // 每份答卷取「交卷前 3 分钟 ~ 交卷后 15 秒」的小窗口。
+      const dated = rows
+        .filter((s) => s.submitted_at)
+        .map((s) => ({ id: s.id, userId: s.user_id, at: s.submitted_at as string }));
+      const per = await Promise.all(
+        dated.map(async (d) => {
+          const t = new Date(d.at).getTime();
+          if (Number.isNaN(t)) return [d.id, [] as AnswerEvent[]] as const;
+          const evs = await listAnswerEvents(
+            d.userId,
+            new Date(t - 180000).toISOString(),
+            new Date(t + 15000).toISOString(),
+          );
+          return [d.id, evs.map((e) => ({
+            itemId: e.item_id,
+            mode: e.mode,
+            correct: e.correct,
+            answeredAt: e.answered_at,
+          }))] as const;
+        }),
+      );
+      setAnswerEventsBySub(Object.fromEntries(per.filter(([, v]) => v.length > 0)));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -1094,6 +1121,10 @@ export default function QuizManager() {
 
   if (viewing) {
     const detailSubmission = detailUser ? subs.find((s) => s.user_id === detailUser) : null;
+    // 题目快照被重建过的旧答卷：用交卷时的逐题事件还原，否则按当前题目重判必然错乱
+    const restoredDetail = detailSubmission
+      ? restoreQuizDetail(viewing, detailSubmission, answerEventsBySub[detailSubmission.id])
+      : null;
     // 重判前检查（B/C）合并成一张卡片，避免两条提示各占一块、把页面顶乱
     const driftNote = regradeHints ? driftLabel(regradeHints.drift) : null;
     const clusters = regradeHints?.clusters ?? [];
@@ -1562,6 +1593,38 @@ export default function QuizManager() {
                 </div>
               </div>
             )}
+            {restoredDetail ? (
+              <div style={{ marginTop: '0.6rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div style={{ border: '1px solid var(--warning, #a6741b)', background: 'var(--warning-bg, #fff7e4)', borderRadius: '0.4rem', padding: '0.5rem 0.7rem', fontSize: '0.85rem' }}>
+                  题目快照在交卷之后被重新生成（题型与选项已变），以下按交卷时的逐题记录还原；
+                  选择题与匹配题的选项文本没有单独存档，只给出正确答案与对错。
+                </div>
+                {restoredDetail.map((row, idx) => (
+                  <div
+                    key={`${row.term}-${idx}`}
+                    style={{
+                      border: `1px solid ${row.correct ? 'var(--success)' : 'var(--danger)'}`,
+                      borderRadius: '0.4rem',
+                      padding: '0.5rem 0.7rem',
+                      background: row.correct ? 'var(--success-bg)' : 'var(--danger-bg)',
+                    }}
+                  >
+                    <div className="row" style={{ alignItems: 'center', gap: '0.5rem' }}>
+                      <span className="muted" style={{ fontSize: '0.8rem' }}>#{idx + 1} · {row.modeLabel}（交卷时）</span>
+                      <span className="spacer" />
+                      <span style={{ fontWeight: 700, color: row.correct ? 'var(--success)' : 'var(--danger)' }}>
+                        {row.correct ? '正确' : '错误'}
+                      </span>
+                    </div>
+                    <div style={{ marginTop: '0.2rem', fontWeight: 600 }}>{row.term || row.prompt}</div>
+                    <div style={{ marginTop: '0.3rem', fontSize: '0.85rem' }}>
+                      <div>学生作答：<span style={{ color: row.correct ? 'var(--success)' : 'var(--danger)' }}>{row.answer}</span></div>
+                      <div>正确答案：<span style={{ color: 'var(--success)' }}>{row.correctText}</span></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
             <div style={{ marginTop: '0.6rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {viewing.questions.map((q, idx) => {
                 // 填字块：逐词展示结果（不整块算一题）
@@ -1663,6 +1726,7 @@ export default function QuizManager() {
                 );
               })}
             </div>
+            )}
           </div>
         )}
       </div>

@@ -138,6 +138,64 @@ export function buildScoreRows(records: ExportRecord[], studentName: string, ema
   }));
 }
 
+/** 还原明细的一行：题型与对错取自交卷时的 `xp_events` */
+export interface RestoredRow {
+  modeLabel: string;
+  term: string;
+  prompt: string;
+  /** 展示用的原始作答；选择题只存了下标、匹配题只存了配对 id，选项文本没有存档 */
+  answer: string;
+  correctText: string;
+  correct: boolean;
+}
+
+/**
+ * 旧版答卷的逐题还原：题目快照被重建后，只有交卷时的逐题事件还能反映当时的题型与对错。
+ * 返回 null 表示没有可用事件，调用方退回「无法还原」的说明。
+ */
+export function restoreQuizDetail(
+  quiz: Quiz,
+  sub: QuizSubmission,
+  events: AnswerEvent[] | undefined,
+): RestoredRow[] | null {
+  if (!events || events.length === 0) return null;
+  const answers = sub.answers ?? {};
+  // 事件里只有 itemId，按当前快照反查词条与释义；匹配块的每个配对也要进表
+  // （块的 itemId 与第一对相同，所以配对先铺、再被非配对项覆盖的情况要避免）
+  const info = new Map<string, { term: string; definition: string; prompt: string }>();
+  for (const q of quiz.questions) {
+    if (q.type === 'matching' && q.pairs) {
+      for (const p of q.pairs) {
+        info.set(p.itemId, { term: p.term, definition: p.definition, prompt: p.term });
+      }
+      continue;
+    }
+    info.set(q.itemId, { term: q.term, definition: q.definition, prompt: q.prompt });
+  }
+  const usable = events.filter((e) => info.has(e.itemId));
+  if (usable.length === 0) return null;
+  return usable.map((e) => {
+    const it = info.get(e.itemId);
+    const raw = answers[e.itemId];
+    const rawText = typeof raw === 'string' ? raw.trim() : '';
+    const modeLabel = e.mode === 'spelling' ? '拼写'
+      : e.mode === 'choice' ? '选择'
+        : e.mode === 'matching' ? '匹配'
+          : e.mode === 'crossword' ? '填字' : e.mode;
+    const answer = e.mode === 'spelling'
+      ? (rawText && !LEGACY_ID_RE.test(rawText) ? rawText : '（原始作答未留存）')
+      : e.mode === 'matching' ? '（按配对作答）' : '（选项文本未保留）';
+    return {
+      modeLabel,
+      term: it?.term ?? '',
+      prompt: it?.prompt ?? '',
+      answer,
+      correctText: e.mode === 'matching' ? (it?.definition ?? '') : (it?.term ?? ''),
+      correct: e.correct,
+    };
+  });
+}
+
 /** 逐题明细：匹配块逐对、填字块逐词，一行一个得分点 */
 export function buildDetailRows(
   records: ExportRecord[],
@@ -159,25 +217,9 @@ export function buildDetailRows(
     if (!quiz) continue;
     const answers = sub.answers ?? {};
 
-    // 旧版交卷格式：现在按快照重判会把当时正确的作答判成错、把词条编号当原始答案。
-    // 有交卷时的逐题事件就按事件还原（题型与对错来自当时，拼写原文取库里的作答）；
-    // 没有事件才退化为一行说明。
     if (hasMalformedAnswers(quiz.questions, answers)) {
-      const events = answerEvents?.[sub.id] ?? [];
-      // 事件里只有 itemId，按当前快照反查词条与释义；匹配块的每个配对也要进表
-      // （块的 itemId 与第一对相同，所以先铺配对、再被块覆盖的情况要避免）
-      const info = new Map<string, { term: string; definition: string; prompt: string }>();
-      for (const q of quiz.questions) {
-        if (q.type === 'matching' && q.pairs) {
-          for (const p of q.pairs) {
-            info.set(p.itemId, { term: p.term, definition: p.definition, prompt: p.term });
-          }
-          continue;
-        }
-        info.set(q.itemId, { term: q.term, definition: q.definition, prompt: q.prompt });
-      }
-      const usable = events.filter((e) => info.has(e.itemId));
-      if (usable.length === 0) {
+      const restored = restoreQuizDetail(quiz, sub, answerEvents?.[sub.id]);
+      if (!restored) {
         out.push({
           姓名: studentName,
           邮箱: email,
@@ -212,18 +254,7 @@ export function buildDetailRows(
         得分: '',
         满分: '',
       });
-      usable.forEach((e, i) => {
-        const it = info.get(e.itemId);
-        const raw = answers[e.itemId];
-        const rawText = typeof raw === 'string' ? raw.trim() : '';
-        const modeLabel = e.mode === 'spelling' ? '拼写'
-          : e.mode === 'choice' ? '选择'
-            : e.mode === 'matching' ? '匹配'
-              : e.mode === 'crossword' ? '填字' : e.mode;
-        // 选择题只存了选项下标、匹配题只存了配对 id，原始选项文本没有单独存档
-        const shown = e.mode === 'spelling'
-          ? (rawText && !LEGACY_ID_RE.test(rawText) ? rawText : '（原始作答未留存）')
-          : e.mode === 'matching' ? '（按配对作答）' : '（选项文本未保留）';
+      restored.forEach((row, i) => {
         out.push({
           姓名: studentName,
           邮箱: email,
@@ -231,13 +262,13 @@ export function buildDetailRows(
           标题: quiz.title,
           交卷时间: timeOf(sub.submitted_at),
           题号: String(i + 1),
-          题型: modeLabel,
-          词条: it?.term ?? '',
-          题干: it?.prompt ?? '',
-          原始答案: shown,
-          正确答案: e.mode === 'matching' ? (it?.definition ?? '') : (it?.term ?? ''),
-          判定: e.correct ? '对' : '错',
-          得分: e.correct ? 1 : 0,
+          题型: row.modeLabel,
+          词条: row.term,
+          题干: row.prompt,
+          原始答案: row.answer,
+          正确答案: row.correctText,
+          判定: row.correct ? '对' : '错',
+          得分: row.correct ? 1 : 0,
           满分: 1,
         });
       });
