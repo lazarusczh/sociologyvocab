@@ -3,7 +3,9 @@ import { useStore, useStudySession, useCelebrateCheckIn, useElapsedTimer } from 
 import { useRoundXp } from '../lib/xpSummary';
 import XpGain from './XpGain';
 import type { Quiz, QuizQuestion, QuizSubmission } from '../lib/types';
-import { getQuizByCode, getMySubmission, upsertSubmission, submitQuizSubmission, listMySubmissions, useBonusCard } from '../lib/cloud';
+import { getQuizByCode, getMySubmission, upsertSubmission, submitQuizSubmission, listMySubmissions, useBonusCard, listAnswerEvents } from '../lib/cloud';
+import { hasMalformedAnswers } from '../lib/regradeHints';
+import { restoreQuizDetail, type RestoredRow } from '../lib/studentScoreExport';
 import { gradeQuiz, shuffleQuestionsBySeed, randomOrderSeed, formatDuration, TYPE_LABELS, KIND_LABELS, isAnswerCorrect, answerText, correctAnswerText, matchingCorrectCount, totalPoints, extractWrongItemIds, crosswordClueResults, crosswordCellKey } from '../lib/quiz';
 import { shuffle } from '../lib/shuffle';
 import CorrectionPractice from './CorrectionPractice';
@@ -939,15 +941,59 @@ function HistoryDetail({ detail, onBack, onCorrect, onChanged }: {
 }) {
   const { sub, quiz } = detail;
   const maxPoints = totalPoints(quiz.questions);
+  // 旧版答卷（题目快照在交卷后被重建过）：库里存的答案对不上当前题目，
+  // 按交卷时的逐题事件还原，不能拿当前题目重判。
+  const legacyAnswers = useMemo(
+    () => hasMalformedAnswers(quiz.questions, sub.answers ?? {}),
+    [quiz.questions, sub.answers],
+  );
+  const [restored, setRestored] = useState<RestoredRow[] | null>(null);
+  const [restoreLoaded, setRestoreLoaded] = useState(!legacyAnswers);
+  useEffect(() => {
+    let cancelled = false;
+    if (!legacyAnswers) {
+      setRestored(null);
+      setRestoreLoaded(true);
+      return () => { cancelled = true; };
+    }
+    setRestored(null);
+    setRestoreLoaded(false);
+    const t = sub.submitted_at ? new Date(sub.submitted_at).getTime() : Number.NaN;
+    if (Number.isNaN(t)) {
+      setRestoreLoaded(true);
+      return () => { cancelled = true; };
+    }
+    listAnswerEvents(sub.user_id, new Date(t - 180000).toISOString(), new Date(t + 15000).toISOString())
+      .then((evs) => {
+        if (cancelled) return;
+        setRestored(restoreQuizDetail(quiz, sub, evs.map((e) => ({
+          itemId: e.item_id,
+          mode: e.mode,
+          correct: e.correct,
+          answeredAt: e.answered_at,
+        }))));
+      })
+      .catch(() => {
+        if (!cancelled) setRestored(null);
+      })
+      .finally(() => {
+        if (!cancelled) setRestoreLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, [legacyAnswers, quiz, sub]);
   // 错题数（订正入口只在 作业 & 教师允许订正 & 未订正 & 有错题 时出现）
   const wrongCount = useMemo(
     () => extractWrongItemIds(quiz.questions, sub.answers ?? {}).length,
     [quiz.questions, sub.answers],
   );
+  // 旧版答卷的错题数取自还原结果：按当前题目算出来的是一堆假错题
+  const wrongCountShown = legacyAnswers
+    ? (restored ? restored.filter((r) => !r.correct).length : 0)
+    : wrongCount;
   const canCorrect = quiz.kind === 'homework'
     && quiz.allow_correction !== false // 教师可对单份作业关闭订正（默认允许）
     && !sub.correction
-    && wrongCount > 0;
+    && wrongCountShown > 0;
 
   // ---- 加分卡（《练级与奖励体系方案》§4.2.1）----
   // 只在判定切换生效后出现：卡与等级是同一批上线的东西，切换前学生也没有来源获得它
@@ -1040,10 +1086,10 @@ function HistoryDetail({ detail, onBack, onCorrect, onChanged }: {
         <div className="card" style={{ marginBottom: '0.6rem', padding: '0.5rem 0.7rem', background: 'var(--accent-bg)', borderColor: 'var(--accent)' }}>
           <div className="row" style={{ alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.85rem' }}>
-              本次作业有 <strong>{wrongCount}</strong> 道错题。订正错题：答对全部可在原始分上获得加分（作业专属）；无论对错都会重新计入掌握度与错题本。
+              本次作业有 <strong>{wrongCountShown}</strong> 道错题。订正错题：答对全部可在原始分上获得加分（作业专属）；无论对错都会重新计入掌握度与错题本。
             </span>
             <span className="spacer" />
-            <button className="primary" onClick={() => onCorrect(detail)}>订正错题（{wrongCount} 题）</button>
+            <button className="primary" onClick={() => onCorrect(detail)}>订正错题（{wrongCountShown} 题）</button>
           </div>
         </div>
       )}
@@ -1075,6 +1121,46 @@ function HistoryDetail({ detail, onBack, onCorrect, onChanged }: {
       {cardMsg && (
         <p style={{ fontSize: '0.85rem', marginBottom: '0.6rem', color: 'var(--accent)' }}>{cardMsg}</p>
       )}
+      {legacyAnswers ? (
+        !restoreLoaded ? (
+          <p className="muted" style={{ fontSize: '0.9rem' }}>正在按交卷时的记录还原逐题结果…</p>
+        ) : restored ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="card" style={{ padding: '0.5rem 0.7rem', fontSize: '0.85rem', background: 'var(--warn-bg)', borderColor: 'var(--warn)' }}>
+              这份作业的题目在交卷之后被重新生成（题型与选项已变），下面按交卷时的逐题记录还原；
+              选择题与匹配题的选项文本没有单独存档，只给出正确答案与对错。
+            </div>
+            {restored.map((row, idx) => (
+              <div
+                key={`${row.term}-${idx}`}
+                style={{
+                  border: `1px solid ${row.correct ? 'var(--success)' : 'var(--danger)'}`,
+                  borderRadius: '0.4rem',
+                  padding: '0.5rem 0.7rem',
+                  background: row.correct ? 'var(--success-bg)' : 'var(--danger-bg)',
+                }}
+              >
+                <div className="row" style={{ alignItems: 'center', gap: '0.5rem' }}>
+                  <span className="muted" style={{ fontSize: '0.8rem' }}>#{idx + 1} · {row.modeLabel}（交卷时）</span>
+                  <span className="spacer" />
+                  <span style={{ fontWeight: 700, color: row.correct ? 'var(--success)' : 'var(--danger)' }}>
+                    {row.correct ? '正确' : '错误'}
+                  </span>
+                </div>
+                <div style={{ marginTop: '0.2rem', fontWeight: 600 }}>{row.term || row.prompt}</div>
+                <div style={{ marginTop: '0.3rem', fontSize: '0.85rem' }}>
+                  <div>我的作答：<span style={{ color: row.correct ? 'var(--success)' : 'var(--danger)' }}>{row.answer}</span></div>
+                  <div>正确答案：<span style={{ color: 'var(--success)' }}>{row.correctText}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="muted" style={{ fontSize: '0.9rem' }}>
+            这份答卷的交卷记录是旧版格式，逐题明细无法还原；分数以登记的结果为准。
+          </p>
+        )
+      ) : (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         {quiz.questions.map((q, idx) => {
           // 填字块：逐词展示结果（不整块算一题）
@@ -1176,6 +1262,7 @@ function HistoryDetail({ detail, onBack, onCorrect, onChanged }: {
           );
         })}
       </div>
+      )}
     </div>
   );
 }
