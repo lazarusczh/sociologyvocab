@@ -158,6 +158,9 @@ export function restoreQuizDetail(
   sub: QuizSubmission,
   events: AnswerEvent[] | undefined,
 ): RestoredRow[] | null {
+  // 正常答卷绝不走还原：它按当前题目就能正确判分。
+  // 把这条判据放在函数内部，避免调用方忘记 gate（2026-12-04 教师端答卷详情漏过一次）。
+  if (!hasMalformedAnswers(quiz.questions, sub.answers ?? {})) return null;
   if (!events || events.length === 0) return null;
   const answers = sub.answers ?? {};
   // 事件里只有 itemId，按当前快照反查词条与释义；匹配块的每个配对也要进表

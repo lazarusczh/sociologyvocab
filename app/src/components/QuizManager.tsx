@@ -7,6 +7,7 @@ import { maskEmail } from '../lib/shuffle';
 import { copyText } from '../lib/clipboard';
 import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, listSubmissionsByQuizzes, latestMbWriteLogs, logMbWrite, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type MbWriteLogRow, type RegradeEntry } from '../lib/cloud';
 import { restoreQuizDetail, type AnswerEvent } from '../lib/studentScoreExport';
+import { hasMalformedAnswers } from '../lib/regradeHints';
 import { staleAgainstSnapshot, staleLabel, finalScoreOf, type StaleResult } from '../lib/mbStale';
 import {
   aliasClusters,
@@ -1121,8 +1122,10 @@ export default function QuizManager() {
 
   if (viewing) {
     const detailSubmission = detailUser ? subs.find((s) => s.user_id === detailUser) : null;
-    // 题目快照被重建过的旧答卷：用交卷时的逐题事件还原，否则按当前题目重判必然错乱
+    // 只有「旧版格式」的答卷才走还原：正常答卷必须按当前题目判，
+    // 否则会把所有正常作答都盖成「选项文本未保留」。
     const restoredDetail = detailSubmission
+      && hasMalformedAnswers(viewing.questions, detailSubmission.answers ?? {})
       ? restoreQuizDetail(viewing, detailSubmission, answerEventsBySub[detailSubmission.id])
       : null;
     // 重判前检查（B/C）合并成一张卡片，避免两条提示各占一块、把页面顶乱
