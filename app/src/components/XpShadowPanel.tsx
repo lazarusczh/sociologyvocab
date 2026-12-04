@@ -242,7 +242,9 @@ export default function XpShadowPanel() {
         并排显示<strong>本地算</strong>与<strong>服务端算</strong>的打卡结果。
         <strong>「达标不一致」只表示两边结论不同</strong>（那才是切换判定真正要保证一致的）；
         「题数不等」单独标出，反映事件是否到齐（队列未发 / 被拒 / 游客）；
-        <strong>时长不参与判定</strong> —— 本地按页面停留累计、服务端按作答区间求和，口径不同，本就无法相等。
+        <strong>时长口径两侧不同</strong>：本地按页面停留累计（含看解析、结算屏），
+        服务端按「逐题用时 + 题间停留」求和（每段封顶 60 秒、超过 10 分钟不计）。
+        <strong>判定以服务端为准</strong>，本地只作对照，因此两列不必相等。
       </p>
       {!lookingAtSelf && !hasLocal && (
         <p className="badge warn" style={{ marginTop: '0.5rem' }}>

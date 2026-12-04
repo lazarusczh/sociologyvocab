@@ -39,8 +39,8 @@ export default function Crossword() {
   const settledRef = useRef(false);
   // 离开本局前的确认弹窗：null 表示不显示，'back'/'regenerate' 表示待执行的离开动作
   const [confirmLeave, setConfirmLeave] = useState<null | 'back' | 'regenerate'>(null);
-  // 开始做题后才计时（筛选/准备阶段不计）
-  useStudySession(puzzle != null);
+  // 开始做题后才计时（筛选/准备阶段不计）。「显示答案」结算后不再计时（否则结算屏也算时长）。
+  useStudySession(puzzle != null && !revealed);
   // 本盘用时（reveal 结算时按线索数均摊后随事件上报）。
   const timer = useElapsedTimer();
 

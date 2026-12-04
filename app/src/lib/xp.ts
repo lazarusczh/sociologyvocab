@@ -106,7 +106,11 @@ export interface DailyStudy {
   day_key: string;
   /** 题数（只计 `kind='answer'`）。基线日为历史题数。 */
   questions: number;
-  /** **毫秒**。⚠ 基线侧由「秒 × 1000」换算而来，事件侧本就是毫秒 —— 单位不统一会算错。 */
+  /** **毫秒**。⚠ 基线侧由「秒 × 1000」换算而来，事件侧本就是毫秒 —— 单位不统一会算错。
+   *
+   *  2026-11-30 起（`db-migration-checkin-time-v2.sql`）：事件侧 = Σ逐题用时
+   *  **加上**「题间停留」——相邻两题的间隔里，超过 10 分钟的不计、每段最多补 60 秒、
+   *  并扣掉该题已计入的作答用时。单行把「看解析的时间」也算成学习，但收益有上限。 */
   ms: number;
   /** **score 累加**（不是答对数）：定义题 partial 记 0.5，与本地 `DayStudy.correct` 同口径。 */
   correct: number;

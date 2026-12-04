@@ -120,8 +120,8 @@ export default function Cloze() {
   const [qi, setQi] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [score, setScore] = useState(0);
-  // 开始做题后才计时（筛选/准备阶段不计）
-  useStudySession(round.length > 0);
+  // 开始做题后才计时（筛选/准备阶段不计）。做完最后一段进入结算屏后不再计时。
+  useStudySession(round.length > 0 && qi < round.length);
   // 每段用时（随 XP 事件上报）。一段含多个空、整段一起提交，
   // 故把该段用时**均摊到每个空**（见 submit 的注释）。
   const timer = useElapsedTimer();

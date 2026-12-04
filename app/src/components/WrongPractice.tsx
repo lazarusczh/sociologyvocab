@@ -44,8 +44,8 @@ export default function WrongPractice() {
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
-  // 开始做题后才计时（筛选/准备阶段不计）
-  useStudySession(quiz.length > 0);
+  // 开始做题后才计时（筛选/准备阶段不计）。做完最后一题进入结算屏后不再计时。
+  useStudySession(quiz.length > 0 && qi < quiz.length);
   // 每题用时（随 XP 事件上报）。起点在 start() 与每次 next()，结算在 pick()。
   const timer = useElapsedTimer();
 

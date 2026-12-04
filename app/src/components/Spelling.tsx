@@ -24,8 +24,8 @@ export default function Spelling() {
   const [correct, setCorrect] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  // 开始做题后才计时（筛选/准备阶段不计）
-  useStudySession(round.length > 0);
+  // 开始做题后才计时（筛选/准备阶段不计）。做完最后一题进入结算屏后不再计时。
+  useStudySession(round.length > 0 && idx < round.length);
   // 每题用时（随 XP 事件上报）。起点在 start() 与每次 next()，结算在 submit()。
   const timer = useElapsedTimer();
 
