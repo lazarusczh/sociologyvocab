@@ -8,6 +8,7 @@ import {
   eventSignature,
   hasScoreGain,
   scoreAlertText,
+  scoreEntryWatermarkMs,
   SCORE_ALERT_EPOCH,
   type ScoreAlertSub,
 } from '../src/lib/scoreAlerts.ts';
@@ -32,6 +33,7 @@ const sub = (
     card?: number | undefined;
     corrAt?: string | null;
     status?: string;
+    submittedAt?: string | null;
   } = {},
 ): ScoreAlertSub => ({
   quiz_id,
@@ -43,6 +45,7 @@ const sub = (
     ...(opts.card === undefined ? {} : { card_bonus: opts.card }),
   },
   correction: opts.corrAt === null ? null : { submitted_at: opts.corrAt ?? '2026-12-01T00:00:00Z' },
+  submitted_at: opts.submittedAt ?? undefined,
 });
 
 const run = (input: Parameters<typeof buildScoreAlerts>[0]) => buildScoreAlerts({
@@ -172,6 +175,115 @@ console.log('— 过滤与排序');
     cardUses: [],
   });
   check('人数统计不受 ack 里其他人的签名影响', items[0].count, 1);
+}
+
+console.log('— 登分后交卷（2026-12-08 新增）');
+{
+  // 教师 12-05 登过分，学生 12-06 才交 ⇒ 提醒
+  const items = run({
+    quizzes: [quiz('q1', 'AS Family Week 14')],
+    subs: [sub('u1', 'q1', { name: '张三', corrAt: null, submittedAt: '2026-12-06T00:00:00Z' })],
+    acks: {},
+    cardUses: [],
+    entries: { q1: { entered_at: '2026-12-05T00:00:00Z' } },
+  });
+  check('登分后交卷 → 提醒 1 人', [items.length, items[0]?.count], [1, 1]);
+  check('归类为 late', items[0].lateCount, 1);
+  check('文案点明迟交', scoreAlertText(items[0]), '「AS Family Week 14」有 1 名学生在你上次登分后才交卷（迟交），需更新分数');
+}
+{
+  // ⚠ 教师 2026-12-08 澄清的核心口径：迟交但**早于**登分 ⇒ 已经在登分时一起录进学校系统了，不提醒。
+  const items = run({
+    quizzes: [quiz('q1', 'AS Family Week 14')],
+    subs: [sub('u1', 'q1', { name: '张三', corrAt: null, submittedAt: '2026-12-06T00:00:00Z' })],
+    acks: {},
+    cardUses: [],
+    entries: { q1: { entered_at: '2026-12-07T00:00:00Z' } },
+  });
+  check('迟交早于登分 → 不提醒', items.length, 0);
+}
+{
+  // 同一份卷：一个人迟交早于登分（不提醒），另一个人迟交晚于登分（提醒）
+  const items = run({
+    quizzes: [quiz('q1', 'AS Family Week 14')],
+    subs: [
+      sub('u1', 'q1', { name: '已录进去的', corrAt: null, submittedAt: '2026-12-06T00:00:00Z' }),
+      sub('u2', 'q1', { name: '登分后才来', corrAt: null, submittedAt: '2026-12-08T00:00:00Z' }),
+    ],
+    acks: {},
+    cardUses: [],
+    entries: { q1: { entered_at: '2026-12-07T00:00:00Z' } },
+  });
+  check('只提醒登分之后交的那个人', [items[0].count, items[0].names], [1, ['登分后才来']]);
+}
+{
+  // 学生 12-04 就交了，教师 12-05 才登分 ⇒ 不提醒
+  const items = run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [sub('u1', 'q1', { corrAt: null, submittedAt: '2026-12-04T00:00:00Z' })],
+    acks: {},
+    cardUses: [],
+    entries: { q1: { entered_at: '2026-12-05T00:00:00Z' } },
+  });
+  check('登分前交的不提醒', items.length, 0);
+}
+{
+  // 从未登分过（无 entries 无 ack）⇒ 没有基线，不提醒迟交
+  const items = run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [sub('u1', 'q1', { corrAt: null, submittedAt: '2026-12-06T00:00:00Z' })],
+    acks: {},
+    cardUses: [],
+  });
+  check('没有登分基线时不提醒', items.length, 0);
+}
+{
+  // 「我已更新」的 acked_at 也抬水位线
+  const items = run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [sub('u1', 'q1', { corrAt: null, submittedAt: '2026-12-02T00:00:00Z' })],
+    acks: { q1: { quiz_id: 'q1', events: {}, acked_at: '2026-12-03T00:00:00Z' } },
+    cardUses: [],
+  });
+  check('确认时间晚于交卷 → 不提醒', items.length, 0);
+}
+{
+  // 水位线取两个来源的较晚者
+  check(
+    '水位线取较晚的确认时间',
+    scoreEntryWatermarkMs({
+      ack: { quiz_id: 'q1', acked_at: '2026-12-05T00:00:00Z' },
+      entry: { entered_at: '2026-12-03T00:00:00Z' },
+    }),
+    Date.parse('2026-12-05T00:00:00Z'),
+  );
+  check('两者都没有 → null', scoreEntryWatermarkMs({ ack: null, entry: null }), null);
+}
+{
+  // 横幅只看「晚于登分」，不看截止时间（教师 2026-12-08：这个不区分截止时间
+  // 仅对横幅有效；即使没过截止，晚于登分也算漏了分）。
+  const items = run({
+    quizzes: [quiz('q1', 'A2 Education Week 9')],
+    subs: [sub('u1', 'q1', { corrAt: null, submittedAt: '2026-12-06T00:00:00Z' })],
+    acks: {},
+    cardUses: [],
+    entries: { q1: { entered_at: '2026-12-05T00:00:00Z' } },
+  });
+  check('不比对截止时间，晚于登分即提醒', [items[0].lateCount, items[0].count], [1, 1]);
+  check('文案仍按迟交讲', scoreAlertText(items[0]), '「A2 Education Week 9」有 1 名学生在你上次登分后才交卷（迟交），需更新分数');
+}
+{
+  // 同一人既订正又登分后交卷 ⇒ 按人去重只算 1
+  const items = run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [sub('u1', 'q1', { bonus: 3, corrAt: '2026-12-06T00:00:00Z', submittedAt: '2026-12-06T00:00:00Z' })],
+    acks: {},
+    cardUses: [],
+    entries: { q1: { entered_at: '2026-12-05T00:00:00Z' } },
+  });
+  check('按人去重', items[0].count, 1);
+  check('两类原因都记上', [items[0].correctionCount, items[0].lateCount], [1, 1]);
+  check('混合原因文案', scoreAlertText(items[0]), '「Q」有 1 名学生在你上次登分后交卷，或完成了订正 / 使用加分卡，需更新分数');
 }
 
 console.log(`\n${pass} passed / ${fail} failed`);

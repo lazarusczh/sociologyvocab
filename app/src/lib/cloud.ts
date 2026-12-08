@@ -621,6 +621,11 @@ export async function listQuizzes(): Promise<Quiz[]> {
 }
 
 // 教师端横幅用：只要卷的标识与标题，不拉 questions 快照（每次轮询都拉整卷太重）。
+//
+// ⚠ 这里刻意**不取 due_at**：横幅的「登分后交卷」只比时间先后（submitted_at 是否晚于
+//   教师上次登分），与作业的迟交判定（submit_quiz_submissions 的 late_days / penalty）
+//   是两件事，别让两者共用一套口径。教师 2026-12-08：「这个不区分截止时间应该仅对
+//   这个横幅提醒功能有效，对于作业的迟交判定不要去改」。
 export async function listQuizBriefs(): Promise<{ id: string; title: string; created_at: string }[]> {
   const { data, error } = await supabase
     .from('quizzes')
@@ -1361,6 +1366,8 @@ export interface ScoreAlertSubRow {
   score: number;
   grading: { bonus?: number; card_bonus?: number } | null;
   correction: { submitted_at?: string | null } | null;
+  /** 「登分后交卷」判定要用：与本卷的登分水位线比先后。 */
+  submitted_at: string | null;
 }
 
 /** 按卷取所有已交卷记录的精简字段（仅教师可读，RLS 与单卷查看一致）。 */
@@ -1374,7 +1381,7 @@ export async function listScoreAlertSubs(quizIds: string[]): Promise<ScoreAlertS
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await supabase
         .from('quiz_submissions')
-        .select('quiz_id,user_id,name,status,score,grading,correction')
+        .select('quiz_id,user_id,name,status,score,grading,correction,submitted_at')
         .in('quiz_id', chunk)
         .eq('status', 'submitted')
         .order('id', { ascending: true })
@@ -1451,4 +1458,65 @@ export async function ackScoreAlerts(quizId: string, events: Record<string, stri
     { onConflict: 'quiz_id' },
   );
   if (error) throw error;
+}
+
+// ============================================================================
+// 「上次登分」时间戳（db-migration-score-entry-log.sql）
+//
+// 横幅要提醒「上次登分之后又有学生交卷」。判定只需要一个时间点，
+// 但这三种登分路径原先都不留时间：
+//   · 「本地脚本同步」= 纯复制到剪贴板（不写任何东西）；
+//   · 站内「写入 ManageBac」= 写 mb_write_log，但那张表是分数快照，
+//     不适用于复制路径，也不该被复制路径污染；
+//   · 「我已手动登分」= 也写 mb_write_log。
+// 所以单独一张极小的表，只记「谁、哪份卷、什么时候、用哪条路」。
+// ============================================================================
+
+export type ScoreEntrySource = 'copy' | 'online' | 'manual';
+
+/**
+ * 记一次「已把这份卷的分数拿去登分」。
+ *
+ * ⚠ 这是**时间水位线**，不是分数快照 —— 复制路径不保证教师随后真的粘进了
+ *   ManageBac，所以这里只承诺「从这一刻起算的迟交值得提醒」。
+ * ⚠ 失败不要阻断主流程：调用方应 try/catch 后仅提示，不能让登分本身失败。
+ */
+export async function logScoreEntry(
+  quizId: string,
+  source: ScoreEntrySource,
+): Promise<void> {
+  const { data: auth } = await supabase.auth.getUser();
+  const { error } = await supabase.from('mb_score_entry').insert({
+    quiz_id: quizId,
+    source,
+    entered_by: auth?.user?.id ?? null,
+  });
+  if (error) throw error;
+}
+
+/**
+ * 取多份卷各自的**最新**登分时间（每卷一条，没有记录的卷不出现在结果里）。
+ *
+ * ⚠ 按 `entered_at desc` 拉回后在前端取每卷第一条，而不是 SQL 的 distinct on ——
+ *   本库为 AnalyticDB / Greenplum 内核，对 DISTINCT ON 的支持不确定。
+ */
+export async function latestScoreEntries(
+  quizIds: string[],
+): Promise<Record<string, { entered_at: string | null }>> {
+  if (quizIds.length === 0) return {};
+  const out: Record<string, { entered_at: string | null }> = {};
+  const CHUNK = 100;
+  for (let i = 0; i < quizIds.length; i += CHUNK) {
+    const chunk = quizIds.slice(i, i + CHUNK);
+    const { data, error } = await supabase
+      .from('mb_score_entry')
+      .select('quiz_id,entered_at')
+      .in('quiz_id', chunk)
+      .order('entered_at', { ascending: false });
+    if (error) throw error;
+    for (const row of (data ?? []) as { quiz_id: string; entered_at: string | null }[]) {
+      if (!out[row.quiz_id]) out[row.quiz_id] = { entered_at: row.entered_at };
+    }
+  }
+  return out;
 }

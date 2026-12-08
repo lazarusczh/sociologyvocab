@@ -5,7 +5,7 @@ import { buildQuizQuestions, sampleItems, TYPE_LABELS, KIND_LABELS, formatDurati
 import { unitListFor } from '../lib/unitMapping';
 import { maskEmail } from '../lib/shuffle';
 import { copyText } from '../lib/clipboard';
-import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, listSubmissionsByQuizzes, latestMbWriteLogs, logMbWrite, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type MbWriteLogRow, type RegradeEntry } from '../lib/cloud';
+import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, listSubmissionsByQuizzes, latestMbWriteLogs, logMbWrite, logScoreEntry, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type MbWriteLogRow, type RegradeEntry } from '../lib/cloud';
 import { restoreQuizDetail, type AnswerEvent } from '../lib/studentScoreExport';
 import { hasMalformedAnswers } from '../lib/regradeHints';
 import { staleAgainstSnapshot, staleLabel, finalScoreOf, type StaleResult } from '../lib/mbStale';
@@ -727,6 +727,14 @@ export default function QuizManager() {
       } else {
         setMsg(`已复制 ${rows.length} 条到剪贴板（邮箱 + 分数，本次满分 ${maxPts}）`);
       }
+      // 记一次「已登分」时间戳：横幅用它提醒「这之后又有学生交卷（迟交）」。
+      // 复制成功与否都记 —— 两条路都意味着教师手上的分数就是此刻的分数。
+      // ⚠ 记录失败只提示，不影响复制本身。
+      try {
+        await logScoreEntry(viewing.id, 'copy');
+      } catch (e) {
+        setMsg((m) => `${m}；但登分时间没记上（${(e as Error).message}），「登分后交卷」提醒会不准`);
+      }
     } catch (e) {
       setError('复制失败：' + ((e as Error).message || String(e)));
     }
@@ -1020,9 +1028,11 @@ export default function QuizManager() {
             scores,
             source: 'auto',
           });
+          // 同一时刻也抬一次「登分水位线」：横幅据此提醒「这之后又有学生交卷」
+          await logScoreEntry(viewing.id, 'online');
         }
       } catch (e) {
-        setError(`分数已写入，但登分快照没记上（${(e as Error).message}）——「需重新登分」标记会不准`);
+        setError(`分数已写入，但登分记录没记上（${(e as Error).message}）——「需重新登分」与「登分后交卷」两个提醒都会不准`);
       }
       // 用云端回读的结果更新表格，不再多跑一次（省额度）
       setMbPreview((p) =>
@@ -1091,6 +1101,8 @@ export default function QuizManager() {
         scores,
         source: 'manual',
       });
+      // 同步抬水位线：手动登分同样意味着「ManageBac 到这一刻为止是对的」
+      await logScoreEntry(viewing.id, 'manual');
       setMsg(`已标记为手动登分（${Object.keys(scores).length} 人）`);
       // 刷新卷列表上的「需重新登分」徽章
       void refresh();
