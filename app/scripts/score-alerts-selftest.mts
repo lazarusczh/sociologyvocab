@@ -70,7 +70,7 @@ console.log('— 首次上线（无 ack）：只看 epoch 之后的事件');
     cardUses: [],
   });
   check('产生一条', items.length, 1);
-  check('人数与文案', [items[0].count, scoreAlertText(items[0])], [1, '「AS Family Week 14」有 1 名学生完成了订正，需更新分数']);
+  check('人数与文案', [items[0].count, scoreAlertText(items[0])], [1, '张三在「AS Family Week 14」上次登分后有分数变化，请重新登分']);
   check('事件快照', items[0].events, { u1: 'c' });
 }
 {
@@ -104,7 +104,7 @@ console.log('— 已确认：签名一致就不再提醒');
     cardUses: [],
   });
   check('确认后又有学生订正 → 仍提醒 1 人', [items.length, items[0]?.count], [1, 1]);
-  check('两类都有时文案', scoreAlertText(items[0]), '「AS Family Week 14」有 1 名学生完成了订正或使用了加分卡，需更新分数');
+  check('两类都有时文案', scoreAlertText(items[0]), 'u2在「AS Family Week 14」上次登分后有分数变化，请重新登分');
 }
 
 console.log('— 重判不提醒（签名不变，只改分数）');
@@ -138,7 +138,7 @@ console.log('— 加分卡');
     cardUses: [{ user_id: 'u1', ref: 'q1', created_at: '2026-12-02T01:00:00Z' }],
   });
   check('用卡触发一条', [items.length, items[0]?.count], [1, 1]);
-  check('只用卡文案', scoreAlertText(items[0]), '「A2 Globalisation #3」有 1 名学生使用了加分卡，需更新分数');
+  check('只用卡文案', scoreAlertText(items[0]), '李四在「A2 Globalisation #3」上次登分后有分数变化，请重新登分');
 }
 {
   const items = run({
@@ -189,7 +189,7 @@ console.log('— 登分后交卷（2026-12-08 新增）');
   });
   check('登分后交卷 → 提醒 1 人', [items.length, items[0]?.count], [1, 1]);
   check('归类为 late', items[0].lateCount, 1);
-  check('文案点明迟交', scoreAlertText(items[0]), '「AS Family Week 14」有 1 名学生在你上次登分后才交卷（迟交），需更新分数');
+  check('文案点明是谁与哪份卷', scoreAlertText(items[0]), '张三在「AS Family Week 14」上次登分后有分数变化，请重新登分');
 }
 {
   // ⚠ 教师 2026-12-08 澄清的核心口径：迟交但**早于**登分 ⇒ 已经在登分时一起录进学校系统了，不提醒。
@@ -270,7 +270,7 @@ console.log('— 登分后交卷（2026-12-08 新增）');
     entries: { q1: { entered_at: '2026-12-05T00:00:00Z' } },
   });
   check('不比对截止时间，晚于登分即提醒', [items[0].lateCount, items[0].count], [1, 1]);
-  check('文案仍按迟交讲', scoreAlertText(items[0]), '「A2 Education Week 9」有 1 名学生在你上次登分后才交卷（迟交），需更新分数');
+  check('文案同样点名到人', scoreAlertText(items[0]), 'u1在「A2 Education Week 9」上次登分后有分数变化，请重新登分');
 }
 {
   // 同一人既订正又登分后交卷 ⇒ 按人去重只算 1
@@ -283,7 +283,55 @@ console.log('— 登分后交卷（2026-12-08 新增）');
   });
   check('按人去重', items[0].count, 1);
   check('两类原因都记上', [items[0].correctionCount, items[0].lateCount], [1, 1]);
-  check('混合原因文案', scoreAlertText(items[0]), '「Q」有 1 名学生在你上次登分后交卷，或完成了订正 / 使用加分卡，需更新分数');
+  check('混合原因文案也只说结论', scoreAlertText(items[0]), 'u1在「Q」上次登分后有分数变化，请重新登分');
+}
+
+console.log('— 横幅文案：点名到人 + 点名到卷（2026-12-08 教师指定句式）');
+{
+  const items = run({
+    quizzes: [quiz('q1', 'AS Homework #19 (Family #3)')],
+    subs: [
+      sub('u1', 'q1', { name: '张三', bonus: 2, corrAt: '2026-12-06T00:00:00Z' }),
+      sub('u2', 'q1', { name: '李四', bonus: 2, corrAt: '2026-12-06T00:00:00Z' }),
+      sub('u3', 'q1', { name: '王五', bonus: 2, corrAt: '2026-12-06T00:00:00Z' }),
+    ],
+    acks: {},
+    cardUses: [],
+  });
+  check('两人以内全列名', scoreAlertText(run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [
+      sub('u1', 'q1', { name: '张三', bonus: 2, corrAt: '2026-12-06T00:00:00Z' }),
+      sub('u2', 'q1', { name: '李四', bonus: 2, corrAt: '2026-12-06T00:00:00Z' }),
+    ],
+    acks: {},
+    cardUses: [],
+  })[0]), '张三、李四在「Q」上次登分后有分数变化，请重新登分');
+  check('超过两人只列前两个', scoreAlertText(items[0]), '张三、李四 等 3 人在「AS Homework #19 (Family #3)」上次登分后有分数变化，请重新登分');
+  check('volume 里仍是全名单', items[0].names.length, 3);
+}
+{
+  // 没有名字（账号没填真名）时退化成人数，不出现空的名单位置
+  const items = run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [sub('u1', 'q1', { name: '', bonus: 2, corrAt: '2026-12-06T00:00:00Z', submittedAt: null })],
+    acks: {},
+    cardUses: [],
+  });
+  check('无名字时用人数', scoreAlertText(items[0]), '1 名学生在「Q」上次登分后有分数变化，请重新登分');
+}
+{
+  // 无人名可显且多人 ⇒ 「N 名学生」，不能写成「等 N 人」
+  const items = run({
+    quizzes: [quiz('q1', 'Q')],
+    subs: [
+      sub('u1', 'q1', { name: '', bonus: 2, corrAt: '2026-12-06T00:00:00Z', submittedAt: null }),
+      sub('u2', 'q1', { name: '  ', bonus: 2, corrAt: '2026-12-06T00:00:00Z', submittedAt: null }),
+    ],
+    acks: {},
+    cardUses: [],
+  });
+  check('多人无名时用「N 名学生」', scoreAlertText(items[0]), '2 名学生在「Q」上次登分后有分数变化，请重新登分');
 }
 
 console.log(`\n${pass} passed / ${fail} failed`);

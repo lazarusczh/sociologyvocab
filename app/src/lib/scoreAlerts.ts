@@ -280,24 +280,20 @@ export function buildScoreAlerts(input: ScoreAlertsInput): ScoreAlertItem[] {
   return out;
 }
 
-/** 横幅主文案（一次只说一卷）。 */
+/**
+ * 横幅主文案（一次只说一卷）。
+ *
+ * 句式固定为「<谁> 在「<哪份作业>」上次登分后有分数变化，请重新登分」——
+ * 教师 2026-12-08 指定这个说法：先点名到人、再点名到卷、最后是要做的动作。
+ * 「谁」最多列 2 个名字，更多人时用「等 N 人」，避免长串名字把卷名挤掉。
+ * 具体是哪几类原因（订正 / 加分卡 / 登分后交卷）由横幅第二行拆解，不塞进这句。
+ */
 export function scoreAlertText(item: ScoreAlertItem): string {
-  const head = `「${item.title}」有 ${item.count} 名学生`;
-  // 按人去重后 count 已经包含两类人，所以文案只描述**原因**，不再叠加两个数字。
-  const hasChange = item.correctionCount > 0 || item.cardCount > 0;
-  const hasLate = item.lateCount > 0;
-
-  if (hasLate && hasChange) {
-    return `${head}在你上次登分后交卷，或完成了订正 / 使用加分卡，需更新分数`;
-  }
-  if (hasLate) {
-    return `${head}在你上次登分后才交卷（迟交），需更新分数`;
-  }
-  if (item.correctionCount > 0 && item.cardCount > 0) {
-    return `${head}完成了订正或使用了加分卡，需更新分数`;
-  }
-  if (item.cardCount > 0 && item.correctionCount === 0) {
-    return `${head}使用了加分卡，需更新分数`;
-  }
-  return `${head}完成了订正，需更新分数`;
+  const shown = item.names.slice(0, 2);
+  const who = shown.length === 0
+    ? `${item.count} 名学生`
+    : item.count > shown.length
+      ? `${shown.join('、')} 等 ${item.count} 人`
+      : shown.join('、');
+  return `${who}在「${item.title}」上次登分后有分数变化，请重新登分`;
 }

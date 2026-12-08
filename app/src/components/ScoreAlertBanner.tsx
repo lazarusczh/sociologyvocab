@@ -112,8 +112,10 @@ export default function ScoreAlertBanner() {
 
   if (!first && !error) return null;
 
-  const nameText = first
-    ? first.names.slice(0, 5).join('、') + (first.names.length > 5 ? ` 等 ${first.names.length} 人` : '')
+  // 标题已经把前两个名字列进去了（见 scoreAlertText），这里只在还有人没点名时补全名单，
+  // 否则同一批名字会连着出现两遍。
+  const nameText = first && first.names.length > 2
+    ? first.names.slice(2, 7).join('、') + (first.names.length > 7 ? ` 等 ${first.names.length} 人` : '')
     : '';
 
   // 原因拆解：一次只给「哪几类」和「各几人」，不做交叉表格 —— 横幅是余光扫一眼的东西。
@@ -131,7 +133,7 @@ export default function ScoreAlertBanner() {
         <div className="score-alert__body">
           {first && <div className="score-alert__title">{scoreAlertText(first)}</div>}
           {first && reasonText && <div className="muted score-alert__names">{reasonText}</div>}
-          {first && nameText && <div className="muted score-alert__names">学生：{nameText}</div>}
+          {first && nameText && <div className="muted score-alert__names">另有：{nameText}</div>}
           {first && items.length > 1 && (
             <div className="muted score-alert__more">
               还有 {items.length - 1} 份作业待确认；确认这份后会显示下一份。
