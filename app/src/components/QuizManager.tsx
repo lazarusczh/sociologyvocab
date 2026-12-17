@@ -5,10 +5,10 @@ import { buildQuizQuestions, sampleItems, TYPE_LABELS, KIND_LABELS, formatDurati
 import { unitListFor } from '../lib/unitMapping';
 import { maskEmail } from '../lib/shuffle';
 import { copyText } from '../lib/clipboard';
-import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, listSubmissionsByQuizzes, latestMbWriteLogs, logMbWrite, logScoreEntry, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type MbWriteLogRow, type RegradeEntry } from '../lib/cloud';
+import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, logMbWrite, logScoreEntry, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type RegradeEntry } from '../lib/cloud';
 import { restoreQuizDetail, type AnswerEvent } from '../lib/studentScoreExport';
 import { hasMalformedAnswers } from '../lib/regradeHints';
-import { staleAgainstSnapshot, staleLabel, finalScoreOf, type StaleResult } from '../lib/mbStale';
+import { finalScoreOf } from '../lib/mbStale';
 import {
   aliasClusters,
   aliasSnapshotChanged,
@@ -198,11 +198,11 @@ export default function QuizManager() {
   const [regrading, setRegrading] = useState(false);
   const [submissionCounts, setSubmissionCounts] = useState<Record<string, number>>({});
   const [answerEventsBySub, setAnswerEventsBySub] = useState<Record<string, AnswerEvent[]>>({});
-  // —— ManageBac 登分快照（db-migration-mb-write-log.sql）——
-  // 每卷最新一条 mb_write_log。用于在卷列表标「需重新登分」——纯站内计算，不抓 ManageBac。
-  const [writeLogs, setWriteLogs] = useState<Record<string, MbWriteLogRow>>({});
-  // 跨卷的答卷（仅卷列表用；与 viewing 时的 subs 分开，避免互相覆盖）
-  const [listSubs, setListSubs] = useState<QuizSubmission[]>([]);
+  // —— ManageBac 同步 ——
+  // 「卷列表的 ManageBac 登分状态」一列已于 2026-12-17 去掉 —— 它读的是 mb_write_log 快照 + 自动登分，
+  // 而线上自动登分（browser run）早已失效，快照也不会再更新 ⇒ 整列恒显「未记录登分」，没有参考价值。
+  // 现在的「登分之后又有分数变化」提醒统一走后台外壳顶部的 ScoreAlertBanner（ScoreAlertBanner 自己读这些表）。
+  // 注意：`mb_write_log` / `logMbWrite` 本身保留 —— 进卷后「我已手动登分」仍会写一份快照，只是列表不再读。
   const [detailUser, setDetailUser] = useState<string | null>(null); // 正在查看答卷详情的学生 user_id
   const [devIds, setDevIds] = useState<Set<string>>(new Set()); // developer 账户 user_id（仅用于「能否删除这条记录」）
   // 教职工账户（teacher + developer）：统计、ManageBac 同步、重判提示都要排除。
@@ -231,19 +231,10 @@ export default function QuizManager() {
       setQuizzes(qs);
       if (qs.length > 0) {
         const ids = qs.map((q) => q.id);
-        // 三件事一起拉：已提交人数、登分快照、跨卷答卷（后者只用于「需重新登分」判定）
-        const [counts, logs, allSubs] = await Promise.all([
-          countSubmittedByQuizzes(ids),
-          latestMbWriteLogs(ids),
-          listSubmissionsByQuizzes(ids),
-        ]);
-        setSubmissionCounts(counts);
-        setWriteLogs(logs);
-        setListSubs(allSubs);
+        // 卷列表只需要「已提交人数」；跨卷答卷 / 登分快照不再为列表拉（见上方说明）
+        setSubmissionCounts(await countSubmittedByQuizzes(ids));
       } else {
         setSubmissionCounts({});
-        setWriteLogs({});
-        setListSubs([]);
       }
     } catch (e) {
       setError((e as Error).message);
@@ -255,27 +246,9 @@ export default function QuizManager() {
     refresh();
   }, [refresh]);
 
-  // 每卷的「需重新登分」判定（纯站内计算，不抓 ManageBac）。
-  // ⚠ 与 previewSync 的过滤口径保持一致：排除教职工账号（teacher + developer）。
-  const staleByQuiz = useMemo<Record<string, StaleResult>>(() => {
-    const out: Record<string, StaleResult> = {};
-    // 先按 quiz_id 分组，再逐卷判定 —— 避免每卷都全量扫一遍
-    const byQuiz = new Map<string, QuizSubmission[]>();
-    for (const s of listSubs) {
-      if (staffIds.has(s.user_id)) continue;
-      const arr = byQuiz.get(s.quiz_id);
-      if (arr) arr.push(s); else byQuiz.set(s.quiz_id, [s]);
-    }
-    for (const q of quizzes) {
-      const log = writeLogs[q.id];
-      out[q.id] = staleAgainstSnapshot(byQuiz.get(q.id) ?? [], log ?? null);
-    }
-    return out;
-  }, [quizzes, listSubs, writeLogs, staffIds]);
-
   // 重判前检查：口径漂移 + 疑似别名缺口（纯站内计算，不抓 ManageBac，不耗配额）。
   // 只在进入某卷成绩页时算 —— 主列表一次算全部卷会白跑（绝大多数是已同步的卷）。
-  // ⚠ 排除教职工账号（teacher + developer），口径与 staleByQuiz / previewSync 一致。
+  // ⚠ 排除教职工账号（teacher + developer），口径与 previewSync 一致。
   const regradeHints = useMemo(() => {
     if (!viewing) return null;
     const itemById = new Map(vocab.map((i) => [i.id, i]));
@@ -1008,10 +981,11 @@ export default function QuizManager() {
         unconfirmed.length ? `${unconfirmed.length} 行写了两遍都没回读到（逐行步骤见下方排查信息）` : '',
       ].filter(Boolean).join('；');
       setMsg(`已写入并确认 ${done} 行${extra ? `；${extra}` : ''}`);
-      // 落一行登分快照，供卷列表判断「需重新登分」。
-      // ⚠ 只记 saved === true 的行：未确认的行记进去，会让「需重新登分」永远不出现。
+      // 落一行登分快照（mb_write_log）。
+      // ⚠ 只记 saved === true 的行：未确认的行记进去，会让快照与 ManageBac 不一致。
       // ⚠ 键用 user_id（不是 mbName）：显示名改名会错位。
       // 快照失败不影响写入结果本身（分数已经进 ManageBac 了），只提示一句。
+      // 2026-12-17：卷列表那列「登分状态」已移除，但快照仍照写（留作审计 / 将来恢复）。
       try {
         const scores: Record<string, string> = {};
         for (const l of todo) {
@@ -1032,7 +1006,7 @@ export default function QuizManager() {
           await logScoreEntry(viewing.id, 'online');
         }
       } catch (e) {
-        setError(`分数已写入，但登分记录没记上（${(e as Error).message}）——「需重新登分」与「登分后交卷」两个提醒都会不准`);
+        setError(`分数已写入，但登分记录没记上（${(e as Error).message}）——「登分后交卷」等提醒可能会不准`);
       }
       // 用云端回读的结果更新表格，不再多跑一次（省额度）
       setMbPreview((p) =>
@@ -1064,7 +1038,7 @@ export default function QuizManager() {
    * 「我已手动登分」—— 给油猴脚本 / 手工填分那条兜底路径用。
    *
    * 那条路不经过 `writeMbMarks`，系统无从得知分数已经登上去了，
-   * 于是「需重新登分」会一直亮着（狼来了）。教师点一下即可消除。
+   * 于是「登分后交卷」等提醒的参照点会落后（点这里把参照点抬到此刻）。
    *
    * 语义 = 「ManageBac 现在与站内一致了」⇒ 快照取**站内当前全量**（不是只取勾选的行）。
    */
@@ -1086,8 +1060,8 @@ export default function QuizManager() {
     const go = confirm(
       `标记为「已在 ManageBac 手动登好分」？\n\n`
       + `将把当前站内 ${Object.keys(scores).length} 名学生的最终分记成登分快照，`
-      + `「需重新登分」标记随之消除。\n`
-      + '请确认你确实已经把这些分填进 ManageBac 了 —— 这只改标记，不动线上成绩册。',
+      + `并把「此刻」记为登分时间点 —— 之后再有学生交卷 / 订正 / 用加分卡，顶部横幅才会提醒。\n`
+      + '请确认你确实已经把这些分填进 ManageBac 了 —— 这只改记录，不动线上成绩册。',
     );
     if (!go) return;
     setMbBusy(true);
@@ -1104,8 +1078,6 @@ export default function QuizManager() {
       // 同步抬水位线：手动登分同样意味着「ManageBac 到这一刻为止是对的」
       await logScoreEntry(viewing.id, 'manual');
       setMsg(`已标记为手动登分（${Object.keys(scores).length} 人）`);
-      // 刷新卷列表上的「需重新登分」徽章
-      void refresh();
     } catch (e) {
       setError('标记失败：' + ((e as Error).message || String(e)));
     } finally {
@@ -1409,7 +1381,7 @@ export default function QuizManager() {
                     <button
                       onClick={() => void markManualWritten()}
                       disabled={mbBusy}
-                      title="用油猴脚本或手工把分数填进 ManageBac 之后点这里，消除「需重新登分」标记（不改线上成绩册）"
+                      title="用油猴脚本或手工把分数填进 ManageBac 之后点这里，把这一刻记为登分时间点（不改线上成绩册）"
                     >
                       我已手动登分
                     </button>
@@ -2040,7 +2012,6 @@ export default function QuizManager() {
                 <th>大纲</th>
                 <th>密码</th>
                 <th>已提交</th>
-                <th>ManageBac</th>
                 <th>题数</th>
                 <th>题型</th>
                 <th>限时</th>
@@ -2069,32 +2040,6 @@ export default function QuizManager() {
                   </td>
                   <td className="term" style={{ fontWeight: 600 }}>{q.code}</td>
                   <td>{submissionCounts[q.id] ?? 0}</td>
-                  <td style={{ fontSize: '0.8rem' }}>
-                    {/* 「需重新登分」：纯站内计算（当前最终分 vs 上次登分快照），不抓 ManageBac。
-                        点「成绩」进去用 previewSync 做权威的逐行比对。 */}
-                    {(() => {
-                      const r = staleByQuiz[q.id];
-                      if (!r) return <span className="muted">—</span>;
-                      if (!r.lastWrittenAt) {
-                        return <span className="muted" title="这份卷还没通过站内「写入 ManageBac」登过分，也没有点过「我已手动登分」">未记录登分</span>;
-                      }
-                      if (!r.stale) {
-                        return (
-                          <span className="muted" title={`上次登分：${new Date(r.lastWrittenAt).toLocaleString()}`}>
-                            已同步
-                          </span>
-                        );
-                      }
-                      return (
-                        <span
-                          className="badge warn"
-                          title={`上次登分：${new Date(r.lastWrittenAt).toLocaleString()}（${r.lastSource === 'manual' ? '手动标记' : '站内写入'}）· 之后有 ${r.changedCount} 人的分数变了（订正 / 加分卡）`}
-                        >
-                          {staleLabel(r)}
-                        </span>
-                      );
-                    })()}
-                  </td>
                   <td>{q.question_count}</td>
                   <td className="muted" style={{ fontSize: '0.8rem' }}>{q.question_types.map((t) => TYPE_LABELS[t as QuizQuestionType]).join('、')}</td>
                   <td>{formatDuration(q.duration_minutes)}</td>

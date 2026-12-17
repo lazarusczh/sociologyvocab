@@ -11,6 +11,11 @@
  *   是给卷列表用的**零额度粗略提示**。真正的权威对比仍然是点进卷里的
  *   `previewSync`（实时抓 ManageBac 逐行比对）。两者分工：
  *     本模块说「该去看一眼了」，previewSync 说「具体哪行要写」。
+ *
+ * ⚠ 2026-12-17 起：**卷列表的 ManageBac 登分状态列已移除**（线上自动登分失效，
+ *   快照不再更新 ⇒ 恒显「未记录登分」）。`staleAgainstSnapshot` / `staleLabel`
+ *   目前没有 UI 调用方，仅保留给 `scripts/mb-stale-selftest.mts`；`finalScoreOf`
+ *   仍在用（复制给 ManageBac 的成绩取最终分）。要恢复列表提示时直接重新接回即可。
  */
 
 /** 判定所需的答卷最小形状（只取用到的字段，便于单测构造） */
