@@ -182,6 +182,144 @@ export function assembleToTarget(bank: BankItem[], target: number, topicFilters?
   }));
 }
 
+// ===== 人工手选（搜索题库 + 勾选）与人工分值组合（2026-12-18） =====
+
+/** 题库关键词检索：空格分隔的多个关键词须全部命中（不区分大小写）。
+ *  检索范围：题干、观点句、考点、年份 / 卷号、题号、qid、分值。
+ *  空查询返回空数组（界面先提示输入关键词）。 */
+export function searchBank(bank: BankItem[], query: string): BankItem[] {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return [];
+  return bank.filter((it) => {
+    const hay = [
+      it.stem ?? '',
+      it.statement ?? '',
+      ...(it.topics ?? []),
+      it.source.session ?? '',
+      `qp${it.source.comp ?? ''}`,
+      it.source.q ?? '',
+      it.qid ?? '',
+      it.marks ?? '',
+    ].join('\n').toLowerCase();
+    return tokens.every((t) => hay.includes(t));
+  });
+}
+
+export interface MarkBlock {
+  marks: string;       // 分值块原文：'4' / '6' / '8' / '10+6' / '12' / '26' / '35'
+  marksTotal: number;  // 该分值块的总分（10+6 = 16）
+  available: number;   // 当前题池里可用的题数
+}
+
+/** 当前题池里可用的分值块（按 marks 归组；topicFilters 命中任一即入池）。
+ *  按总分升序、同分按分值串排序，供「人工指定分值组合」列选项。 */
+export function markBlocksOf(bank: BankItem[], topicFilters?: string[]): MarkBlock[] {
+  const pool = topicFilters && topicFilters.length
+    ? bank.filter((it) => it.topics.some((t) => topicFilters.includes(t)))
+    : bank;
+  const map = new Map<string, MarkBlock>();
+  for (const it of pool) {
+    const cur = map.get(it.marks);
+    if (cur) cur.available += 1;
+    else map.set(it.marks, { marks: it.marks, marksTotal: it.marksTotal, available: 1 });
+  }
+  return [...map.values()].sort((a, b) => a.marksTotal - b.marksTotal || a.marks.localeCompare(b.marks));
+}
+
+export interface ComboPick {
+  marks: string;   // 分值块原文
+  count: number;   // 该块要抽几道题
+}
+
+/** 按教师指定的分值组合抽题：每个分值块抽 count 道互不重复的题（块内随机，可用 seed 复现）。
+ *  与自动凑分互不影响：自动凑分仍是 assembleToTarget。
+ *  count<=0 的项忽略；同一 marks 重复出现时以第一条为准。
+ *  任一所需分值块在（考点筛选后的）题池里数量不足时整体返回 null（不返回半成品）。 */
+export function assembleByCombo(
+  bank: BankItem[],
+  combo: ComboPick[],
+  topicFilters?: string[],
+  seed?: number,
+): AssembleSlot[] | null {
+  const pool = topicFilters && topicFilters.length
+    ? bank.filter((it) => it.topics.some((t) => topicFilters.includes(t)))
+    : bank;
+  const slots: AssembleSlot[] = [];
+  const seen = new Set<string>();
+  for (const c of combo) {
+    if (!Number.isFinite(c.count) || c.count <= 0 || seen.has(c.marks)) continue;
+    seen.add(c.marks);
+    const want = Math.floor(c.count);
+    const cands = shuffle(pool.filter((it) => it.marks === c.marks), seed);
+    if (cands.length < want) return null;
+    const arr = cands.slice(0, want);
+    slots.push({
+      spec: {
+        key: `free[${c.marks}]`,
+        label: `自由组题 ${c.marks} 分`,
+        marks: c.marks,
+        marksTotal: arr[0].marksTotal,
+        count: arr.length,
+      },
+      items: arr,
+    });
+  }
+  return slots.length ? slots : null;
+}
+
+// ===== 目标凑分：给定满分的可行分值组合（2026-12-18） =====
+
+/** 单个分值组合：每个分值块抽几道（marks 为分值块原文，count 为份数） */
+export interface MarkCombo {
+  picks: ComboPick[];
+  /** 总题数（Σcount） */
+  count: number;
+  /** 总分（Σ count × marksTotal；10+6 按 16 计） */
+  total: number;
+}
+
+/** 列出「恰好凑出 target 分」的全部分值组合（教师从这些组合里挑一个）。
+ *  - 只算数量够不够（受 blocks.available 限制），不抽具体题；题在选定组合后由 assembleByCombo 抽
+ *  - maxItems 限定最多几道题（默认 20）；不传 maxItems 则不设上限
+ *  - 排除空组合；target 非正整数 / 无解 → 空数组
+ *  - 排序：题数少的在前；同题数时先出现的分值块（= 分值大的块）份数少者在前
+ *  - 组合数在 P1 题库里最多几百个（≤20 题时峰值 588），全量返回，不分页 */
+export function feasibleCombos(blocks: MarkBlock[], target: number, maxItems?: number): MarkCombo[] {
+  if (!Number.isInteger(target) || target <= 0) return [];
+  const usable = blocks.filter((b) => b.available > 0 && b.marksTotal > 0);
+  if (usable.length === 0) return [];
+  const cap = maxItems === undefined ? Infinity : Math.max(0, Math.floor(maxItems));
+  const out: MarkCombo[] = [];
+  const cur: ComboPick[] = [];
+  const rec = (i: number, rem: number, used: number): void => {
+    if (rem === 0) {
+      out.push({ picks: cur.map((p) => ({ ...p })), count: used, total: target });
+      return;
+    }
+    if (i >= usable.length) return;
+    const b = usable[i];
+    const max = Math.min(b.available, Math.floor(rem / b.marksTotal), cap - used);
+    for (let k = 0; k <= max; k++) {
+      if (k > 0) cur.push({ marks: b.marks, count: k });
+      rec(i + 1, rem - k * b.marksTotal, used + k);
+      if (k > 0) cur.pop();
+    }
+  };
+  rec(0, target, 0);
+  // 题数少的在前；同题数时先比「最大分值块」用了几道（少者在前），再比次大块……保证同分排序稳定
+  const byBig = (a: MarkCombo, b: MarkCombo): number => {
+    for (let j = 0; j < usable.length; j++) {
+      const m = usable[usable.length - 1 - j].marks;
+      const ca = a.picks.find((p) => p.marks === m)?.count ?? 0;
+      const cb = b.picks.find((p) => p.marks === m)?.count ?? 0;
+      if (ca !== cb) return ca - cb;
+    }
+    return 0;
+  };
+  out.sort((a, b) => a.count - b.count || byBig(a, b));
+  return out;
+}
+
 // ===== 历史重复检测（新组卷时比对已保存卷面） =====
 // 判据（教师确认口径）：
 //  - 已出过：同一题（qid 完全相同）

@@ -1915,6 +1915,70 @@ textarea { resize: vertical; min-height: 80px; }
 .grp-score-table th { color: var(--text-muted); font-weight: 600; }
 .grp-score-table td input { width: 4.2rem; }
 
+/* ===== 组卷器：题目「随机替换 / 手动选择」与目标凑分的分值组合 ===== */
+.grp-search { flex: 1 1 16rem; min-width: 12rem; }
+.grp-search-results { max-height: 24rem; overflow-y: auto; margin-top: 0.2rem; padding-right: 0.2rem; }
+.grp-search-hit {
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  background: var(--surface);
+  padding: 0.55rem 0.7rem;
+  margin: 0.35rem 0;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.grp-search-hit:hover { border-color: var(--accent); }
+/* 每道题右下角的两个动作：随机替换 / 手动选择 */
+.grp-item-actions { display: inline-flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; margin-left: auto; }
+.grp-item-btn { font-size: 0.75rem; padding: 0.15rem 0.5rem; }
+/* 手动选择：展开在该题卡片里的搜索面板 */
+.grp-pick-panel {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  background: var(--bg);
+}
+.grp-pick-panel .grp-search-hit { background: var(--surface); }
+.grp-pick-btn { margin-left: auto; font-size: 0.78rem; padding: 0.2rem 0.6rem; flex-shrink: 0; }
+.grp-combo-panel {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  background: var(--surface);
+}
+.grp-combo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.grp-combo-opt {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctrl);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.grp-combo-opt:hover { border-color: var(--accent); }
+.grp-combo-opt.active {
+  border-color: var(--accent);
+  background: var(--c-primary-bg);
+  color: var(--accent);
+}
+.grp-combo-opt-main { font-weight: 600; }
+.grp-combo-opt-sub { font-size: 0.75rem; }
+
 /* 接龙路径回放：跨层跳的虚线弧。pathLength 归一化为 1，dasharray 用归一化单位，
    让虚线沿弧线"行进"几轮（与行进光点同方向），而不是静止的马赛克 */
 .chain-arc {

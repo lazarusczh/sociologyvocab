@@ -3,8 +3,9 @@ import { useStore } from '../lib/store';
 import { listQuestionBank, createGrouperRun, listGrouperRuns, type QbRow } from '../lib/cloud';
 import {
   assembleTemplate, assembleToTarget, pickSingle, TEMPLATES, p4UnitOf,
+  searchBank, markBlocksOf, assembleByCombo, feasibleCombos,
   buildDupIndex, dupKindOf, EMPTY_DUP_INDEX,
-  type AssembleSlot, type BankItem, type PaperId, type DupIndex, type DupKind,
+  type AssembleSlot, type BankItem, type PaperId, type DupIndex, type DupKind, type MarkCombo,
 } from '../lib/grouper';
 import {
   bandLinear, buildRows, deriveRowsP1, scaleThresholds,
@@ -25,6 +26,11 @@ const toItem = (r: QbRow): BankItem => ({
 });
 
 type Mode = 'template' | 'single' | 'free';
+
+// 手动选择：备选搜索结果一次最多渲染这么多条（再多的靠继续键入关键词缩小范围）
+const SEARCH_LIMIT = 80;
+// 目标凑分：列出可行组合时，一题最多占多少道（防止「全用 4 分题」凑出上百题的长卷）
+const COMBO_MAX_ITEMS = 20;
 
 export default function Grouper({ onOpenResults }: { onOpenResults?: () => void }) {
   const { authUser, activeSyllabus } = useStore();
@@ -52,6 +58,11 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
   const [sampleRaw, setSampleRaw] = useState('20');
   // 历史组卷去重索引（已出过 / 近考点）
   const [dupIdx, setDupIdx] = useState<DupIndex>(EMPTY_DUP_INDEX);
+  // 手动选择：正在手动替换的那道题的 qid + 搜索词；目标凑分：是否展示可行分值组合 + 当前选中的组合
+  const [pickQid, setPickQid] = useState<string | null>(null);
+  const [pickQuery, setPickQuery] = useState('');
+  const [comboOpen, setComboOpen] = useState(false);
+  const [comboSel, setComboSel] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -79,6 +90,9 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
 
   useEffect(() => { void loadDupIndex(); }, []);
 
+  // 成卷结果一变（重抽 / 随机替换 / 换卷 / 改模式），打开着的手动选择面板就过期了，自动收起
+  useEffect(() => { setPickQid(null); setPickQuery(''); }, [result]);
+
   const paperTemplates = TEMPLATES.filter((t) => t.paper === paper);
   const template = paperTemplates[Math.min(templateIdx, paperTemplates.length - 1)];
 
@@ -103,6 +117,8 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
     setSingle(null);
     setSingleQ('');
     setTopicSel([]); // 换卷后考点选项变化，清空已选
+    setComboOpen(false); // 换卷后可行组合变了，收起
+    setComboSel('');
     setLoading(true);
     setError('');
     setPaper(p);
@@ -119,6 +135,55 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
     return s.sort((a, b) => total(a) - total(b));
   }, [bank]);
 
+  // 手动选择：正在替换的那道题 → 它的候选池（约束与「随机替换」完全一致：
+  // 同分值块 / 同题型 / P4 同语料 / 当前考点范围 / 排除卷内已占用的题）
+  // 题库里同一道题会按不同 variant 各存一行（qid 不同、文字相同）：按题面文字去重，避免「换一道」换出同一道题
+  const textKey = (it: BankItem) => `${(it.statement ?? '').trim()}\n${it.stem.trim()}`;
+  const pickSpec = useMemo(() => (
+    pickQid && result ? result.slots.find((s) => s.items.some((x) => x.qid === pickQid))?.spec : undefined
+  ), [pickQid, result]);
+  const pickPool = useMemo(() => {
+    if (!pickQid) return [];
+    const taken = new Set<string>();
+    const takenTexts = new Set<string>();
+    if (mode === 'single') {
+      if (single) { taken.add(single.qid); takenTexts.add(textKey(single)); }
+    } else if (result) {
+      for (const s of result.slots) {
+        for (const x of s.items) {
+          takenTexts.add(textKey(x)); // 同文不同卷号（variant 重复收录）也算已用
+          if (x.qid !== pickQid) taken.add(x.qid);
+        }
+      }
+    }
+    return bank.filter((it) => {
+      if (taken.has(it.qid) || takenTexts.has(textKey(it))) return false;
+      if (topicSel.length && !it.topics.some((t) => topicSel.includes(t))) return false;
+      // 单题布置：与「原题」保持相同分值格式（而不是沿用「任意分值」筛选，免得换掉后满分跟着变）
+      if (mode === 'single') return !!single && it.marks === single.marks;
+      if (!pickSpec) return false;
+      return (!pickSpec.kind || it.kind === pickSpec.kind)
+        && it.marks === pickSpec.marks
+        && (!pickSpec.unit || p4UnitOf(it) === pickSpec.unit)
+        && (mode === 'template' ? it.source.paper === paper : true);
+    });
+  }, [pickQid, mode, single, result, bank, topicSel, pickSpec, paper]);
+  // 空搜索词时直接浏览候选池；键入关键词后按词检索（空格分词须全部命中）
+  const pickMatched = useMemo(
+    () => (pickQid ? (pickQuery.trim() ? searchBank(pickPool, pickQuery) : pickPool) : []),
+    [pickQid, pickPool, pickQuery],
+  );
+  const pickHits = pickMatched.slice(0, SEARCH_LIMIT);
+
+  // 目标凑分：当前卷可用的分值块（按考点筛选后）；「查看分值组合」用 feasibleCombos 列出可行组合
+  const blocks = useMemo(() => markBlocksOf(bank, topicSel.length ? topicSel : undefined), [bank, topicSel]);
+  const targetNum = Number(target);
+  const targetValid = Number.isInteger(targetNum) && targetNum > 0;
+  const comboList = useMemo(
+    () => (comboOpen && targetValid ? feasibleCombos(blocks, targetNum, COMBO_MAX_ITEMS) : []),
+    [comboOpen, targetValid, blocks, targetNum],
+  );
+
   const resetSaved = () => { setSaveOpen(false); setSavedMsg(''); };
 
   const doAssemble = () => {
@@ -133,11 +198,91 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
 
   const doFree = () => {
     resetSaved();
+    setComboOpen(false);
+    setComboSel('');
     const t = Number(target) || 0;
+    if (!targetValid) {
+      setRawItems([]);
+      setFullRaw(0);
+      setResult({ slots: [], note: '请输入正整数满分（如 30）' });
+      return;
+    }
     const slots = assembleToTarget(bank, t, topicSel.length ? topicSel : undefined);
-    if (slots) setRawItems(slots.flatMap((s) => s.items));
+    setRawItems(slots ? slots.flatMap((s) => s.items) : []);
     setFullRaw(t);
-    setResult(slots ? { slots, note: `凑分成功 · 目标 ${t}` } : { slots: [], note: `无法用现有分值块凑出 ${t}（可放宽考点筛选）` });
+    setResult({ slots: [], note: slots ? `凑分成功 · 目标 ${t}` : `无法用现有分值块凑出 ${t}（可放宽考点筛选）` });
+  };
+
+  // 目标凑分：填满分 → 查看可行分值组合 → 教师选一个组合 → 按该组合抽题
+  const showCombos = () => {
+    resetSaved();
+    const clearStale = () => { setResult(null); setRawItems([]); setFullRaw(0); };
+    if (!targetValid) {
+      setComboOpen(false);
+      setComboSel('');
+      clearStale();
+      setError('请输入正整数满分（如 30）');
+      return;
+    }
+    setError('');
+    setComboSel('');
+    const list = feasibleCombos(blocks, targetNum, COMBO_MAX_ITEMS);
+    if (list.length === 0) {
+      setComboOpen(false);
+      clearStale();
+      setError(`该满分无法凑出：${targetNum} 分（当前卷可用分值块：${blocks.map((b) => b.marks).join(' / ') || '无'}；可换个分值或放宽考点筛选）`);
+      return;
+    }
+    setComboOpen(true);
+  };
+
+  // 选中某个组合后按它抽题：块内随机、互不重复（与手动填份数等价，只是份数由组合给定）
+  const doComboPick = (c: MarkCombo) => {
+    resetSaved();
+    const clearStale = () => { setResult(null); setRawItems([]); setFullRaw(0); };
+    const slots = assembleByCombo(bank, c.picks, topicSel.length ? topicSel : undefined);
+    if (!slots) {
+      clearStale();
+      setError(`无法按所选组合抽题（目标 ${c.total} 分 · 共 ${c.count} 题），请换个组合或放宽考点`);
+      return;
+    }
+    setRawItems(slots.flatMap((s) => s.items));
+    setFullRaw(c.total);
+    setResult({ slots, note: `已按所选分值组合抽题 · 共 ${c.count} 题 · 总分 ${c.total}` });
+    setError('');
+  };
+
+  // 组合的展示串：按分值块从大到小排，如「26 分 1 道 + 4 分 1 道」
+  const comboLabel = (c: MarkCombo): string => {
+    const order = (m: string) => blocks.find((b) => b.marks === m)?.marksTotal ?? 0;
+    return [...c.picks]
+      .sort((a, b) => order(b.marks) - order(a.marks))
+      .map((p) => `${p.marks} 分 ${p.count} 道`)
+      .join(' + ');
+  };
+  const comboKey = (c: MarkCombo): string => [...c.picks].map((p) => `${p.marks}:${p.count}`).sort().join('|');
+
+  // 手动选择：用教师从候选池里挑定的题替换指定题（与「随机替换」同一套约束，只是把「随机抽一道」换成「教师自己挑」）
+  const replaceWith = (oldQid: string, pick: BankItem) => {
+    if (!result) return;
+    resetSaved();
+    if (mode === 'single') {
+      setSingle(pick);
+      setRawItems([pick]);
+      setFullRaw(pick.marksTotal);
+      setResult({ slots: [], note: `已手动选题 · ${pick.marks} 分（${srcLabelFor(pick)}）` });
+    } else {
+      const idx = result.slots.findIndex((s) => s.items.some((x) => x.qid === oldQid));
+      if (idx < 0) return;
+      const slots = result.slots.map((s, i) => (
+        i === idx ? { ...s, items: s.items.map((x) => (x.qid === oldQid ? pick : x)) } : s
+      ));
+      setResult({ ...result, slots, note: `${result.note} · 已手动替换 ${pick.marks} 分题` });
+      setRawItems(slots.flatMap((s) => s.items));
+    }
+    setPickQid(null);
+    setPickQuery('');
+    setError('');
   };
 
   const doSingle = () => {
@@ -156,7 +301,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
 
   const srcLabelFor = (it: BankItem) => `${it.source.session} QP${it.source.comp}${it.source.q ? ' Q' + it.source.q : ''}`;
 
-  // 换一个：在槽位内按同分值/题型从「当前未被占用」的题库中另抽一题
+  // 随机替换：在槽位内按同分值/题型从「当前未被占用」的题库中另抽一题
   const swapInSlot = (slotKey: string, oldQid: string) => {
     if (!result) return;
     const idx = result.slots.findIndex((s) => s.spec.key === slotKey);
@@ -164,8 +309,10 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
     const spec = result.slots[idx].spec;
     const used = new Set(result.slots.flatMap((s) => s.items.map((it) => it.qid)));
     used.delete(oldQid);
+    const usedTexts = new Set(result.slots.flatMap((s) => s.items.map(textKey)));
     const pool = bank.filter((it) =>
       !used.has(it.qid) &&
+      !usedTexts.has(textKey(it)) &&
       (!spec.kind || it.kind === spec.kind) &&
       it.marks === spec.marks &&
       (!spec.unit || p4UnitOf(it) === spec.unit) &&
@@ -180,7 +327,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
     const slots = result.slots.map((s, i) => (
       i === idx ? { ...s, items: s.items.map((it) => (it.qid === oldQid ? pick : it)) } : s
     ));
-    setResult({ ...result, slots, note: `${result.note} · 已换 ${pick.marks} 分题` });
+    setResult({ ...result, slots, note: `${result.note} · 已随机替换 ${pick.marks} 分题` });
     setRawItems(slots.flatMap((s) => s.items));
     resetSaved();
     setError('');
@@ -188,7 +335,8 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
 
   // 单题布置：按当前筛选条件排除本题另抽
   const swapSingle = (oldQid: string) => {
-    const it = pickSingle(bank.filter((b) => b.qid !== oldQid), paper, {
+    const oldText = single ? textKey(single) : '';
+    const it = pickSingle(bank.filter((b) => b.qid !== oldQid && textKey(b) !== oldText), paper, {
       marks: singleQ || undefined,
       topics: topicSel.length ? topicSel : undefined,
     });
@@ -206,8 +354,22 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
 
   const dupKind = (it: BankItem): DupKind | null => dupKindOf(it, dupIdx);
 
+  // 备选范围说明：让教师知道「手动选择」的题池是怎么限定的（与「随机替换」同一套约束）
+  const pickScopeText = (spec: AssembleSlot['spec'] | undefined): string => {
+    const bits: string[] = [`P${paper}`];
+    if (mode === 'single') bits.push(single ? `${single.marks} 分` : '任意分值');
+    else if (spec) {
+      bits.push(`${spec.marks} 分`);
+      if (mode === 'template') bits.push(spec.label);
+      if (spec.unit) bits.push(spec.unit === 'media' ? 'Media 语料' : 'Globalisation 语料');
+    }
+    bits.push(topicSel.length ? `考点「${topicSel.join('、')}」` : '全部考点');
+    return bits.join(' · ');
+  };
+
   const renderItem = (it: BankItem, onSwap?: () => void) => {
     const dup = dupKind(it);
+    const isPicking = pickQid === it.qid;
     return (
       <div className="card" key={it.qid} style={{ padding: '0.6rem 0.8rem', margin: '0.4rem 0' }}>
         <div className="row" style={{ gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -223,15 +385,96 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
           {it.topics.slice(-2).map((t) => <span key={t} className="ppt-tag" style={{ color: 'var(--c-stone)' }}>{t}</span>)}
           <span className="muted" style={{ fontSize: '0.75rem' }}>ms 见「试卷成绩」</span>
           {onSwap && (
-            <button
-              className="grp-btn"
-              style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', marginLeft: 'auto' }}
-              onClick={onSwap}
-            >
-              换一个
-            </button>
+            <span className="grp-item-actions">
+              <button
+                type="button"
+                className="grp-btn grp-item-btn"
+                title="在符合条件、且未被本卷其它题占用的题里随机换一道"
+                onClick={onSwap}
+              >
+                随机替换
+              </button>
+              <button
+                type="button"
+                className={`grp-btn grp-item-btn ${isPicking ? 'active' : ''}`}
+                title="自己搜索题库，挑一道来替换本题"
+                aria-expanded={isPicking}
+                onClick={() => {
+                  setError('');
+                  if (isPicking) { setPickQid(null); setPickQuery(''); }
+                  else { setPickQid(it.qid); setPickQuery(''); }
+                }}
+              >
+                手动选择
+              </button>
+            </span>
           )}
         </div>
+        {isPicking && (
+          <div className="grp-pick-panel">
+            <div className="row" style={{ gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <input
+                className="grp-input grp-search"
+                type="search"
+                autoFocus
+                value={pickQuery}
+                onChange={(e) => setPickQuery(e.target.value)}
+                placeholder="输入关键词搜索题库（题干 / 观点句 / 考点 / 年份卷号，如「family S25」）"
+                aria-label="搜索备选题"
+              />
+              {pickQuery.trim() !== '' && (
+                <button type="button" className="grp-btn" onClick={() => setPickQuery('')}>清空搜索</button>
+              )}
+              <button type="button" className="grp-btn" onClick={() => { setPickQid(null); setPickQuery(''); }}>收起</button>
+            </div>
+            <p className="muted" style={{ fontSize: '0.8rem', margin: '0.35rem 0 0' }}>
+              备选范围：{pickScopeText(pickSpec)}，排除本卷已用的题 · 共 {pickPool.length} 道备选题。多个关键词用空格分开须同时命中；点「选这道」即替换本题。
+            </p>
+            {pickPool.length === 0 ? (
+              <p className="muted" style={{ fontSize: '0.85rem', margin: '0.4rem 0 0' }}>
+                当前范围内没有可替换的备选题（可放宽考点筛选，或换一道题再试）。
+              </p>
+            ) : (
+              <div className="grp-search-results">
+                <div className="muted" style={{ fontSize: '0.85rem', margin: '0.4rem 0' }}>
+                  {pickQuery.trim() === ''
+                    ? (pickMatched.length > SEARCH_LIMIT
+                      ? `共 ${pickMatched.length} 道备选题，先显示前 ${SEARCH_LIMIT} 道（可键入关键词缩小范围）`
+                      : `共 ${pickMatched.length} 道备选题（也可键入关键词缩小范围）`)
+                    : (pickMatched.length === 0
+                      ? `没有找到匹配「${pickQuery.trim()}」的题目（可换个词）`
+                      : `找到 ${pickMatched.length} 题${pickMatched.length > SEARCH_LIMIT ? `，先显示前 ${SEARCH_LIMIT} 题（可继续键入缩小范围）` : ''}`)}
+                </div>
+                {pickHits.map((cand) => {
+                  const d = dupKind(cand);
+                  return (
+                    <div key={cand.qid} className="grp-search-hit">
+                      <div className="row" style={{ gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <span className="badge">{srcLabelFor(cand)}</span>
+                        <span className="badge warn">{cand.marks} 分</span>
+                        <span className="badge review">{cand.kind}</span>
+                        {d === 'exact' && <span className="badge danger" title="与历史组卷记录中的题目完全相同">已出过</span>}
+                        {d === 'similar' && <span className="badge warn" title="与历史组卷记录中的题目考同一最细考点">近考点</span>}
+                        <button
+                          type="button"
+                          className="grp-go grp-pick-btn"
+                          onClick={() => replaceWith(it.qid, cand)}
+                        >
+                          选这道
+                        </button>
+                      </div>
+                      {cand.statement && <p className="ppt-stmt" style={{ margin: '0.3rem 0 0.1rem' }}>{cand.statement}</p>}
+                      <p className={cand.statement ? 'muted' : ''} style={{ margin: '0.2rem 0 0', fontSize: '0.9rem' }}>{cand.stem}</p>
+                      <div className="row" style={{ gap: '0.3rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+                        {cand.topics.slice(-2).map((t) => <span key={t} className="ppt-tag" style={{ color: 'var(--c-stone)' }}>{t}</span>)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   };
@@ -257,7 +500,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
       ? (template?.label ?? `Paper ${paper} 全卷`)
       : mode === 'single'
         ? (single ? `单题布置 · ${single.source.session} QP${single.source.comp}${single.source.q ? ' Q' + single.source.q : ''}（${single.marks} 分）` : '单题布置')
-        : '目标凑分';
+        : (comboSel ? '目标凑分（自选分值组合）' : '目标凑分');
     return `${base} ${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   };
 
@@ -281,7 +524,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
           ? (template?.label ?? null)
           : mode === 'single'
             ? (single ? `${single.source.session} QP${single.source.comp}${single.source.q ? ' Q' + single.source.q : ''}（${single.marks} 分）` : '单题布置')
-            : '目标凑分',
+            : (comboSel ? '目标凑分（自选分值组合）' : '目标凑分'),
         topic: topicSel.length ? topicSel.join('、') : null,
         slots: mode === 'single'
           ? (single ? [{ spec: { key: 'single', label: '单题布置', marks: single.marks, marksTotal: single.marksTotal, count: 1 }, items: [single] }] : [])
@@ -312,7 +555,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
       title: defaultTitle(),
       mode,
       paper,
-      templateLabel: mode === 'template' ? (template?.label ?? null) : mode === 'single' ? '单题布置' : '目标凑分',
+      templateLabel: mode === 'template' ? (template?.label ?? null) : mode === 'single' ? '单题布置' : (comboSel ? '目标凑分（自选分值组合）' : '目标凑分'),
       topic: topicSel.length ? topicSel.join('、') : null,
       slots,
       extraNote: paper === 4 && mode === 'template' ? 'Answer two questions in total, each from a different section.' : null,
@@ -328,7 +571,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
           {loading && <span className="muted" style={{ fontSize: '0.85rem' }}>加载题库中…</span>}
         </div>
         <p className="muted" style={{ marginTop: '0.4rem', fontSize: '0.85rem' }}>
-          从历年真题题库选题组卷（真题模板 / 单题布置 / 目标凑分），出卷后按题目真实来源与当次满分换算等第。
+          从历年真题题库选题组卷（真题模板 / 单题布置 / 目标凑分）。每道抽出的题都可以「随机替换」，也可以「手动选择」——输入关键词从题库里搜索后自己挑一道换上（同分值、同题型，不破坏卷面结构）。出卷后按题目真实来源与当次满分换算等第。
           需要正式考试的卷可「保存本卷」——之后到「试卷成绩」回访卷面、对照 ms 阅卷并登记学生成绩。
         </p>
         {error && (
@@ -338,7 +581,7 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
         )}
         <div className="row" style={{ gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.7rem' }}>
           {(['template', 'single', 'free'] as Mode[]).map((m) => (
-            <button key={m} className={`grp-btn ${mode === m ? 'active' : ''}`} onClick={() => { setMode(m); setResult(null); }}>
+            <button key={m} className={`grp-btn ${mode === m ? 'active' : ''}`} onClick={() => { setMode(m); setResult(null); setRawItems([]); setFullRaw(0); setError(''); if (m !== 'free') { setComboOpen(false); setComboSel(''); } }}>
               {m === 'template' ? '真题模板' : m === 'single' ? '单题布置' : '目标凑分'}
             </button>
           ))}
@@ -350,13 +593,17 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
           <span className="muted" style={{ fontSize: '0.85rem' }}>考点（可多选）：</span>
         </div>
         <div className="tag-filter" style={{ marginTop: '0.4rem' }}>
-          <button className={topicSel.length === 0 ? 'active' : ''} onClick={() => setTopicSel([])}>全部</button>
+          <button className={topicSel.length === 0 ? 'active' : ''} onClick={() => { setTopicSel([]); setComboOpen(false); setComboSel(''); }}>全部</button>
           {topics.map((t) => (
             <button
               key={t}
               className={topicSel.includes(t) ? 'active' : ''}
               title={t}
-              onClick={() => setTopicSel((sel) => sel.includes(t) ? sel.filter((x) => x !== t) : [...sel, t])}
+              onClick={() => {
+                setTopicSel((sel) => sel.includes(t) ? sel.filter((x) => x !== t) : [...sel, t]);
+                setComboOpen(false); // 考点变了，可行组合要重算
+                setComboSel('');
+              }}
             >
               {t}
             </button>
@@ -381,10 +628,57 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
           </div>
         )}
         {mode === 'free' && (
-          <div className="row" style={{ gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
-            <span className="muted" style={{ fontSize: '0.85rem' }}>目标原始分：</span>
-            <input className="grp-input" style={{ width: '4.5rem' }} value={target} onChange={(e) => setTarget(e.target.value)} />
-            <button className="grp-go" onClick={doFree}>自动凑分</button>
+          <div style={{ marginTop: '0.6rem' }}>
+            <div className="row" style={{ gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="muted" style={{ fontSize: '0.85rem' }}>目标原始分：</span>
+              <input
+                className="grp-input" style={{ width: '4.5rem' }} value={target}
+                onChange={(e) => {
+                  setTarget(e.target.value);
+                  setError('');
+                  // 满分一改，之前的组合列表与成卷结果都过期了
+                  if (comboOpen) setComboOpen(false);
+                  if (comboSel) setComboSel('');
+                  if (result) { setResult(null); setRawItems([]); setFullRaw(0); }
+                }}
+              />
+              <button className="grp-go" onClick={doFree}>自动凑分</button>
+              <button className="grp-btn" onClick={showCombos}>查看分值组合</button>
+            </div>
+            {comboOpen && comboList.length > 0 && (
+              <div className="grp-combo-panel">
+                <div className="row" style={{ alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <strong style={{ fontSize: '0.9rem' }}>{targetNum} 分可由 {comboList.length} 种分值组合凑出</strong>
+                  <span className="muted" style={{ fontSize: '0.78rem' }}>
+                    （每题按分值块随机抽、互不重复；同一满分只列最多 {COMBO_MAX_ITEMS} 题的组合；点一个组合即按它抽题）
+                  </span>
+                </div>
+                <div className="grp-combo-list" role="radiogroup" aria-label="可行分值组合">
+                  {comboList.map((c) => {
+                    const key = comboKey(c);
+                    const on = comboSel === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        className={`grp-combo-opt ${on ? 'active' : ''}`}
+                        onClick={() => { setComboSel(key); doComboPick(c); }}
+                      >
+                        <span className="grp-combo-opt-main">{comboLabel(c)}</span>
+                        <span className="muted grp-combo-opt-sub">共 {c.count} 题 · {c.total} 分</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {comboOpen && comboList.length === 0 && targetValid && (
+              <p className="muted" style={{ fontSize: '0.85rem', margin: '0.5rem 0 0' }}>
+                该满分无法凑出（当前卷可用分值块：{blocks.map((b) => b.marks).join(' / ') || '无'}）。
+              </p>
+            )}
           </div>
         )}
         {mode === 'template' && template && (
@@ -437,7 +731,9 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
       {mode === 'free' && result && result.slots.length === 0 && <div className="empty-state">{result.note}</div>}
       {mode === 'free' && result && result.slots.length > 0 && result.slots.map((s) => (
         <div key={s.spec.key} style={{ marginTop: '0.6rem' }}>
-          <div className="collapse-head" style={{ fontSize: '0.95rem' }}><span>{s.spec.label} ×{s.items.length}</span></div>
+          <div className="collapse-head" style={{ fontSize: '0.95rem' }}>
+            <span>{`${s.spec.label} ×${s.items.length}`}</span>
+          </div>
           {s.items.map((it) => renderItem(it, () => swapInSlot(s.spec.key, it.qid)))}
         </div>
       ))}
