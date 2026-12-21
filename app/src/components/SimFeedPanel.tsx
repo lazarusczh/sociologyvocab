@@ -210,6 +210,9 @@ export default function SimFeedPanel({ sessionId, paper, personas, selectedIds, 
                   style={{ width: '1rem', height: '1rem', margin: 0, flexShrink: 0, cursor: 'pointer' }}
                 />
                 <span>{p.name}</span>
+                {p.card.tags && p.card.tags.length > 0 && (
+                  <span className="muted" style={{ fontSize: '0.78rem' }}>{p.card.tags.join(' / ')}</span>
+                )}
                 {!on && <span className="muted" style={{ fontSize: '0.8rem' }}>本场不参与</span>}
                 {on && st === 'ok' && <span className="badge success">已完成</span>}
                 {on && st === 'running' && <span className="badge">生成中…</span>}

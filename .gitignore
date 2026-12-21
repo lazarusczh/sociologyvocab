@@ -67,7 +67,7 @@ ManageBac-TermGrades*.md
 Term评语-*
 
 # 模拟调研人设卡：教学内容，公开仓库不得包含（结构见 db-migration-sim.sql 末尾说明）
-db-seed-sim-personas.local.sql
+db-seed-sim-personas*.local.sql
 
 # 用户分类管理方案（含"未来收费化 / 权益分层"等内部规划，仓库是公开的，不纳入；仅本机 + OneDrive 备份）
 用户分类管理方案.md

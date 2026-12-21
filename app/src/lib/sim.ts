@@ -100,6 +100,15 @@ export interface SimPersona {
     scene?: string;
     facts?: string;
     voice?: string;
+    /** 通用卡（v2，见《模拟调研人设卡-通用样例.md》）：怎么想事、遇到任何题怎么答 */
+    dispositions?: string;
+    protocol?: string;
+    /** 通用卡：跨议题示范（熟悉 / 陌生 / 纯外行） */
+    examples?: string;
+    /** 通用卡：挑选受访者用的标签 */
+    tags?: string[];
+    generic?: boolean;
+    /** 老卡：逐题型脚本；与 protocol 二选一（有 protocol 就按通用卡走） */
     surface?: string;
     inner?: string;
     extra?: string;
@@ -147,7 +156,11 @@ export const PACK_LABEL: Record<string, string> = {
   education: '教育',
   identity_media: '身份与媒体',
   work_class: '工作与阶级',
+  generic: '通用人设（跨议题）',
 };
+
+/** 通用卡：有 protocol 就按 dispositions + protocol 作答，没有就是老卡的逐题型 surface */
+export const isGenericCard = (card: SimPersona['card']): boolean => !!card.protocol;
 
 export const packLabel = (pack: string): string => PACK_LABEL[pack] ?? pack;
 

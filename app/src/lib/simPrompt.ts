@@ -6,8 +6,10 @@
 //     所以必须按选项文字的意思对应，不能照抄卡里的字母 —— 这是最容易静默答错的一处
 //   · 内心不得自曝「问卷 / 题目 / 选项 / 设计 / 测量 / 效度 / 样本 / 代表性」
 //   · 客户端不传 system：卡片内容只来自云端 sim_personas（teacher-only），本文件不含任何卡片正文
+//   · 通用卡（card.protocol 存在）走 dispositions + protocol + examples + 内心示例；
+//     老卡（只有 surface）原样走逐题型规则。外部世界允许按外行方式猜错（见《通用-五张》第四节）
 import { parseJsonLoose } from './ai';
-import type { SimPaperItem, SimPersona, SimQType } from './sim';
+import { isGenericCard, type SimPaperItem, type SimPersona, type SimQType } from './sim';
 
 export interface PersonaAnswer {
   qid: string;
@@ -33,18 +35,39 @@ const BANNED = ['问卷', '题目', '选项', '设计', '测量', '效度', '样
 const nonEmpty = (s: unknown): string => (typeof s === 'string' ? s.trim() : '');
 
 export function buildPersonaPrompt(card: SimPersona['card'], items: SimPaperItem[], name: string): string {
-  const person = [
-    `姓名：${name}`,
-    card.who ? `身份：${card.who}` : '',
-    card.scene ? `作答场景：${card.scene}` : '',
-    card.facts ? `事实内核（只能依据这里，不要新增事实）：\n${card.facts}` : '',
-    card.voice ? `语言指纹：${card.voice}` : '',
-    card.surface ? `表层呈现规则（决定勾什么）：\n${card.surface}` : '',
-    card.inner ? `内心规则（决定心里那句是什么）：\n${card.inner}` : '',
-    card.extra ? `红线与补充：\n${card.extra}` : '',
-  ]
+  const generic = isGenericCard(card);
+  const person = (generic
+    ? [
+        `姓名：${name}`,
+        card.who ? `身份：${card.who}` : '',
+        card.scene ? `作答场景：${card.scene}` : '',
+        card.facts ? `事实内核（自己身上的事只能依据这里；外面世界可以按这个人的见识去猜）：\n${card.facts}` : '',
+        card.voice ? `语言指纹：${card.voice}` : '',
+        card.dispositions ? `应答倾向（决定怎么想、怎么选）：\n${card.dispositions}` : '',
+        `答题流程（决定每一题怎么答）：\n${card.protocol}`,
+        card.examples ? `跨议题示范（学的是怎么把规矩用到没见过的题上，不要照抄答案）：\n${card.examples}` : '',
+        card.inner ? `内心示例（学语气和具体指代，不要照抄句子）：\n${card.inner}` : '',
+        card.extra ? `红线与补充：\n${card.extra}` : '',
+      ]
+    : [
+        `姓名：${name}`,
+        card.who ? `身份：${card.who}` : '',
+        card.scene ? `作答场景：${card.scene}` : '',
+        card.facts ? `事实内核（只能依据这里，不要新增事实）：\n${card.facts}` : '',
+        card.voice ? `语言指纹：${card.voice}` : '',
+        card.surface ? `表层呈现规则（决定勾什么）：\n${card.surface}` : '',
+        card.inner ? `内心规则（决定心里那句是什么）：\n${card.inner}` : '',
+        card.extra ? `红线与补充：\n${card.extra}` : '',
+      ]
+  )
     .filter(Boolean)
     .join('\n');
+
+  // 通用卡：自身处境照卡写、外部世界允许外行式猜错；老卡保持原来的「不新增事实」
+  const factRule = generic
+    ? `8. 人物卡里**他自己的事**（家人、病、收入、经历、经办的事）只能照卡写，不要另编新人新事。
+9. 卡里没有的**外部世界**（政策额度、行业抽成、别的群体怎么生活、统计比例）可以按这个人的见识去猜，猜错是正常的：取整、听说、拿身边人举例、量级说偏都行；但不能像内行一样报术语和精确口径。要不要在内心露出犹豫，按卡里的答题流程来。`
+    : '8. 不引入人物卡之外的新事实（新的人、病、收入、事件都不行）。';
 
   const paper = items
     .map((it, i) => {
@@ -73,7 +96,7 @@ ${paper}
    这句必须能**脱离人物卡单独读懂**：第一次提到人、事、物就说清是谁 / 是什么（"婆婆""我女儿""那口锅""超时罚款"），不能一上来就用"他""那两趟""那边""家里"这类没有指代的说法。
 6. 内心与收尾**绝不能**出现这些词：${BANNED.join('、')}。也不要评价这次调查本身。
 7. closing：一句收尾的心里话，第一人称，不超过 60 字，不提问卷、不升华。
-8. 不引入人物卡之外的新事实（新的人、病、收入、事件都不行）。
+${factRule}
 
 只输出 JSON，不要 markdown、不要解释：
 {"answers":[{"qid":"…","value":"A"}],"inner":[{"qid":"…","text":"…"}],"closing":"…"}`;
