@@ -1,7 +1,9 @@
 import { useState, useMemo, useCallback, useEffect, useRef, type CSSProperties } from 'react';
 import { useStore } from '../lib/store';
 import { shuffle } from '../lib/shuffle';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 
 type CellState = 'correct' | 'present' | 'absent' | 'empty';
 
@@ -54,10 +56,7 @@ function pickTarget(items: Target[]): Target | null {
 }
 
 export default function Wordle() {
-  const { scopedVocab: vocab, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, categories } = useStore();
   const [typeFilter, setTypeFilter] = useState<'all' | 'term' | 'scholar'>('term');
   const [target, setTarget] = useState<Target | null>(null);
   const [guesses, setGuesses] = useState<string[]>([]);
@@ -65,22 +64,17 @@ export default function Wordle() {
   const [message, setMessage] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const onPaperChange = (p: string) => {
-    setPaper(p);
-    setCat('all');
-    setUnits([]);
-  };
-
-  const onCatChange = (c: string) => {
-    setCat(c);
-    setUnits([]);
-  };
+  const pscope = usePracticeScope();
+  // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
 
   const candidates = useMemo(() => {
     const out: Target[] = [];
     const seen = new Set<string>();
-    for (const it of filterByPaperCat(vocab, paper, cat, units)) {
-      if (typeFilter !== 'all' && it.type !== typeFilter) continue;
+    for (const it of filterByScope(vocab, pscope.scope, cat, typeFilter)) {
       const c = getCandidates(it.term);
       if (c && !seen.has(c.answer)) {
         seen.add(c.answer);
@@ -88,7 +82,7 @@ export default function Wordle() {
       }
     }
     return out;
-  }, [vocab, paper, cat, units, typeFilter]);
+  }, [vocab, pscope.scope, cat, typeFilter]);
 
   const start = useCallback(() => {
     const t = pickTarget(candidates);
@@ -97,6 +91,15 @@ export default function Wordle() {
     setInput('');
     setMessage('');
   }, [candidates]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+  }, [pscope.startTick, start]);
 
   const maxGuesses = target ? (target.answer.length > 6 ? LONG_WORD_GUESSES : MAX_GUESSES) : MAX_GUESSES;
   const ended = target ? guesses.length >= maxGuesses || guesses.includes(target.answer) : false;
@@ -131,18 +134,14 @@ export default function Wordle() {
     return (
       <div>
         <h1>Wordle</h1>
-        <CategoryFilter
+        <PracticeScopeCard
           items={vocab}
-          papers={papers}
           categories={categories}
-          paper={paper}
-          onPaperChange={onPaperChange}
           cat={cat}
-          onCatChange={onCatChange}
-          units={units}
-          onUnitsChange={setUnits}
+          onCatChange={setCat}
           typeFilter={typeFilter}
           onTypeChange={setTypeFilter}
+          api={pscope}
         />
         <div className="card">
           <p className="muted">

@@ -1,4 +1,5 @@
 import type { VocabItem, Progress, ContextPassage, CheckInState, WrongBook, PracticeMode, SurnameOverrides } from './types';
+import type { PracticeScopePref } from './scope';
 import { emptyCheckIn } from './checkin';
 import { stableId } from './shuffle';
 
@@ -278,4 +279,33 @@ export function loadCloudSurnameOverrides(): SurnameOverrides {
 
 export function saveCloudSurnameOverrides(overrides: SurnameOverrides): void {
   localStorage.setItem(SURNAME_OVERRIDES_CLOUD_KEY, JSON.stringify(overrides ?? {}));
+}
+
+// ---- 日常练习范围偏好（学生手动范围 / 已采用的本周推荐 / 「本周内不再提示」）----
+// 与进度、打卡同用 scopedKey：未登录走 guest，登录后按账号隔离。
+const PRACTICE_SCOPE_KEY = 'socio_vocab_practice_scope';
+
+export function loadPracticeScopePref(): PracticeScopePref {
+  try {
+    const raw = localStorage.getItem(scopedKey(PRACTICE_SCOPE_KEY));
+    if (!raw) return { manual: false };
+    const p = JSON.parse(raw) as PracticeScopePref;
+    if (!p || typeof p !== 'object') return { manual: false };
+    return {
+      manual: !!p.manual,
+      scope: p.scope,
+      accepted: p.accepted,
+      dismissedWeek: p.dismissedWeek,
+    };
+  } catch {
+    return { manual: false };
+  }
+}
+
+export function savePracticeScopePref(pref: PracticeScopePref): void {
+  try {
+    localStorage.setItem(scopedKey(PRACTICE_SCOPE_KEY), JSON.stringify(pref));
+  } catch {
+    // 存储不可用（隐私模式/配额满）时只丢「记住的范围」，不影响本轮练习
+  }
 }

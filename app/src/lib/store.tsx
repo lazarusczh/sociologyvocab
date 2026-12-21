@@ -21,7 +21,8 @@ import { loadUnitOrder, saveUnitOrder } from './unitMapping';
 import { vocabSnapshotKey } from './vocabSnapshot';
 import { exportBackupJson, performImport } from './backup';
 import { supabase } from './supabase';
-import { pullCloudData, pushCloudData, mergeStudentData, pullStudentSyllabus, pullVocabOverrides, saveVocabOverride, deleteVocabOverride, listMyClasses, type CloudStudentData, type MyClassRow, getLatestVocabVersion, pullLatestVocab } from './cloud';
+import { pullCloudData, pushCloudData, mergeStudentData, pullStudentSyllabus, pullVocabOverrides, saveVocabOverride, deleteVocabOverride, listMyClasses, type CloudStudentData, type MyClassRow, getLatestVocabVersion, pullLatestVocab, pullStudentClass, getClassRec, type StudentClassRow, type PracticeRecRow } from './cloud';
+import { weekStartKey } from './scope';
 import { gradeFromClassName, GRADE_OPTIONS, type Grade } from './mbSync';
 import { applyVocabOverrides, type OverrideOp, type VocabOverride } from './vocabOverrides';
 import {
@@ -126,6 +127,16 @@ interface StoreValue {
    * 学生、未任教任何班的开发者都是空数组。
    */
   myClasses: MyClassRow[];
+  /** 学生所属班级（未分班 / 教师 / 游客为 null）。决定「默认练习范围」与「本周推荐」按哪个班查 */
+  studentClass: StudentClassRow | null;
+  /** 班级信息是否已拉取完成（false 时不要把它当成「未分班」去清推荐快照） */
+  studentClassLoaded: boolean;
+  /** 学生所在班「本周」的推荐（自然周有效；教师 / 未分班 / 未发布为 null） */
+  classRec: PracticeRecRow | null;
+  /** 本周推荐是否已拉取完成（至少尝试过一次） */
+  classRecLoaded: boolean;
+  /** 重新拉一次本班本周推荐（进入练习页时调用，保证周中教师更新能拿到最新版本） */
+  refreshClassRec: () => Promise<void>;
   /** 我任教的班覆盖到的大纲（去重、按 SYLLABUS_IDS 顺序）。决定教师后台列表默认筛哪个大纲 */
   mySyllabi: SyllabusId[];
   /** 我任教的班覆盖到的年级（G1/G2/AS→A1/A2，按 GRADE_OPTIONS 顺序去重） */
@@ -176,6 +187,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // 我任教的班（开发者后台在「账户与班级归属」里指定 teacher_id）。
   // 教师后台用它决定列表默认筛哪个大纲/年级 —— 教师只该看到自己那几个班的东西。
   const [myClasses, setMyClasses] = useState<MyClassRow[]>([]);
+  const [studentClass, setStudentClass] = useState<StudentClassRow | null>(null);
+  const [studentClassLoaded, setStudentClassLoaded] = useState(false);
+  const [classRec, setClassRec] = useState<PracticeRecRow | null>(null);
+  const [classRecLoaded, setClassRecLoaded] = useState(false);
   const [vocabUpdateBanner, setVocabUpdateBanner] = useState('');
   const [surnameOverrides, setSurnameOverrides] = useState<SurnameOverrides>({});
   const [checkinCelebration, setCheckinCelebration] = useState(false);
@@ -219,6 +234,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         // 查不到就不动，沿用本地偏好 / 默认值
+      }
+    })();
+    // 学生所属班级 + 本班本周推荐（决定默认练习范围与「本周推荐」弹窗）。
+    // 未分班（含教师账号）→ studentClass=null：学生端不设默认约束、也没有推荐。
+    setStudentClassLoaded(false);
+    setClassRecLoaded(false);
+    (async () => {
+      let cls: StudentClassRow | null = null;
+      try {
+        cls = await pullStudentClass(u.id);
+      } catch {
+        cls = null;
+      }
+      setStudentClass(cls);
+      setStudentClassLoaded(true);
+      if (!cls) {
+        setClassRec(null);
+        setClassRecLoaded(true);
+        return;
+      }
+      try {
+        setClassRec(await getClassRec(cls.id, weekStartKey()));
+        setClassRecLoaded(true);
+      } catch {
+        // 网络失败：不把「没拉到」当成「没有推荐」（否则会清掉学生已采用的推荐快照）
       }
     })();
     // 判断当前用户角色（用于显示教师后台 / 打卡核验）
@@ -356,6 +396,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setActiveSyllabusState(next);
     saveActiveSyllabus(next);
   }, []);
+
+  // 重新拉一次本班本周推荐（进入练习页时调用；教师周中更新后学生下次进入即可拿到新版）。
+  // 班级信息还没拉回来时直接跳过，避免把「尚未加载」误当成「没有推荐」。
+  const refreshClassRec = useCallback(async () => {
+    if (!studentClassLoaded) return;
+    if (!studentClass) {
+      setClassRec(null);
+      setClassRecLoaded(true);
+      return;
+    }
+    try {
+      const rec = await getClassRec(studentClass.id, weekStartKey());
+      setClassRec(rec);
+      setClassRecLoaded(true);
+    } catch {
+      // 网络失败保留现状（上一次拿到的推荐），不弹错
+    }
+  }, [studentClass, studentClassLoaded]);
 
   // 覆盖层：0495 教师改过的词条。只在非默认 syllabus 下拉取（9699 是基础库，不需要覆盖）。
   // 拉取失败一律降级为空数组 —— 覆盖层是增强，不能因为表未建/网络差把整个词库挂掉。
@@ -797,6 +855,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setIsTeacher(false);
     setIsDeveloper(false);
     setMyClasses([]);
+    setStudentClass(null);
+    setStudentClassLoaded(false);
+    setClassRec(null);
+    setClassRecLoaded(false);
     setDataScope('guest');
   }, []);
 
@@ -847,6 +909,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setActiveSyllabus,
     scopedVocab,
     myClasses,
+    studentClass,
+    studentClassLoaded,
+    classRec,
+    classRecLoaded,
+    refreshClassRec,
     mySyllabi,
     myGrades,
     overrides,

@@ -4,16 +4,15 @@ import { useRoundXp } from '../lib/xpSummary';
 import XpGain from './XpGain';
 import { sample, shuffle } from '../lib/shuffle';
 import { isCorrectAnswer, pickSpellingPrompt, type SpellingPrompt } from '../lib/answers';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
 
 const ROUND = 10;
 
 export default function Spelling() {
-  const { scopedVocab: vocab, recordItem, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, recordItem, categories } = useStore();
   const [typeFilter, setTypeFilter] = useState<'all' | 'term' | 'scholar'>('term');
   const [round, setRound] = useState<VocabItem[]>([]);
   // 与 round 同序的题干（中文 / 脱敏英文释义随机取一）：在 start() 时固化，避免重渲染时跳变
@@ -29,20 +28,15 @@ export default function Spelling() {
   // 每题用时（随 XP 事件上报）。起点在 start() 与每次 next()，结算在 submit()。
   const timer = useElapsedTimer();
 
-  const onPaperChange = (p: string) => {
-    setPaper(p);
-    setCat('all');
-    setUnits([]);
-  };
-
-  const onCatChange = (c: string) => {
-    setCat(c);
-    setUnits([]);
-  };
-
+  const pscope = usePracticeScope();
+  // 主题（次级标签）选择：考卷集合一变就回到「全部主题」（在渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
   const filtered = useMemo(
-    () => filterByPaperCat(vocab, paper, cat, units).filter((i) => typeFilter === 'all' || i.type === typeFilter),
-    [vocab, paper, cat, units, typeFilter],
+    () => filterByScope(vocab, pscope.scope, cat, typeFilter),
+    [vocab, pscope.scope, cat, typeFilter],
   );
 
   const start = useCallback(() => {
@@ -56,6 +50,15 @@ export default function Spelling() {
     setScore(0);
     timer.reset(); // 第一题的用时从此刻起算，不含前面的筛选/准备
   }, [filtered, timer]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始一轮
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+  }, [pscope.startTick, start]);
 
   const current = round[idx];
 
@@ -93,18 +96,14 @@ export default function Spelling() {
     return (
       <div>
         <h1>拼写默写</h1>
-        <CategoryFilter
+        <PracticeScopeCard
           items={vocab}
-          papers={papers}
           categories={categories}
-          paper={paper}
-          onPaperChange={onPaperChange}
           cat={cat}
-          onCatChange={onCatChange}
-          units={units}
-          onUnitsChange={setUnits}
+          onCatChange={setCat}
           typeFilter={typeFilter}
           onTypeChange={setTypeFilter}
+          api={pscope}
         />
         <div className="card">
           <p>题干随机取中文释义或英文释义提示，拼写对应的英文术语。每轮 {ROUND} 题，大小写和标点不影响判分。</p>

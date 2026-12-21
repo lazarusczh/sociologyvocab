@@ -12,6 +12,8 @@ import AiGatePanel from './AiGatePanel';
 import OcrMarkPanel from './OcrMarkPanel';
 import StudentScorePanel from './StudentScorePanel';
 import ScoreAlertBanner from './ScoreAlertBanner';
+import RecommendPanel from './RecommendPanel';
+import PracticeRecBanner from './PracticeRecBanner';
 
 // 教师后台（仅教师版显示）。导航两种形态，按视口宽度自动切换：
 //   · 宽屏（≥1100px）：**左侧栏**（组名当分区标题、页平铺列出）—— 与多数站点后台一致；
@@ -22,7 +24,7 @@ import ScoreAlertBanner from './ScoreAlertBanner';
 // 位置记忆：localStorage 记住「上次所在的组」与「每组上次所在的页」；记忆失效时回退到该组第一项。
 
 type TabKey =
-  | 'check' | 'classes' | 'scores' | 'quiz' | 'grouper' | 'results' | 'defreview'
+  | 'check' | 'classes' | 'recommend' | 'scores' | 'quiz' | 'grouper' | 'results' | 'defreview'
   | 'aigate' | 'ocr' | 'vocab' | 'logic' | 'import';
 
 type GroupKey = 'task' | 'student' | 'content';
@@ -48,6 +50,7 @@ const GROUPS: GroupDef[] = [
     tabs: [
       { key: 'check', label: '打卡核验' },
       { key: 'classes', label: '班级管理' },
+      { key: 'recommend', label: '每周推荐' },
       { key: 'scores', label: '成绩查询' },
       { key: 'aigate', label: 'AI 门禁' },
     ],
@@ -76,6 +79,7 @@ const PAGE_HINT: Record<TabKey, string> = {
   results: '回访已保存的试卷、登记卷面分并换算百分制，可同步 ManageBac。',
   check: '查看打卡与掌握度统计，可按班级筛选。',
   classes: '建立班级、给学生分班，并绑定 ManageBac 成绩册与导入名单。',
+  recommend: '每周给每个班推荐一个细到单元的练习范围（可跨卷）；自然周有效，不延续到下周。学生打开日常练习时自行决定是否采用。',
   scores: '按学生账户查询过往作业、测验与考试的分数记录（只读）。',
   aigate: '暂停或放行学生的 AI 问答（教师与开发者始终放行）。',
   vocab: '维护词条、释义与可接受答案；编辑后需发布才同步给学生。',
@@ -156,6 +160,7 @@ export default function AdminPanel() {
     <>
       {tab === 'check' && <TeacherCheckPanel />}
       {tab === 'classes' && <ClassManager />}
+      {tab === 'recommend' && <RecommendPanel />}
       {tab === 'scores' && <StudentScorePanel />}
       {tab === 'quiz' && <QuizManager />}
       {tab === 'grouper' && <Grouper onOpenResults={() => goTab('results')} />}
@@ -184,6 +189,8 @@ export default function AdminPanel() {
       {/* 学生订正 / 用加分卡后的「需更新分数」提醒。放在外壳里，任意后台页都能看到；
           多条提醒只显示一条，确认后自动换下一条。 */}
       <ScoreAlertBanner />
+      {/* 本周还有班级没设「练习推荐」：任意后台页顶部提醒；去设置 → 切到「每周推荐」页 */}
+      <PracticeRecBanner onGoRecommend={() => goTab('recommend')} />
 
       {wide ? (
         /* ============ 宽屏：左侧栏（与多数站点后台一致） ============ */

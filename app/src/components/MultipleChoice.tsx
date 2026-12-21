@@ -1,10 +1,12 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useStore, useStudySession, useCelebrateCheckIn, useElapsedTimer } from '../lib/store';
 import { useRoundXp } from '../lib/xpSummary';
 import XpGain from './XpGain';
 import { shuffle, sample } from '../lib/shuffle';
 import { maskAnswer } from '../lib/answers';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
 
 interface Question {
@@ -55,10 +57,7 @@ function buildQuestion(item: VocabItem, pool: VocabItem[]): Question {
 }
 
 export default function MultipleChoice() {
-  const { scopedVocab: vocab, recordItem, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, recordItem, categories } = useStore();
   const [typeFilter, setTypeFilter] = useState<'all' | 'term' | 'scholar'>('all');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [qi, setQi] = useState(0);
@@ -70,20 +69,15 @@ export default function MultipleChoice() {
   // 每题用时（随 XP 事件上报）。起点在 start() 与每次 next()，结算在 pick()。
   const timer = useElapsedTimer();
 
-  const onPaperChange = (p: string) => {
-    setPaper(p);
-    setCat('all');
-    setUnits([]);
-  };
-
-  const onCatChange = (c: string) => {
-    setCat(c);
-    setUnits([]);
-  };
-
+  const pscope = usePracticeScope();
+  // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
   const filtered = useMemo(
-    () => filterByPaperCat(vocab, paper, cat, units).filter((i) => typeFilter === 'all' || i.type === typeFilter),
-    [vocab, paper, cat, units, typeFilter],
+    () => filterByScope(vocab, pscope.scope, cat, typeFilter),
+    [vocab, pscope.scope, cat, typeFilter],
   );
 
   const start = useCallback(() => {
@@ -96,6 +90,15 @@ export default function MultipleChoice() {
     setScore(0);
     timer.reset(); // 第一题的用时从此刻起算，不含前面的筛选/准备
   }, [filtered, timer]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始一轮
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+  }, [pscope.startTick, start]);
 
   const q = questions[qi];
 
@@ -126,18 +129,14 @@ export default function MultipleChoice() {
     return (
       <div>
         <h1>选择题测验</h1>
-        <CategoryFilter
+        <PracticeScopeCard
           items={vocab}
-          papers={papers}
           categories={categories}
-          paper={paper}
-          onPaperChange={onPaperChange}
           cat={cat}
-          onCatChange={onCatChange}
-          units={units}
-          onUnitsChange={setUnits}
+          onCatChange={setCat}
           typeFilter={typeFilter}
           onTypeChange={setTypeFilter}
+          api={pscope}
         />
         <div className="card">
           <p>每轮 {QUESTION_COUNT} 题，四选一。方向随机（术语↔释义↔中文）。</p>

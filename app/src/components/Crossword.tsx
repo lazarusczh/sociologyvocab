@@ -1,6 +1,7 @@
 import {
   useState,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -11,17 +12,16 @@ import {
 import { useStore, useStudySession, useCelebrateCheckIn, useElapsedTimer } from '../lib/store';
 import { useRoundXp } from '../lib/xpSummary';
 import XpGain from './XpGain';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import { generateCrossword, type GeneratedCrossword, type Clue } from '../lib/crossword';
 
 const MIN_CELL = 16;
 const MAX_CELL = 30;
 
 export default function Crossword() {
-  const { scopedVocab: vocab, recordItem, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, recordItem, categories } = useStore();
   const [typeFilter, setTypeFilter] = useState<'all' | 'term' | 'scholar'>('term');
   const [puzzle, setPuzzle] = useState<GeneratedCrossword | null>(null);
   const [user, setUser] = useState<Record<string, string>>({});
@@ -48,20 +48,14 @@ export default function Crossword() {
   useCelebrateCheckIn(revealed);
   const xpGain = useRoundXp(revealed);
 
-  const onPaperChange = (p: string) => {
-    setPaper(p);
-    setCat('all');
-    setUnits([]);
-  };
+  const pscope = usePracticeScope();
+  // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
 
-  const onCatChange = (c: string) => {
-    setCat(c);
-    setUnits([]);
-  };
-
-  const filtered = filterByPaperCat(vocab, paper, cat, units).filter(
-    (i) => typeFilter === 'all' || i.type === typeFilter,
-  );
+  const filtered = filterByScope(vocab, pscope.scope, cat, typeFilter);
 
   const start = useCallback(() => {
     setMsg('');
@@ -77,6 +71,15 @@ export default function Crossword() {
     if (!p) setMsg('当前词库中可用的单词太少，无法生成填字。请换个主题或类型。');
     else timer.reset(); // 本盘用时从生成成功那一刻起算
   }, [filtered, timer]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+  }, [pscope.startTick, start]);
 
   // 每个格子所属单词的横/纵方向集合（用于自动推进判断：只属于一个词的格子才能沿该方向推进）
   const cellDirs = useMemo(() => {
@@ -370,18 +373,14 @@ export default function Crossword() {
 
       {!puzzle && (
         <>
-          <CategoryFilter
+          <PracticeScopeCard
             items={vocab}
-            papers={papers}
             categories={categories}
-            paper={paper}
-            onPaperChange={onPaperChange}
             cat={cat}
-            onCatChange={onCatChange}
-            units={units}
-            onUnitsChange={setUnits}
+            onCatChange={setCat}
             typeFilter={typeFilter}
             onTypeChange={setTypeFilter}
+            api={pscope}
           />
           <div className="card">
             <p className="muted">

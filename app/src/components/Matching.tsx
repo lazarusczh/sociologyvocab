@@ -4,16 +4,15 @@ import { useRoundXp } from '../lib/xpSummary';
 import XpGain from './XpGain';
 import { sample, shuffle } from '../lib/shuffle';
 import { maskAnswer } from '../lib/answers';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
 
 const PAIRS = 6;
 
 export default function Matching() {
-  const { scopedVocab: vocab, recordItem, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, recordItem, categories } = useStore();
   const [typeFilter, setTypeFilter] = useState<'all' | 'term' | 'scholar'>('all');
   const [left, setLeft] = useState<VocabItem[]>([]);
   const [right, setRight] = useState<VocabItem[]>([]);
@@ -28,20 +27,15 @@ export default function Matching() {
   // 每对用时（随 XP 事件上报）。起点在 start() 与每次配对判定后，结算在判定那一刻。
   const timer = useElapsedTimer();
 
-  const onPaperChange = (p: string) => {
-    setPaper(p);
-    setCat('all');
-    setUnits([]);
-  };
-
-  const onCatChange = (c: string) => {
-    setCat(c);
-    setUnits([]);
-  };
-
+  const pscope = usePracticeScope();
+  // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
   const filtered = useMemo(
-    () => filterByPaperCat(vocab, paper, cat, units).filter((i) => typeFilter === 'all' || i.type === typeFilter),
-    [vocab, paper, cat, units, typeFilter],
+    () => filterByScope(vocab, pscope.scope, cat, typeFilter),
+    [vocab, pscope.scope, cat, typeFilter],
   );
 
   const start = useCallback(() => {
@@ -57,6 +51,15 @@ export default function Matching() {
     setMistakes(0);
     timer.reset(); // 第一对的用时从此刻起算
   }, [filtered, timer]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始一轮
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+  }, [pscope.startTick, start]);
 
   // 无论先点左栏还是右栏，两侧都选中后即判定
   useEffect(() => {
@@ -99,18 +102,14 @@ export default function Matching() {
     return (
       <div>
         <h1>匹配题</h1>
-        <CategoryFilter
+        <PracticeScopeCard
           items={vocab}
-          papers={papers}
           categories={categories}
-          paper={paper}
-          onPaperChange={onPaperChange}
           cat={cat}
-          onCatChange={onCatChange}
-          units={units}
-          onUnitsChange={setUnits}
+          onCatChange={setCat}
           typeFilter={typeFilter}
           onTypeChange={setTypeFilter}
+          api={pscope}
         />
         <div className="card">
           <p>将左侧术语与右侧释义配对，可从任意一侧开始选。每轮 {PAIRS} 对。</p>

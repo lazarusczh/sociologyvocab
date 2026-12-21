@@ -15,7 +15,9 @@ import { gradeDefinition, SOURCE_LABEL, type GradeResult, type Verdict } from '.
 import { normalizeKey } from '../lib/answers';
 import { sample } from '../lib/shuffle';
 import { PAPER_ORDER } from '../lib/storage';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
 
 const ROUND = 5;                 // 一轮 5 题（写定义为输出型任务，不宜过长）
@@ -57,10 +59,8 @@ export default function DefinitionPractice() {
   const [disputeNote, setDisputeNote] = useState('');
   const [disputeState, setDisputeState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [disputeErr, setDisputeErr] = useState('');
-  // 范围分类：与其它题型一致（考卷 / 单元）
-  const [paper, setPaper] = useState('all');
+  // 范围分类：与其它题型统一走「范围」模型（默认按班级 / 手动 / 本周推荐）
   const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
 
   // 计时：仅在作答/判分阶段计入学习时长（与其它练习一致）
   // ⚠️ XP-C 待办（2026-09-22，《XP-C档改造方案.md》§8 新口径）：elapsed_ms 要求**只覆盖 answering**
@@ -121,9 +121,11 @@ export default function DefinitionPractice() {
     [pool],
   );
   const paperOptions = useMemo(() => PAPER_ORDER.filter((p) => asVocab.some((v) => v.paper === p)), [asVocab]);
+  // 范围模型（可用考卷按定义题库实际有的卷裁剪）
+  const pscope = usePracticeScope(paperOptions);
   const scopedIds = useMemo(
-    () => new Set(filterByPaperCat(asVocab, paper, cat, units).map((v) => v.id)),
-    [asVocab, paper, cat, units],
+    () => new Set(filterByScope(asVocab, pscope.scope, cat).map((v) => v.id)),
+    [asVocab, pscope.scope, cat],
   );
   const scoped = useMemo(() => (pool ?? []).filter((d) => scopedIds.has(d.id)), [pool, scopedIds]);
 
@@ -144,6 +146,16 @@ export default function DefinitionPractice() {
     timer.reset();       // 计时从第一题呈现时算起
     setPhase('answering');
   }, [scoped, vocabByTerm, timer]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始一轮
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pscope.startTick]);
 
   const cur = round[idx];
   const reqCount = cur ? cur.item.keypoints.filter((k) => k.kind !== 'example').length : 0;
@@ -285,16 +297,12 @@ export default function DefinitionPractice() {
           </div>
         )}
         {asVocab.length > 0 && (
-          <CategoryFilter
+          <PracticeScopeCard
             items={asVocab}
-            papers={paperOptions}
             categories={[]}
-            paper={paper}
-            onPaperChange={(p) => { setPaper(p); setCat('all'); setUnits([]); }}
             cat={cat}
-            onCatChange={(c) => { setCat(c); setUnits([]); }}
-            units={units}
-            onUnitsChange={setUnits}
+            onCatChange={setCat}
+            api={pscope}
           />
         )}
 

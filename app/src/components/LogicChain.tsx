@@ -3,7 +3,9 @@ import { useStore, useStudySession, useCelebrateCheckIn, useElapsedTimer } from 
 import { useRoundXp } from '../lib/xpSummary';
 import XpGain from './XpGain';
 import { newEventId } from '../lib/xp';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import { conceptIdOf } from '../lib/relationSuggest';
 import {
   buildRangeGraph, randomOpenPath, randomTargetPath, buildOptions,
@@ -31,10 +33,7 @@ interface InputRun {
 const betaTag = <span style={{ fontSize: '0.65rem', verticalAlign: 'super', color: 'var(--accent)', fontWeight: 700, letterSpacing: '0.02em' }}>Beta</span>;
 
 export default function LogicChain() {
-  const { scopedVocab: vocab, recordItem, recordChainComplete, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, recordItem, recordChainComplete, categories } = useStore();
   const [kind, setKind] = useState<AnswerKind>('choice'); // 作答方式：选择 / 默写输入
   const [inDeg, setInDeg] = useState(1); // 文字输入模式可接度数：1=相邻 / 2=放宽到隔一跳
   const [gaveUp, setGaveUp] = useState(false); // 文字输入 target 是否已放弃（查看答案）
@@ -64,12 +63,16 @@ export default function LogicChain() {
   // 每步用时（随事件上报；服务端会累加进当日打卡时长）。
   const timer = useElapsedTimer();
 
-  const onPaperChange = (p: string) => { setPaper(p); setCat('all'); setUnits([]); };
-  const onCatChange = (c: string) => { setCat(c); setUnits([]); };
+  const pscope = usePracticeScope();
+  // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
 
   const filtered = useMemo(
-    () => filterByPaperCat(vocab, paper, cat, units),
-    [vocab, paper, cat, units],
+    () => filterByScope(vocab, pscope.scope, cat),
+    [vocab, pscope.scope, cat],
   );
   const graph = useMemo(() => buildRangeGraph(filtered), [filtered]);
   const cids = useMemo(() => [...graph.nodes.keys()], [graph]);
@@ -179,6 +182,16 @@ export default function LogicChain() {
   };
 
   const start = () => (kind === 'choice' ? startChoice() : startInput());
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始一局
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pscope.startTick]);
 
   const exitRun = () => {
     setRun(null); setIrun(null); setChosen(null); setStepIdx(0); setScore(0);
@@ -324,16 +337,12 @@ export default function LogicChain() {
           概念之间有人工整理的逻辑关系（高于 / 低于 / 并列 / 相反）。接龙时你要从一个概念
           走到一个<strong>与它相邻</strong>的概念。Beta 试玩版，欢迎反馈手感。
         </p>
-        <CategoryFilter
+        <PracticeScopeCard
           items={vocab}
-          papers={papers}
           categories={categories}
-          paper={paper}
-          onPaperChange={onPaperChange}
           cat={cat}
-          onCatChange={onCatChange}
-          units={units}
-          onUnitsChange={setUnits}
+          onCatChange={setCat}
+          api={pscope}
         />
         <div className="card">
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>

@@ -1,41 +1,44 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useStore } from '../lib/store';
 import { shuffle } from '../lib/shuffle';
-import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
+import PracticeScopeCard from './PracticeScopeCard';
+import { filterByScope } from '../lib/scope';
+import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
 
 // 闪卡：纯自学浏览工具，不含掌握度评价
 export default function Flashcards() {
-  const { scopedVocab: vocab, papers, categories } = useStore();
-  const [paper, setPaper] = useState('all');
-  const [cat, setCat] = useState('all');
-  const [units, setUnits] = useState<string[]>([]);
+  const { scopedVocab: vocab, categories } = useStore();
   const [typeFilter, setTypeFilter] = useState<'all' | 'term' | 'scholar'>('all');
   const [order, setOrder] = useState<VocabItem[]>([]);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
+  const pscope = usePracticeScope();
+  // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
+  const papersKey = pscope.scope.papers.join('|');
+  const [catState, setCatState] = useState<{ key: string; value: string }>({ key: papersKey, value: 'all' });
+  const cat = catState.key === papersKey ? catState.value : 'all';
+  const setCat = (c: string) => setCatState({ key: papersKey, value: c });
   const filtered = useMemo(
-    () => filterByPaperCat(vocab, paper, cat, units).filter((i) => typeFilter === 'all' || i.type === typeFilter),
-    [vocab, paper, cat, units, typeFilter],
+    () => filterByScope(vocab, pscope.scope, cat, typeFilter),
+    [vocab, pscope.scope, cat, typeFilter],
   );
-
-  const onPaperChange = (p: string) => {
-    setPaper(p);
-    setCat('all');
-    setUnits([]);
-  };
-
-  const onCatChange = (c: string) => {
-    setCat(c);
-    setUnits([]);
-  };
 
   const start = useCallback(() => {
     setOrder(shuffle(filtered));
     setIdx(0);
     setFlipped(false);
   }, [filtered]);
+
+  // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始
+  const startTickRef = useRef(0);
+  useEffect(() => {
+    if (pscope.startTick > startTickRef.current) {
+      startTickRef.current = pscope.startTick;
+      start();
+    }
+  }, [pscope.startTick, start]);
 
   const current = order[idx];
 
@@ -56,18 +59,14 @@ export default function Flashcards() {
     return (
       <div>
         <h1>闪卡记忆</h1>
-        <CategoryFilter
+        <PracticeScopeCard
           items={vocab}
-          papers={papers}
           categories={categories}
-          paper={paper}
-          onPaperChange={onPaperChange}
           cat={cat}
-          onCatChange={onCatChange}
-          units={units}
-          onUnitsChange={setUnits}
+          onCatChange={setCat}
           typeFilter={typeFilter}
           onTypeChange={setTypeFilter}
+          api={pscope}
         />
         <div className="card">
           <button className="primary" onClick={start} disabled={filtered.length === 0}>

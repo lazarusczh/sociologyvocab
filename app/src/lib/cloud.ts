@@ -6,6 +6,7 @@ import { classMatchesGrade, firstPaperNumber, gradeFromPapers, inferGrade, pickS
 import { getAcceptableKeys } from './answers';
 import { generateCode } from './quiz';
 import { DEFAULT_SYLLABUS, normalizeSyllabus, type SyllabusId } from './syllabus';
+import { normalizeRecUnits, type RecUnit } from './scope';
 import type { OverrideOp, VocabOverride } from './vocabOverrides';
 
 // 云端 student_data.data 里存储的 JSON 结构（checkin/progress/wrongBook 三块 + 姓名）
@@ -1519,4 +1520,135 @@ export async function latestScoreEntries(
     }
   }
   return out;
+}
+
+// ============================================================================
+// 每周练习推荐（practice_recommendations，见 db-migration-practice-rec.sql）
+// ============================================================================
+
+/** 学生所属班级（决定「默认练习范围」与「本周推荐」按哪个班查） */
+export interface StudentClassRow {
+  id: string;
+  name: string;
+  syllabus: string | null;
+}
+
+/** 查学生所属班级；未分班 / 班级已被删返回 null。走两步查询（同 pullStudentSyllabus，不用内联关联） */
+export async function pullStudentClass(userId: string): Promise<StudentClassRow | null> {
+  try {
+    const { data: row } = await supabase
+      .from('student_data')
+      .select('class_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    const classId = (row as { class_id: string | null } | null)?.class_id ?? null;
+    if (!classId) return null;
+    const { data: cls } = await supabase
+      .from('classes')
+      .select('id, name, syllabus')
+      .eq('id', classId)
+      .maybeSingle();
+    return (cls as StudentClassRow | null) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export interface PracticeRecRow {
+  id: string;
+  class_id: string;
+  week_start: string;
+  units: RecUnit[];
+  teacher_name: string | null;
+  created_by: string | null;
+  updated_at: string;
+}
+
+const REC_COLS = 'id, class_id, week_start, units, teacher_name, created_by, updated_at';
+
+function toRecRow(raw: unknown): PracticeRecRow | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (!r.id || !r.class_id) return null;
+  return {
+    id: String(r.id),
+    class_id: String(r.class_id),
+    week_start: String(r.week_start ?? '').slice(0, 10),
+    units: normalizeRecUnits(r.units),
+    teacher_name: (r.teacher_name as string | null) ?? null,
+    created_by: (r.created_by as string | null) ?? null,
+    updated_at: String(r.updated_at ?? ''),
+  };
+}
+
+/** 某班某周的推荐（没有返回 null）。同班同周理论上只有一行；多行时取最近更新的一行。 */
+export async function getClassRec(classId: string, weekStart: string): Promise<PracticeRecRow | null> {
+  if (!classId) return null;
+  const { data, error } = await supabase
+    .from('practice_recommendations')
+    .select(REC_COLS)
+    .eq('class_id', classId)
+    .eq('week_start', weekStart)
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return toRecRow(((data ?? []) as unknown[])[0]);
+}
+
+/** 某周全部推荐（教师端：按自己任教的班在本地过滤） */
+export async function listRecsForWeek(weekStart: string): Promise<PracticeRecRow[]> {
+  const { data, error } = await supabase
+    .from('practice_recommendations')
+    .select(REC_COLS)
+    .eq('week_start', weekStart)
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as unknown[]).map(toRecRow).filter((r): r is PracticeRecRow => !!r);
+}
+
+/**
+ * 发布 / 更新某班某周的推荐。
+ * 唯一性由应用层保证（本库不做 on conflict upsert）：先查该班该周是否已有行，有则 update、无则 insert。
+ */
+export async function publishClassRec(
+  classId: string,
+  weekStart: string,
+  units: RecUnit[],
+  teacherId: string | null,
+  teacherName: string,
+): Promise<PracticeRecRow> {
+  const now = new Date().toISOString();
+  const existing = await getClassRec(classId, weekStart);
+  if (existing) {
+    const { data, error } = await supabase
+      .from('practice_recommendations')
+      .update({ units, teacher_name: teacherName, updated_at: now })
+      .eq('id', existing.id)
+      .select(REC_COLS);
+    if (error) throw error;
+    const row = toRecRow(((data ?? []) as unknown[])[0]);
+    if (!row) throw new Error('保存推荐失败：未返回记录');
+    return row;
+  }
+  const { data, error } = await supabase
+    .from('practice_recommendations')
+    .insert({
+      class_id: classId,
+      week_start: weekStart,
+      units,
+      teacher_name: teacherName,
+      created_by: teacherId,
+      updated_at: now,
+    })
+    .select(REC_COLS);
+  if (error) throw error;
+  const row = toRecRow(((data ?? []) as unknown[])[0]);
+  if (!row) throw new Error('发布推荐失败：未返回记录');
+  return row;
+}
+
+/** 撤回（删除）某条推荐 */
+export async function withdrawClassRec(id: string): Promise<void> {
+  const { error } = await supabase.from('practice_recommendations').delete().eq('id', id);
+  if (error) throw error;
 }
