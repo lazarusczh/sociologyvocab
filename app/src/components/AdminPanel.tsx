@@ -11,6 +11,7 @@ import PaperResults from './PaperResults';
 import AiGatePanel from './AiGatePanel';
 import OcrMarkPanel from './OcrMarkPanel';
 import StudentScorePanel from './StudentScorePanel';
+import ScoreConverterPanel from './ScoreConverterPanel';
 import ScoreAlertBanner from './ScoreAlertBanner';
 import RecommendPanel from './RecommendPanel';
 import PracticeRecBanner from './PracticeRecBanner';
@@ -24,7 +25,7 @@ import PracticeRecBanner from './PracticeRecBanner';
 // 位置记忆：localStorage 记住「上次所在的组」与「每组上次所在的页」；记忆失效时回退到该组第一项。
 
 type TabKey =
-  | 'check' | 'classes' | 'recommend' | 'scores' | 'quiz' | 'grouper' | 'results' | 'defreview'
+  | 'check' | 'classes' | 'recommend' | 'scores' | 'quiz' | 'grouper' | 'results' | 'converter' | 'defreview'
   | 'aigate' | 'ocr' | 'vocab' | 'logic' | 'import';
 
 type GroupKey = 'task' | 'student' | 'content';
@@ -42,6 +43,7 @@ const GROUPS: GroupDef[] = [
       { key: 'ocr', label: 'OCR 阅卷' },
       { key: 'defreview', label: '定义题复核' },   // 与 OCR 阅卷同类：看学生真实作答并判定
       { key: 'results', label: '试卷成绩' },
+      { key: 'converter', label: '分数换算' },   // 独立小工具：手填满分与分数线，批量换算 + 导出
     ],
   },
   {
@@ -77,6 +79,7 @@ const PAGE_HINT: Record<TabKey, string> = {
   ocr: '上传纸质答卷照片，视觉模型转写并在原文里高亮术语与学者。',
   defreview: '复核学生在定义题练习里的真实作答与模型判分，给出教师判定并统计一致率。',
   results: '回访已保存的试卷、登记卷面分并换算百分制，可同步 ManageBac。',
+  converter: '按满分与各等第分数线把原始分换算成百分制（与组卷器同一套口径）；可批量录入或从 Excel 导入学生名单，并导出结果。',
   check: '查看打卡与掌握度统计，可按班级筛选。',
   classes: '建立班级、给学生分班，并绑定 ManageBac 成绩册与导入名单。',
   recommend: '每周给每个班推荐一个细到单元的练习范围（可跨卷）；自然周有效，不延续到下周。学生打开日常练习时自行决定是否采用。',
@@ -165,6 +168,7 @@ export default function AdminPanel() {
       {tab === 'quiz' && <QuizManager />}
       {tab === 'grouper' && <Grouper onOpenResults={() => goTab('results')} />}
       {tab === 'results' && <PaperResults />}
+      {tab === 'converter' && <ScoreConverterPanel />}
       {tab === 'aigate' && <AiGatePanel />}
       {tab === 'ocr' && <OcrMarkPanel />}
       {tab === 'defreview' && <DefinitionReviewPanel />}

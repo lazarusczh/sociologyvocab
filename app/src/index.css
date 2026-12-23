@@ -2195,3 +2195,42 @@ textarea { resize: vertical; min-height: 80px; }
 @media (max-width: 640px) {
   .sc-toggle { width: 100%; justify-content: center; }
 }
+
+/* ===== 教师后台「任务管理 → 分数换算」独立页（ScoreConverterPanel） ===== */
+.scv-full { width: 5.5rem; }
+.scv-std-table { max-width: 34rem; }
+.scv-errors {
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--c-critical);
+  border-radius: var(--r-ctrl);
+  background: var(--c-critical-bg);
+  color: var(--c-critical-ink);
+  font-size: 0.82rem;
+}
+.scv-msg { margin: 0.45rem 0 0; font-size: 0.82rem; color: var(--accent); }
+.scv-err-text { color: var(--c-critical-ink); font-size: 0.8rem; }
+.scv-import {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-ctrl);
+  background: var(--c-primary-bg);
+}
+.scv-import-line { margin: 0.4rem 0 0; font-size: 0.85rem; line-height: 1.6; }
+.scv-import-sub { margin: 0.25rem 0 0; font-size: 0.78rem; }
+.scv-mini { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; }
+.scv-manual { margin-top: 0.45rem; }
+.scv-manual summary { cursor: pointer; font-size: 0.8rem; color: var(--text-muted); }
+.scv-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.5rem; }
+.scv-empty { margin: 0.7rem 0 0; font-size: 0.85rem; }
+.scv-table-wrap { margin-top: 0.6rem; overflow-x: auto; }
+.scv-table td { vertical-align: middle; }
+.scv-name { width: 9rem; max-width: 100%; }
+.scv-raw { width: 4.6rem; }
+.scv-invalid { border-color: var(--c-critical); background: var(--c-critical-bg); }
+.scv-pct { font-variant-numeric: tabular-nums; }
+.scv-del { font-size: 0.75rem; padding: 0.15rem 0.5rem; }
+@media (max-width: 560px) {
+  .scv-name { width: 6.5rem; }
+}
