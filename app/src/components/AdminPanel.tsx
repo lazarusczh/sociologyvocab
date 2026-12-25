@@ -19,7 +19,7 @@ import PracticeRecBanner from './PracticeRecBanner';
 import ExtensionManager from './ExtensionManager';
 
 // 教师后台（仅教师版显示）。导航两种形态，按视口宽度自动切换：
-//   · 宽屏（≥1100px）：**左侧栏**（组名当分区标题、页平铺列出）—— 与多数站点后台一致；
+//   · 宽屏（≥1100px）：**左侧栏手风琴**（一级分组点击展开/收起，同一时间只展开一组；默认展开当前页所在组）；
 //   · 窄屏（<1100px）：顶部**两级药丸**（一级分组 + 二级组内页，均为单行可横滑）。
 //   两种形态共用同一份 GROUPS 定义与同一份位置记忆，切换宽度时不会丢当前位置。
 // 侧栏会占掉约 190px：内容区从 920 降到 ≈700px，正文/表单没问题，宽表格本来就有横向滚动；
@@ -141,6 +141,8 @@ function useWideNav(): boolean {
 export default function AdminPanel() {
   const wide = useWideNav();
   const [nav, setNav] = useState<NavMemory>(() => loadMemory());
+  // 宽屏侧栏当前展开的分组（null = 全部收起）。窄屏不使用；初始展开当前页所在组。
+  const [openGroup, setOpenGroup] = useState<GroupKey | null>(nav.group);
 
   const group = GROUPS.find((g) => g.key === nav.group) ?? GROUPS[0];
   const remembered = nav.last[group.key];
@@ -161,6 +163,7 @@ export default function AdminPanel() {
     if (tabRef.current === 'extensions' && next !== 'extensions' && extDirtyRef.current
       && !window.confirm('当前延伸材料有未保存的修改，离开后会丢失。确定要离开吗？')) return;
     const g = groupOf(next);
+    setOpenGroup(g);
     setNav((prev) => {
       const m: NavMemory = { group: g, last: { ...prev.last, [g]: next } };
       saveMemory(m);
@@ -176,6 +179,7 @@ export default function AdminPanel() {
         ? nav.last[g] as TabKey
         : GROUPS.find((x) => x.key === g)?.tabs[0]?.key ?? 'quiz');
     if (!confirmLeaveExtensions(destination)) return;
+    setOpenGroup(g);
     setNav((prev) => {
       const m: NavMemory = { group: g, last: prev.last };
       saveMemory(m);
@@ -226,20 +230,38 @@ export default function AdminPanel() {
         /* ============ 宽屏：左侧栏（与多数站点后台一致） ============ */
         <div className="admin-shell">
           <aside className="admin-side">
-            {GROUPS.map((g) => (
-              <div key={g.key}>
-                <div className={'admin-side__group' + (g.key === group.key ? ' on' : '')}>{g.label}</div>
-                {g.tabs.map((t) => (
+            {GROUPS.map((g) => {
+              const expanded = openGroup === g.key;
+              const isCurrent = g.key === group.key;
+              const pagesId = `admin-side-pages-${g.key}`;
+              return (
+                <div key={g.key} className="admin-side__section">
                   <button
-                    key={t.key}
-                    className={'admin-side__page' + (t.key === tab ? ' active' : '')}
-                    onClick={() => goTab(t.key)}
+                    type="button"
+                    className={'admin-side__group' + (isCurrent ? ' on' : '') + (expanded ? ' is-open' : '')}
+                    aria-expanded={expanded}
+                    aria-controls={pagesId}
+                    onClick={() => setOpenGroup((prev) => (prev === g.key ? null : g.key))}
                   >
-                    {t.label}
+                    <span>{g.label}</span>
+                    <span className="admin-side__chevron" aria-hidden="true">▾</span>
                   </button>
-                ))}
-              </div>
-            ))}
+                  <div id={pagesId} className="admin-side__pages" hidden={!expanded}>
+                    {g.tabs.map((t) => (
+                      <button
+                        type="button"
+                        key={t.key}
+                        className={'admin-side__page' + (t.key === tab ? ' active' : '')}
+                        aria-current={t.key === tab ? 'page' : undefined}
+                        onClick={() => goTab(t.key)}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </aside>
           <section className="admin-main">
             {hint}
