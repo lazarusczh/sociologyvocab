@@ -5,6 +5,7 @@ import { saveVocabVersionFor } from '../lib/storage';
 import { DEFAULT_SYLLABUS, SYLLABUS_LABELS, type SyllabusId } from '../lib/syllabus';
 import type { ImportResult } from '../lib/types';
 import ConfirmModal from './ConfirmModal';
+import { assertExtensionsPublishable } from '../lib/vocabMedia';
 
 export default function ImportPanel() {
   const { vocab, importFiles, appendVocab, replaceVocab, clearAll, surnameOverrides, setSurnameOverride, removeSurnameOverride, replaceSurnameOverrides, unitOrder, vocabDirty, clearVocabDirty, activeSyllabus } = useStore();
@@ -38,6 +39,7 @@ export default function ImportPanel() {
     setPublishing(true);
     setPublishMsg('');
     try {
+      await assertExtensionsPublishable(vocab);
       const target = await targetSyllabus();
       const v = await publishVocab(vocab, undefined, unitOrder, surnameOverrides, target);
       const base = `已发布 ${SYLLABUS_LABELS[target] ?? target} v${v}（${vocab.length} 条词条，含特殊姓氏覆盖 ${Object.keys(surnameOverrides).length} 条）`;

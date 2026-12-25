@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ImportPanel from './ImportPanel';
 import TeacherCheckPanel from './TeacherCheckPanel';
 import DefinitionReviewPanel from './DefinitionReviewPanel';
 import VocabManager from './VocabManager';
+import StatQuestionEditor from './StatQuestionEditor';
 import LogicManager from './LogicManager';
 import ClassManager from './ClassManager';
 import QuizManager from './QuizManager';
@@ -15,6 +16,7 @@ import ScoreConverterPanel from './ScoreConverterPanel';
 import ScoreAlertBanner from './ScoreAlertBanner';
 import RecommendPanel from './RecommendPanel';
 import PracticeRecBanner from './PracticeRecBanner';
+import ExtensionManager from './ExtensionManager';
 
 // 教师后台（仅教师版显示）。导航两种形态，按视口宽度自动切换：
 //   · 宽屏（≥1100px）：**左侧栏**（组名当分区标题、页平铺列出）—— 与多数站点后台一致；
@@ -26,7 +28,7 @@ import PracticeRecBanner from './PracticeRecBanner';
 
 type TabKey =
   | 'check' | 'classes' | 'recommend' | 'scores' | 'quiz' | 'grouper' | 'results' | 'converter' | 'defreview'
-  | 'aigate' | 'ocr' | 'vocab' | 'logic' | 'import';
+  | 'aigate' | 'ocr' | 'vocab' | 'extensions' | 'statq' | 'logic' | 'import';
 
 type GroupKey = 'task' | 'student' | 'content';
 
@@ -62,6 +64,8 @@ const GROUPS: GroupDef[] = [
     label: '内容管理',
     tabs: [
       { key: 'vocab', label: '词条管理' },
+      { key: 'extensions', label: '延伸材料' },
+      { key: 'statq', label: '数据题' },
       { key: 'logic', label: '逻辑管理' },
       { key: 'import', label: '批量导入' },
     ],
@@ -86,6 +90,8 @@ const PAGE_HINT: Record<TabKey, string> = {
   scores: '按学生账户查询过往作业、测验与考试的分数记录（只读）。',
   aigate: '暂停或放行学生的 AI 问答（教师与开发者始终放行）。',
   vocab: '维护词条、释义与可接受答案；编辑后需发布才同步给学生。',
+  extensions: '给词条附加教师自编的图文、表格或视频延伸材料；保存后需发布才同步给学生，不影响测验与作业。',
+  statq: '编辑统计例证的数据题（挖空 / 答案 / 干扰项）；随词库发布生效，不编辑也能用自动候选。',
   logic: '维护词条间的逻辑关系（上下位 / 并列 / 相反）与图谱。',
   import: '批量导入词条 xlsx，并发布新版本到云端。',
 };
@@ -139,9 +145,21 @@ export default function AdminPanel() {
   const group = GROUPS.find((g) => g.key === nav.group) ?? GROUPS[0];
   const remembered = nav.last[group.key];
   const tab: TabKey = group.tabs.some((t) => t.key === remembered) ? (remembered as TabKey) : group.tabs[0].key;
+  const extDirtyRef = useRef(false);
+  const tabRef = useRef<TabKey>(tab);
+  tabRef.current = tab;
+  const handleExtDirty = useCallback((d: boolean) => { extDirtyRef.current = d; }, []);
+  const confirmLeaveExtensions = (nextTab: TabKey): boolean => {
+    if (tabRef.current !== 'extensions') return true;
+    if (nextTab === 'extensions') return true;
+    if (!extDirtyRef.current) return true;
+    return window.confirm('当前延伸材料有未保存的修改，离开后会丢失。确定要离开吗？');
+  };
 
   // 切页面：同时记住它所在的组
   const goTab = useCallback((next: TabKey) => {
+    if (tabRef.current === 'extensions' && next !== 'extensions' && extDirtyRef.current
+      && !window.confirm('当前延伸材料有未保存的修改，离开后会丢失。确定要离开吗？')) return;
     const g = groupOf(next);
     setNav((prev) => {
       const m: NavMemory = { group: g, last: { ...prev.last, [g]: next } };
@@ -152,6 +170,12 @@ export default function AdminPanel() {
 
   // 切组：组内页面沿用该组上次所在页（没有则第一项）
   const goGroup = (g: GroupKey) => {
+    const destination = g === group.key
+      ? tab
+      : (nav.last[g] && GROUPS.find((x) => x.key === g)?.tabs.some((t) => t.key === nav.last[g])
+        ? nav.last[g] as TabKey
+        : GROUPS.find((x) => x.key === g)?.tabs[0]?.key ?? 'quiz');
+    if (!confirmLeaveExtensions(destination)) return;
     setNav((prev) => {
       const m: NavMemory = { group: g, last: prev.last };
       saveMemory(m);
@@ -173,6 +197,8 @@ export default function AdminPanel() {
       {tab === 'ocr' && <OcrMarkPanel />}
       {tab === 'defreview' && <DefinitionReviewPanel />}
       {tab === 'vocab' && <VocabManager />}
+      {tab === 'extensions' && <ExtensionManager onDirtyChange={handleExtDirty} />}
+      {tab === 'statq' && <StatQuestionEditor />}
       {tab === 'logic' && <LogicManager />}
       {tab === 'import' && <ImportPanel />}
     </>

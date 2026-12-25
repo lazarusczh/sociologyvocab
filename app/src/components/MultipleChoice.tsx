@@ -8,6 +8,7 @@ import PracticeScopeCard from './PracticeScopeCard';
 import { filterByScope } from '../lib/scope';
 import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
+import ExtensionMaterial from './ExtensionMaterial';
 
 interface Question {
   item: VocabItem;
@@ -208,6 +209,7 @@ export default function MultipleChoice() {
               {q.item.chinese && <span className="mc-explain-cn"> · {q.item.chinese}</span>}
             </div>
             <div className="mc-explain-def">{q.item.definition}</div>
+            <ExtensionMaterial doc={q.item.extension} />
             <div className="row" style={{ marginTop: '0.9rem', justifyContent: 'flex-end' }}>
               <button className="primary" onClick={next}>
                 {qi >= questions.length - 1 ? '查看结果' : '下一题 →'}

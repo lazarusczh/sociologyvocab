@@ -5,6 +5,8 @@ import PracticeScopeCard from './PracticeScopeCard';
 import { filterByScope } from '../lib/scope';
 import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
+import { cleanExtensionDoc } from '../lib/extension';
+import ExtensionMaterial from './ExtensionMaterial';
 
 // 闪卡：纯自学浏览工具，不含掌握度评价
 export default function Flashcards() {
@@ -13,6 +15,7 @@ export default function Flashcards() {
   const [order, setOrder] = useState<VocabItem[]>([]);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [everFlipped, setEverFlipped] = useState(false);
 
   const pscope = usePracticeScope();
   // 主题选择：考卷集合一变就回到「全部主题」（渲染期推导，不用 effect 重置）
@@ -29,6 +32,7 @@ export default function Flashcards() {
     setOrder(shuffle(filtered));
     setIdx(0);
     setFlipped(false);
+    setEverFlipped(false);
   }, [filtered]);
 
   // 弹窗主按钮「用推荐范围开始练习」：新范围生效后自动开始
@@ -41,14 +45,22 @@ export default function Flashcards() {
   }, [pscope.startTick, start]);
 
   const current = order[idx];
+  const hasMaterial = !!cleanExtensionDoc(current?.extension);
+  const materialOpen = everFlipped && hasMaterial;
 
   const next = () => {
     setFlipped(false);
+    setEverFlipped(false);
     setIdx((i) => Math.min(i + 1, order.length - 1));
   };
   const prev = () => {
     setFlipped(false);
+    setEverFlipped(false);
     setIdx((i) => Math.max(i - 1, 0));
+  };
+  const flip = () => {
+    if (!flipped) setEverFlipped(true);
+    setFlipped((f) => !f);
   };
 
   if (vocab.length === 0) {
@@ -89,7 +101,7 @@ export default function Flashcards() {
         <>
           <div
             className={`flashcard${flipped ? ' flipped' : ''}`}
-            onClick={() => setFlipped((f) => !f)}
+            onClick={flip}
           >
             <div className="flashcard-inner">
               <div className="flashcard-face flashcard-front">
@@ -114,6 +126,18 @@ export default function Flashcards() {
               </div>
             </div>
           </div>
+
+          {hasMaterial && (
+            <div
+              key={current.id}
+              className={`flashcard-extension${materialOpen ? ' is-open' : ''}`}
+              aria-hidden={!materialOpen}
+            >
+              <div className="flashcard-extension-inner">
+                {materialOpen ? <ExtensionMaterial doc={current.extension} /> : null}
+              </div>
+            </div>
+          )}
 
           <div className="row" style={{ marginTop: '0.8rem', justifyContent: 'space-between' }}>
             <button onClick={prev} disabled={idx === 0}>← 上一张</button>

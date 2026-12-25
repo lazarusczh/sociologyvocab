@@ -6,6 +6,7 @@ import { isInWrongBook } from '../lib/checkin';
 import { maskAnswer } from '../lib/answers';
 import { sample, shuffle } from '../lib/shuffle';
 import type { VocabItem } from '../lib/types';
+import ExtensionMaterial from './ExtensionMaterial';
 
 interface WQuestion {
   item: VocabItem;
@@ -174,11 +175,14 @@ export default function WrongPractice() {
       </div>
 
       {picked && (
-        <div className="row" style={{ marginTop: '0.8rem', justifyContent: 'flex-end' }}>
-          <button className="primary" onClick={next}>
-            {qi >= quiz.length - 1 ? '查看结果' : '下一题 →'}
-          </button>
-        </div>
+        <>
+          <ExtensionMaterial doc={q.item.extension} />
+          <div className="row" style={{ marginTop: '0.8rem', justifyContent: 'flex-end' }}>
+            <button className="primary" onClick={next}>
+              {qi >= quiz.length - 1 ? '查看结果' : '下一题 →'}
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

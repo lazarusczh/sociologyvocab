@@ -28,6 +28,7 @@ import DefinitionPractice from './components/DefinitionPractice';
 import LogicChain from './components/LogicChain';
 import ConceptMapView from './components/ConceptMapView';
 import PastPaperTopics from './components/PastPaperTopics';
+import ExtensionLibrary from './components/ExtensionLibrary';
 import LiveRoom from './components/LiveRoom';
 import LiveHistory from './components/LiveHistory';
 import SimHost from './components/SimHost';
@@ -52,6 +53,7 @@ export type View =
   | 'data'
   | 'conceptmap'
   | 'papers'
+  | 'extensions'
   | 'backup'
   | 'profile'
   | 'live'
@@ -114,6 +116,7 @@ const NAV_PILLS: NavPill[] = [
     { key: 'papers', label: '历年真题' },
     { key: 'data', label: '社会数据' },
     { key: 'conceptmap', label: '概念网络' },
+    { key: 'extensions', label: '延伸材料' },
     { key: 'skill', label: '教材 AI', href: '/skill/#/ask', authOnly: true },
   ]},
   // 课堂活动：放在最后（不挤占既有功能的排序）；一级名保持四字。
@@ -591,6 +594,7 @@ function AppBody() {
         {view === 'data' && <DataBoard />}
         {view === 'conceptmap' && <ConceptMapView />}
         {view === 'papers' && <PastPaperTopics />}
+        {view === 'extensions' && <ExtensionLibrary />}
         {view === 'live' && <LiveRoom />}
         {view === 'sim' && (isTeacher ? <SimHost /> : <LiveRoom />)}
         {view === 'liveHistory' && <LiveHistory />}

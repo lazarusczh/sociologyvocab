@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { normalizeKey, scholarSurnames, getSearchableForms } from '../lib/answers';
+import ExtensionMaterial from './ExtensionMaterial';
 import type { VocabItem } from '../lib/types';
 
 // 词典：纯社会学词典检索工具，只做查询展示，不参与打卡与掌握度计算
@@ -167,6 +168,7 @@ function ResultRow({
               {units.map((u) => <span key={u} className="badge">{u}</span>)}
             </div>
           )}
+          <ExtensionMaterial doc={item.extension} />
         </div>
       )}
     </div>

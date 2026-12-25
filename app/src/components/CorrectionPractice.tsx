@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, useStudySession, useElapsedTimer } from '../lib/store';
 import type { Quiz, QuizSubmission, VocabItem, QuizQuestion, CorrectionResult } from '../lib/types';
-import { extractWrongItemIds, buildCorrectionQuestions, totalPoints, correctionBonus, applyGradingRules, isAnswerCorrect } from '../lib/quiz';
+import { extractWrongItemIds, buildCorrectionQuestions, totalPoints, correctionBonus, applyGradingRules, isAnswerCorrect, quizTypeToPracticeMode, isStatType } from '../lib/quiz';
 import { getMySubmission, saveCorrection } from '../lib/cloud';
 
 // 订正组件：针对某次作业（homework）提交记录里的错题做「错题重做」
@@ -45,7 +45,7 @@ export default function CorrectionPractice({ quiz, submission, onDone, onCancel 
   }, [wrongIds, vocab, quiz.questions]);
 
   // 生成订正题（每个错题随机分配 选择/拼写）
-  const questions = useMemo<QuizQuestion[]>(() => buildCorrectionQuestions(items, vocab), [items, vocab]);
+  const questions = useMemo<QuizQuestion[]>(() => buildCorrectionQuestions(items, vocab, quiz.questions), [items, vocab, quiz.questions]);
 
   const [qi, setQi] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | number>>({});
@@ -123,7 +123,7 @@ export default function CorrectionPractice({ quiz, submission, onDone, onCancel 
       // 均摊保证本次订正的总时长不失真。
       const perMs = Math.max(0, Math.round(timer.lap() / Math.max(1, questions.length)));
       for (const qq of questions) {
-        recordItem(qq.itemId, isAnswerCorrect(qq, fullAnswers[qq.itemId]), qq.type, { elapsedMs: perMs });
+        recordItem(qq.itemId, isAnswerCorrect(qq, fullAnswers[qq.itemId]), quizTypeToPracticeMode(qq.type), { elapsedMs: perMs });
       }
       // 回读最新记录（含 correction/grading）后回调
       let updated: QuizSubmission = { ...submission, correction, grading };
@@ -142,7 +142,11 @@ export default function CorrectionPractice({ quiz, submission, onDone, onCancel 
     }
   };
 
-  const picked = q.type === 'choice' && q.options ? (answers[q.itemId] === undefined ? null : Number(answers[q.itemId])) : null;
+  const picked = (q.type === 'choice' || q.type === 'stat_choice') && q.options ? (answers[q.itemId] === undefined ? null : Number(answers[q.itemId])) : null;
+  const statParts = q.type === 'stat_fill' ? String(answers[q.itemId] ?? '').split('\u0001') : [];
+  const statN = q.stat?.answers.length ?? 0;
+  const statFilled = q.type === 'stat_fill' && statN > 0
+    && Array.from({ length: statN }, (_, i) => statParts[i] ?? '').every((v) => v.trim() !== '');
 
   return (
     <div>
@@ -154,17 +158,47 @@ export default function CorrectionPractice({ quiz, submission, onDone, onCancel 
 
       <div className="card">
         <div className="muted" style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-          <span>{q.type === 'choice' ? '选择题' : '拼写'}</span>
+          <span>{q.type === 'choice' ? '选择题' : q.type === 'stat_fill' ? '数据填空' : q.type === 'stat_choice' ? '数据选择' : '拼写'}</span>
           <span className={`badge ${q.itemType === 'term' ? 'success' : 'warn'}`} style={{ fontSize: '0.85rem', height: '1.6rem', lineHeight: '1.6rem', padding: '0 0.7rem' }}>
             {q.type === 'spelling'
               ? (q.itemType === 'term' ? '请填写：术语' : '请填写：学者')
               : (q.itemType === 'term' ? '术语' : '学者')}
           </span>
-          <span>根据{q.promptLabel}作答</span>
+          <span>{isStatType(q.type) ? '数据题订正' : `根据${q.promptLabel}作答`}</span>
         </div>
-        <h2 style={{ margin: '0.5rem 0 1rem' }}>{q.prompt}</h2>
+        <h2 style={{ margin: '0.5rem 0 1rem' }}>{isStatType(q.type) && q.stat ? q.stat.stem.replace(/\{\{\d+\}\}/g, '______') : q.prompt}</h2>
 
-        {q.type === 'spelling' ? (
+        {q.type === 'stat_fill' ? (
+          <div>
+            <div className="muted" style={{ fontSize: '0.8rem', marginBottom: '0.4rem' }}>
+              共 {statN} 空；每空填一个数值（不写单位；比例/分数写成 a/b）
+            </div>
+            <div className="grid" style={{ gap: '0.5rem' }}>
+              {Array.from({ length: statN }, (_, i) => (
+                <div key={i} className="row" style={{ alignItems: 'center', gap: '0.5rem' }}>
+                  <span className="muted" style={{ fontSize: '0.8rem', minWidth: 44 }}>空 {i + 1}</span>
+                  <input
+                    value={statParts[i] ?? ''}
+                    onChange={(e) => {
+                      const next = Array.from({ length: statN }, (_, j) => statParts[j] ?? '');
+                      next[i] = e.target.value;
+                      setAnswer(next.join('\u0001'));
+                    }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && statFilled) goNext(); }}
+                    placeholder={`第 ${i + 1} 空`}
+                    autoComplete="off"
+                    style={{ flex: 1 }}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="row" style={{ marginTop: '0.8rem', justifyContent: 'flex-end' }}>
+              <button className="primary" onClick={goNext} disabled={!statFilled || busy}>
+                {isLast ? (busy ? '保存中…' : '完成订正') : '下一题 →'}
+              </button>
+            </div>
+          </div>
+        ) : q.type === 'spelling' ? (
           <div>
             {q.chinese && <p className="muted" style={{ fontSize: '0.9rem' }}>中文：{q.chinese}</p>}
             {q.definition && q.chinese && <p className="muted" style={{ fontSize: '0.9rem' }}>释义提示：{q.definition}</p>}

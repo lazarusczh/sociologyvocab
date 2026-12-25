@@ -2234,3 +2234,392 @@ textarea { resize: vertical; min-height: 80px; }
 @media (max-width: 560px) {
   .scv-name { width: 6.5rem; }
 }
+
+/* 测验/作业编辑：逐条指定题型（只在词条行 hover / 内部聚焦时显示） */
+.quiz-override-row .quiz-override { opacity: 0; transition: opacity .12s; }
+.quiz-override-row:hover .quiz-override,
+.quiz-override-row:focus-within .quiz-override { opacity: 1; }
+@media (hover: none) { .quiz-override-row .quiz-override { opacity: 1; } }
+
+/* =========================================================================
+   延伸材料（Extension material）
+   教师后台编辑 / 学生只读渲染 / 资料汇总 / 闪卡展开动画。
+   全部使用现有设计令牌，深浅色随系统自动切换；没有材料时不渲染任何节点。
+   ========================================================================= */
+
+/* —— 学生只读正文 —— */
+.ext-material {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1.05rem 1rem;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--c-ink);
+  background: var(--c-canvas);
+  border: 1px solid var(--c-hairline-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--e1);
+  overflow-wrap: anywhere;
+}
+.ext-material-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+  color: var(--c-primary-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+.ext-material-title::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 0.95em;
+  border-radius: 2px;
+  background: var(--c-primary);
+}
+.ext-material-body > :first-child { margin-top: 0; }
+.ext-material-body > :last-child { margin-bottom: 0; }
+.ext-material-body p { margin: 0.55rem 0; }
+.ext-material-body .ext-h2 { margin: 1rem 0 0.45rem; font-size: 1.08rem; line-height: 1.45; }
+.ext-material-body .ext-h3 { margin: 0.85rem 0 0.35rem; font-size: 0.99rem; line-height: 1.45; }
+.ext-material-body ul,
+.ext-material-body ol { margin: 0.5rem 0; padding-inline-start: 1.45rem; }
+.ext-material-body li { margin: 0.18rem 0; }
+.ext-material-body li > p { margin: 0.2rem 0; }
+.ext-material-body blockquote {
+  margin: 0.65rem 0;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--c-primary-soft);
+  border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
+  background: var(--c-primary-bg);
+  color: var(--c-charcoal);
+}
+.ext-material-body a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 2px; }
+.ext-material-body a:hover { color: var(--c-primary-deep); }
+.ext-material-body code {
+  padding: 0.08em 0.35em;
+  border-radius: 4px;
+  background: var(--c-surface-soft);
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+.ext-material-body .ext-code-block {
+  margin: 0.65rem 0;
+  padding: 0.7rem 0.85rem;
+  overflow-x: auto;
+  border: 1px solid var(--c-hairline-soft);
+  border-radius: var(--r-ctrl);
+  background: var(--c-surface-soft);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.ext-material-body .ext-code-block code { padding: 0; background: transparent; font-size: inherit; }
+.ext-material-body hr { margin: 0.95rem 0; border: 0; border-top: 1px solid var(--c-hairline-soft); }
+.ext-image { display: block; max-width: 100%; height: auto; margin: 0.55rem auto; border-radius: var(--r-ctrl); }
+
+/* 窄屏横向滚动：单元格保留最小宽度，长文本仍会自动换行 */
+.ext-table-wrap {
+  max-width: 100%;
+  margin: 0.7rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--c-hairline-soft);
+  border-radius: var(--r-ctrl);
+  background: var(--c-canvas);
+}
+.ext-table-wrap:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.ext-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.6; }
+.ext-table th,
+.ext-table td {
+  min-width: 5.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--c-hairline-soft);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ext-table th { background: var(--c-primary-bg); font-weight: 600; color: var(--c-ink); }
+.ext-table tr:nth-child(even) td { background: var(--c-surface-soft); }
+
+.ext-video-block,
+.ext-bili-block { margin: 0.7rem 0; }
+.ext-video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 70vh;
+  background: #000;
+  border-radius: var(--r-ctrl);
+  object-fit: contain;
+}
+.ext-media-failed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 7rem;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--c-charcoal);
+  background: var(--c-surface-soft);
+  border: 1px dashed var(--c-hairline);
+  border-radius: var(--r-ctrl);
+}
+.ext-media-caption {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--c-steel);
+  overflow-wrap: anywhere;
+}
+.ext-bili-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--r-ctrl);
+}
+.ext-bili-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ext-bili-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.ext-bili-caption a { color: var(--c-primary); text-decoration: none; white-space: nowrap; }
+.ext-bili-caption a:hover { text-decoration: underline; }
+
+/* —— 闪卡：在卡片与上/下一张之间首次翻转后向下展开 —— */
+.flashcard-extension {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  transition: grid-template-rows 260ms var(--ease), opacity 200ms var(--ease), margin-top 260ms var(--ease);
+}
+.flashcard-extension-inner { min-height: 0; overflow: hidden; }
+.flashcard-extension.is-open { grid-template-rows: 1fr; margin-top: 0.9rem; opacity: 1; }
+.flashcard-extension .ext-material { margin-top: 0; }
+
+/* —— 学生「资料 → 延伸材料」汇总页 —— */
+.ext-library { max-width: 920px; }
+.ext-library-intro { margin: 0.4rem 0 0; max-width: 48rem; font-size: 0.9rem; }
+.ext-empty { line-height: 1.7; }
+.ext-lib-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0.85rem; }
+.ext-lib-filters button { min-height: 40px; padding: 0 0.95rem; border-radius: var(--r-pill); font-size: 0.85rem; }
+.ext-lib-filters button.active { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.ext-lib-filters button.active:hover { background: var(--c-primary-deep); border-color: var(--c-primary-deep); }
+.ext-lib-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.ext-lib-card { padding: 0; overflow: hidden; border-radius: var(--r-md); }
+.ext-lib-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 0;
+  padding: 0.95rem 1.1rem;
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.6;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  white-space: normal;
+}
+.ext-lib-card-head:hover { background: var(--c-surface-soft); border-color: transparent; }
+.ext-lib-card-main { display: flex; flex-direction: column; gap: 0.28rem; min-width: 0; }
+.ext-lib-terms { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
+.ext-lib-terms strong { font-size: 1.05rem; font-weight: 600; color: var(--c-ink); overflow-wrap: anywhere; }
+.ext-lib-cn { font-size: 0.88rem; color: var(--c-steel); }
+.ext-lib-meta { font-size: 0.76rem; color: var(--c-steel); }
+.ext-lib-summary { font-size: 0.85rem; color: var(--c-charcoal); overflow-wrap: anywhere; }
+.ext-lib-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ext-lib-badges:empty { display: none; }
+.ext-lib-badges .badge { height: 24px; line-height: 24px; padding: 0 0.55rem; font-size: 0.7rem; }
+.ext-badge-video { background: var(--c-primary-bg); color: var(--c-primary-deep); }
+.ext-badge-image { background: var(--c-success-bg); color: var(--c-success-ink); }
+.ext-badge-table { background: var(--c-warning-bg); color: var(--c-warning-ink); }
+.ext-lib-toggle { flex: none; padding-top: 0.1rem; font-size: 0.78rem; font-weight: 600; color: var(--c-primary); white-space: nowrap; }
+.ext-lib-body { padding: 0.9rem 1.1rem 1.1rem; border-top: 1px solid var(--c-hairline-soft); }
+.ext-lib-body .ext-material { margin-top: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
+/* —— 教师后台：搜索与选中 —— */
+.ext-manager { max-width: 980px; }
+.ext-manager-intro { margin: 0.35rem 0 0; max-width: 48rem; font-size: 0.88rem; }
+.ext-search-row { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0.8rem; }
+.ext-search-row input { flex: 1; min-width: 0; }
+.ext-search-row .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.ext-manager button.small, .ext-editor button.small, .ext-search-row button.small {
+  min-height: 36px; padding: 0 0.75rem; font-size: 0.8rem;
+}
+.ext-results { padding: 0.55rem 0.65rem; }
+.ext-results-head { padding: 0.1rem 0.25rem 0.45rem; font-size: 0.78rem; color: var(--c-steel); }
+.ext-result-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ext-result-list li { margin: 0; }
+.ext-result-item {
+  display: flex; flex-direction: column; gap: 0.22rem;
+  width: 100%; min-height: 0; padding: 0.55rem 0.6rem;
+  text-align: left; font-weight: 400; color: var(--text);
+  background: transparent; border: 0; border-radius: var(--r-ctrl); white-space: normal;
+}
+.ext-result-item:hover { background: var(--c-surface-soft); border-color: transparent; }
+.ext-result-item.is-active { background: var(--c-primary-bg); box-shadow: inset 3px 0 0 var(--c-primary); }
+.ext-result-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; min-width: 0; font-size: 0.92rem; }
+.ext-result-main strong { font-weight: 600; color: var(--c-ink); overflow-wrap: anywhere; }
+.ext-result-cn { font-size: 0.86rem; color: var(--c-steel); }
+.ext-result-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.6rem; width: 100%; font-size: 0.76rem; color: var(--c-steel); }
+.ext-result-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ext-result-badges .badge { height: 24px; line-height: 24px; padding: 0 0.55rem; font-size: 0.7rem; }
+.ext-badge-has { background: var(--c-success-bg); color: var(--c-success-ink); }
+.ext-badge-none { background: var(--c-surface-soft); color: var(--c-steel); }
+.ext-workbench { margin-top: 1rem; padding: 1rem 1.05rem; }
+.ext-selected-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.6rem 0.8rem; }
+.ext-selected-title { font-size: 1.04rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.ext-selected-meta { margin-top: 0.15rem; font-size: 0.77rem; overflow-wrap: anywhere; }
+.ext-selected-actions { flex: none; font-size: 0.8rem; }
+.ext-unsaved-dot { color: var(--c-warning-ink); font-weight: 600; }
+.ext-readonly-banner, .ext-mode-note { margin-top: 0.7rem; padding: 0.6rem 0.75rem; border: 1px solid transparent; border-radius: var(--r-ctrl); font-size: 0.84rem; line-height: 1.65; }
+.ext-readonly-banner { background: var(--c-warning-bg); color: var(--c-charcoal); border-color: var(--c-warning); }
+.ext-readonly-banner strong { color: var(--c-warning-ink); }
+.ext-mode-note { background: var(--c-primary-bg); color: var(--c-primary-deep); }
+.ext-save-msg { margin-top: 0.65rem; padding: 0.55rem 0.7rem; border-radius: var(--r-ctrl); font-size: 0.84rem; line-height: 1.6; }
+.ext-save-msg.is-ok { background: var(--c-success-bg); color: var(--c-success-ink); }
+.ext-save-msg.is-err { background: var(--c-critical-bg); color: var(--c-critical-ink); }
+.ext-editor-wrap { margin-top: 0.8rem; }
+.ext-editor-loading { padding: 1.2rem; text-align: center; font-size: 0.87rem; color: var(--c-steel); }
+.ext-footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--c-hairline-soft); }
+.ext-footer-actions button { min-height: 40px; padding: 0 1rem; }
+.ext-footer-hint { flex-basis: 100%; font-size: 0.77rem; line-height: 1.55; }
+
+/* —— 教师端 Tiptap 编辑器（只有后台选中词条后才懒加载） —— */
+.ext-editor { background: var(--c-canvas); border: 1px solid var(--c-hairline-soft); border-radius: var(--r-ctrl); overflow: hidden; }
+.ext-editor:focus-within { border-color: var(--c-primary-soft); box-shadow: 0 0 0 2px var(--c-primary-bg); }
+.ext-editor.is-readonly { background: var(--c-surface-soft); }
+.ext-editor-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem;
+  padding: 0.5rem 0.55rem; background: var(--c-surface-soft);
+  border-bottom: 1px solid var(--c-hairline-soft);
+}
+.ext-tool-group { display: flex; flex-wrap: wrap; gap: 2px; padding-right: 0.45rem; border-right: 1px solid var(--c-hairline); }
+.ext-tool-group:last-child { padding-right: 0; border-right: 0; }
+.ext-editor-toolbar button.ext-tool {
+  min-height: 34px; height: 34px; padding: 0 0.5rem;
+  font-size: 0.76rem; font-weight: 500; line-height: 1;
+  color: var(--c-charcoal); background: transparent; border: 1px solid transparent; border-radius: 8px;
+}
+.ext-editor-toolbar button.ext-tool:hover:not(:disabled) { background: var(--c-canvas); border-color: var(--c-hairline-soft); }
+.ext-editor-toolbar button.ext-tool.is-active { background: var(--c-primary-bg); color: var(--c-primary-deep); border-color: var(--c-primary-soft); }
+.ext-editor-toolbar button.ext-tool:disabled { color: var(--c-stone); background: transparent; border-color: transparent; cursor: not-allowed; }
+.ext-editor-content .tiptap,
+.ext-editor-content .ProseMirror {
+  min-height: 240px; padding: 0.9rem 1rem;
+  font-size: 0.94rem; line-height: 1.75; color: var(--c-ink);
+  outline: none; overflow-wrap: anywhere;
+}
+.ext-editor-content .ProseMirror > :first-child { margin-top: 0; }
+.ext-editor-content .ProseMirror p { margin: 0.55rem 0; }
+.ext-editor-content .ProseMirror h2 { margin: 0.95rem 0 0.45rem; font-size: 1.08rem; line-height: 1.45; }
+.ext-editor-content .ProseMirror h3 { margin: 0.8rem 0 0.35rem; font-size: 0.99rem; line-height: 1.45; }
+.ext-editor-content .ProseMirror ul,
+.ext-editor-content .ProseMirror ol { margin: 0.5rem 0; padding-inline-start: 1.45rem; }
+.ext-editor-content .ProseMirror li { margin: 0.15rem 0; }
+.ext-editor-content .ProseMirror li > p { margin: 0.2rem 0; }
+.ext-editor-content .ProseMirror blockquote {
+  margin: 0.65rem 0; padding: 0.45rem 0.8rem;
+  border-left: 3px solid var(--c-primary-soft); border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
+  background: var(--c-primary-bg); color: var(--c-charcoal);
+}
+.ext-editor-content .ProseMirror a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 2px; }
+.ext-editor-content .ProseMirror code { padding: 0.08em 0.35em; border-radius: 4px; background: var(--c-surface-soft); font-family: var(--mono); font-size: 0.88em; }
+.ext-editor-content .ProseMirror pre {
+  margin: 0.65rem 0; padding: 0.7rem 0.85rem; overflow-x: auto;
+  border: 1px solid var(--c-hairline-soft); border-radius: var(--r-ctrl);
+  background: var(--c-surface-soft); font-family: var(--mono);
+  font-size: 0.84rem; line-height: 1.65; white-space: pre; overflow-wrap: normal;
+}
+.ext-editor-content .ProseMirror pre code { padding: 0; background: transparent; font-size: inherit; }
+.ext-editor-content .ProseMirror hr { margin: 0.9rem 0; border: 0; border-top: 1px solid var(--c-hairline); }
+.ext-editor-content .ProseMirror img { display: block; max-width: 100%; height: auto; margin: 0.5rem 0; border-radius: var(--r-ctrl); }
+.ext-editor-content .ProseMirror img.ProseMirror-selectednode { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.ext-editor-content .tableWrapper { max-width: 100%; margin: 0.5rem 0; overflow-x: auto; }
+.ext-editor-content .ProseMirror table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
+.ext-editor-content .ProseMirror th,
+.ext-editor-content .ProseMirror td {
+  min-width: 3rem; padding: 0.35rem 0.5rem;
+  border: 1px solid var(--c-hairline); vertical-align: top; position: relative;
+}
+.ext-editor-content .ProseMirror th { background: var(--c-primary-bg); font-weight: 600; }
+.ext-editor-content .ProseMirror .selectedCell::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--c-primary-bg); opacity: 0.5; pointer-events: none; }
+.ext-editor-card {
+  display: flex; align-items: center; gap: 0.65rem;
+  margin: 0.5rem 0; padding: 0.65rem 0.8rem;
+  color: var(--c-charcoal); background: var(--c-surface-soft);
+  border: 1px dashed var(--c-hairline); border-radius: var(--r-ctrl);
+  font-size: 0.86rem; line-height: 1.5; overflow-wrap: anywhere;
+}
+.ext-editor-card.ProseMirror-selectednode { outline: 2px solid var(--c-primary); border-color: var(--c-primary); }
+.ext-editor-card-icon {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--c-primary-bg); color: var(--c-primary-deep);
+  font-size: 0.78rem; font-weight: 700;
+}
+.ext-editor-card-text { display: flex; flex-direction: column; min-width: 0; font-weight: 600; }
+.ext-editor-card-sub { font-weight: 400; font-size: 0.78rem; color: var(--c-steel); word-break: break-all; }
+.ext-editor-readonly-note { padding: 0.5rem 0.75rem; border-top: 1px solid var(--c-hairline-soft); background: var(--c-warning-bg); color: var(--c-warning-ink); font-size: 0.8rem; line-height: 1.55; }
+.ext-editor-error { margin: 0.55rem 0.55rem 0; padding: 0.45rem 0.6rem; border-radius: var(--r-ctrl); background: var(--c-critical-bg); color: var(--c-critical-ink); font-size: 0.82rem; line-height: 1.55; }
+.ext-upload-panel { margin: 0.55rem 0.55rem 0; padding: 0.6rem 0.7rem; border: 1px solid var(--c-hairline-soft); border-radius: var(--r-ctrl); background: var(--c-surface-soft); font-size: 0.82rem; line-height: 1.6; }
+.ext-upload-panel.is-error { background: var(--c-critical-bg); border-color: var(--c-critical); color: var(--c-charcoal); }
+.ext-upload-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.5rem; }
+.ext-upload-row > span:first-child { flex: 1; min-width: 10rem; overflow-wrap: anywhere; }
+.ext-progress { height: 6px; margin-top: 0.45rem; overflow: hidden; border-radius: 999px; background: var(--c-track); }
+.ext-progress > div { height: 100%; border-radius: inherit; background: var(--c-primary); transition: width 150ms linear; }
+.ext-upload-error-msg { margin: 0.4rem 0 0; font-weight: 600; color: var(--c-critical-ink); }
+.ext-violations { margin: 0.35rem 0 0; padding-inline-start: 1.2rem; font-size: 0.8rem; line-height: 1.65; }
+.ext-violations li { margin: 0.12rem 0; overflow-wrap: anywhere; }
+.ext-upload-hint { margin: 0.4rem 0 0; font-size: 0.77rem; color: var(--c-steel); }
+.ext-upload-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
+.ext-file-input { display: none; }
+
+.ext-modal-mask {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(16, 24, 40, 0.55);
+}
+.ext-modal { width: min(560px, 100%); max-height: calc(100vh - 2rem); margin: 0; overflow-y: auto; box-shadow: var(--e3); }
+.ext-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.35rem; }
+.ext-modal-head h3 { margin: 0; }
+.ext-modal-head button { flex: none; width: 36px; min-height: 36px; padding: 0; font-size: 0.95rem; }
+.ext-modal-hint { margin: 0.3rem 0; font-size: 0.8rem; line-height: 1.6; color: var(--c-steel); }
+.ext-modal-section { margin-top: 0.6rem; }
+.ext-modal-divider { margin: 0.85rem 0 0.15rem; padding: 0.65rem 0 0; border-top: 1px solid var(--c-hairline-soft); text-align: center; font-size: 0.8rem; color: var(--c-steel); }
+.ext-bili-form { display: flex; flex-direction: column; gap: 0.6rem; }
+.ext-bili-form label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--c-charcoal); }
+.ext-bili-form button { align-self: flex-start; }
+.ext-bili-form .ext-editor-error { margin: 0; }
+
+@media (max-width: 640px) {
+  .ext-material { padding: 0.8rem 0.85rem 0.9rem; font-size: 0.92rem; }
+  .ext-lib-card-head { padding: 0.85rem 0.9rem; flex-wrap: wrap; }
+  .ext-lib-body { padding: 0.8rem 0.9rem 0.9rem; }
+  .ext-workbench { padding: 0.85rem 0.8rem; }
+  .ext-editor-toolbar { gap: 0.3rem 0.35rem; padding: 0.4rem; }
+  .ext-tool-group { padding-right: 0.3rem; }
+  .ext-editor-toolbar button.ext-tool { padding: 0 0.42rem; font-size: 0.74rem; }
+  .ext-editor-content .tiptap, .ext-editor-content .ProseMirror { padding: 0.8rem; min-height: 200px; }
+  .ext-footer-actions button { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-extension { transition: none; }
+  .ext-progress > div { transition: none; }
+}

@@ -14,6 +14,7 @@
 import { aiGateForbidden, bearer, verifyUser } from './ai/auth';
 import { completeText, type TextTier } from './ai/text';
 import { probeVisionChannels, transcribePage } from './ai/vision';
+import { handleVocabMediaApi } from './vocabMedia';
 
 export interface AppApiEnv {
   SUPABASE_URL: string;
@@ -23,6 +24,8 @@ export interface AppApiEnv {
   AGNES_API_KEY?: string;
   /** Workers AI 绑定（OCR 视觉兜底，见 worker/ai/vision.ts） */
   AI?: { run: (model: string, inputs: unknown) => Promise<unknown> };
+  /** 延伸材料媒体（R2，见 worker/vocabMedia.ts） */
+  VOCAB_MEDIA?: R2Bucket;
 }
 
 const MAX_PROMPT_CHARS = 24000; // 单次文本补全的提示词上限（约 8k tokens 量级）
@@ -70,6 +73,12 @@ export async function handleAppApi(request: Request, env: AppApiEnv, url: URL): 
     for (const [k, v] of Object.entries(cors(request))) out.headers.set(k, v);
     return out;
   };
+
+  // 延伸材料媒体上传/校验：必须教师/开发者，不走下面的「登录即可」门禁。
+  if (url.pathname === '/app-api/vocab-media' || url.pathname === '/app-api/vocab-media/validate') {
+    const mediaRes = await handleVocabMediaApi(request, env as never, url);
+    if (mediaRes) return withCors(mediaRes);
+  }
 
   // ---- 鉴权：登录即可（2026-09-15 调整，原先强制 teacher/developer）----
   // 原因：`/app-api/*` 是**主站**命名空间，后续面向学生的 AI 功能（作文批改、口语等）也要接入同一批模型，

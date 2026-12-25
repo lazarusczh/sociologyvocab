@@ -6,7 +6,7 @@ import type { Quiz, QuizQuestion, QuizSubmission } from '../lib/types';
 import { getQuizByCode, getMySubmission, upsertSubmission, submitQuizSubmission, listMySubmissions, useBonusCard, listAnswerEvents } from '../lib/cloud';
 import { hasMalformedAnswers } from '../lib/regradeHints';
 import { restoreQuizDetail, type RestoredRow } from '../lib/studentScoreExport';
-import { gradeQuiz, shuffleQuestionsBySeed, randomOrderSeed, formatDuration, TYPE_LABELS, KIND_LABELS, isAnswerCorrect, answerText, correctAnswerText, matchingCorrectCount, totalPoints, extractWrongItemIds, crosswordClueResults, crosswordCellKey } from '../lib/quiz';
+import { gradeQuiz, shuffleQuestionsBySeed, randomOrderSeed, formatDuration, TYPE_LABELS, KIND_LABELS, isAnswerCorrect, answerText, correctAnswerText, matchingCorrectCount, totalPoints, extractWrongItemIds, crosswordClueResults, crosswordCellKey, quizTypeToPracticeMode, isStatType } from '../lib/quiz';
 import { shuffle } from '../lib/shuffle';
 import CorrectionPractice from './CorrectionPractice';
 import CrosswordAnswer, { CrosswordClueResults } from './CrosswordAnswer';
@@ -53,6 +53,12 @@ function isQuestionAnswered(q: QuizQuestion, answers: Record<string, string | nu
       }
     }
     return true;
+  }
+  if (q.type === 'stat_fill') {
+    const n = q.stat?.answers.length ?? 0;
+    if (n === 0) return false;
+    const parts = String(answers[q.itemId] ?? '').split('\u0001');
+    return Array.from({ length: n }, (_, i) => parts[i] ?? '').every((v) => v.trim() !== '');
   }
   const v = answers[q.itemId];
   return v !== undefined && String(v).trim() !== '';
@@ -306,7 +312,7 @@ export default function QuizTaker() {
           recordItem(r.clue.id, r.correct, 'crossword', { elapsedMs: perMs });
         }
       } else {
-        recordItem(q.itemId, isAnswerCorrect(q, answers[q.itemId]), q.type, { elapsedMs: perMs });
+        recordItem(q.itemId, isAnswerCorrect(q, answers[q.itemId]), quizTypeToPracticeMode(q.type), { elapsedMs: perMs });
       }
     }
   }, [questions, answers, recordItem, timer]);
@@ -643,13 +649,25 @@ export default function QuizTaker() {
           )}
           <span>根据{q.promptLabel}作答</span>
         </div>
-        <h2 style={{ margin: '0.5rem 0 1rem' }}>{q.prompt}</h2>
+        {isStatType(q.type) ? (
+          <StatStem q={q} />
+        ) : (
+          <h2 style={{ margin: '0.5rem 0 1rem' }}>{q.prompt}</h2>
+        )}
 
         {q.type === 'spelling' && (
           <SpellingAnswer key={q.id} q={q} value={answers[q.itemId]} onChange={setAnswer} onNext={() => setQi((i) => i + 1)} isLast={qi === questions.length - 1} onSubmit={requestSubmit} />
         )}
 
         {q.type === 'choice' && q.options && (
+          <ChoiceAnswer key={q.id} q={q} value={answers[q.itemId]} onChange={setAnswer} onNext={() => setQi((i) => i + 1)} isLast={qi === questions.length - 1} onSubmit={requestSubmit} />
+        )}
+
+        {q.type === 'stat_fill' && (
+          <StatFillAnswer key={q.id} q={q} value={answers[q.itemId]} onChange={setAnswer} onNext={() => setQi((i) => i + 1)} isLast={qi === questions.length - 1} onSubmit={requestSubmit} />
+        )}
+
+        {q.type === 'stat_choice' && q.options && (
           <ChoiceAnswer key={q.id} q={q} value={answers[q.itemId]} onChange={setAnswer} onNext={() => setQi((i) => i + 1)} isLast={qi === questions.length - 1} onSubmit={requestSubmit} />
         )}
 
@@ -725,6 +743,105 @@ export default function QuizTaker() {
 }
 
 // ---- 各题型作答子组件 ----
+
+// 数据题题干：把 {{n}} 渲染成空白横线（stat_choice 无占位）；长原文默认收起，可展开看完整原文
+function StatStem({ q }: { q: QuizQuestion }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [q.id]);
+  const stat = q.stat;
+  if (!stat) return <h2 style={{ margin: '0.5rem 0 1rem' }}>{q.prompt}</h2>;
+  const render = (text: string) => text.split(/(\{\{\d+\}\})/g).map((seg, i) => {
+    const m = /^\{\{(\d+)\}\}$/.exec(seg);
+    if (!m) return <span key={i}>{seg}</span>;
+    return (
+      <span
+        key={i}
+        style={{
+          display: 'inline-block',
+          minWidth: 58,
+          borderBottom: '1.5px solid currentColor',
+          textAlign: 'center',
+          margin: '0 3px',
+          lineHeight: 1.2,
+        }}
+      >
+        {q.type === 'stat_fill' ? ' ' : `(${m[1]})`}
+      </span>
+    );
+  });
+  return (
+    <div>
+      <div style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0.5rem 0 0.8rem', lineHeight: 1.7 }}>
+        {render(stat.stem)}
+      </div>
+      {stat.context && (
+        <div style={{ marginBottom: '0.6rem' }}>
+          <button
+            className="ghost"
+            style={{ fontSize: '0.8rem', padding: '0.2rem 0.5rem' }}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? '收起完整原文' : '显示完整原文'}
+          </button>
+          {open && (
+            <div className="muted" style={{ fontSize: '0.9rem', marginTop: '0.4rem', lineHeight: 1.7 }}>
+              {render(stat.context)}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 数据填空：每个空一个输入框（按空顺序）；存 answers[itemId] = 各空用 \u0001 连接
+function StatFillAnswer({ q, value, onChange, onNext, isLast, onSubmit }: {
+  q: QuizQuestion; value: string | number | undefined; onChange: (v: string | number) => void;
+  onNext: () => void; isLast: boolean; onSubmit: () => void;
+}) {
+  const n = q.stat?.answers.length ?? 0;
+  const raw = String(value ?? '');
+  const parts = raw === '' ? [] : raw.split('\u0001');
+  const vals = Array.from({ length: n }, (_, i) => parts[i] ?? '');
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { inputRef.current?.focus(); }, []);
+  const setPart = (i: number, v: string) => {
+    const next = [...vals];
+    next[i] = v;
+    onChange(next.join('\u0001'));
+  };
+  const filled = n > 0 && vals.every((v) => v.trim() !== '');
+  const commit = () => {
+    if (!filled) return;
+    if (isLast) onSubmit(); else onNext();
+  };
+  return (
+    <div>
+      <div className="muted" style={{ fontSize: '0.8rem', marginBottom: '0.4rem' }}>
+        共 {n} 空；每空填一个数值（不写单位；比例/分数写成 a/b，如 3/10）
+      </div>
+      <div className="grid" style={{ gap: '0.5rem' }}>
+        {vals.map((v, i) => (
+          <div key={i} className="row" style={{ alignItems: 'center', gap: '0.5rem' }}>
+            <span className="muted" style={{ fontSize: '0.8rem', minWidth: 44 }}>空 {i + 1}</span>
+            <input
+              ref={i === 0 ? inputRef : undefined}
+              value={v}
+              onChange={(e) => setPart(i, e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
+              placeholder={`第 ${i + 1} 空`}
+              autoComplete="off"
+              style={{ flex: 1 }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="row" style={{ marginTop: '0.8rem', justifyContent: 'flex-end' }}>
+        <button className="primary" onClick={commit} disabled={!filled}>{isLast ? '交卷' : '下一题 →'}</button>
+      </div>
+    </div>
+  );
+}
 
 function SpellingAnswer({ q, value, onChange, onNext, isLast, onSubmit }: {
   q: QuizQuestion; value: string | number | undefined; onChange: (v: string | number) => void;
@@ -1246,7 +1363,7 @@ function HistoryDetail({ detail, onBack, onCorrect, onChanged }: {
                 <span className="spacer" />
                 <span style={{ fontWeight: 700, color: ok ? 'var(--success)' : 'var(--danger)' }}>{ok ? '✓ 正确' : '✗ 错误'}</span>
               </div>
-              <div style={{ marginTop: '0.2rem', fontWeight: 600 }}>{q.prompt}</div>
+              <div style={{ marginTop: '0.2rem', fontWeight: 600 }}>{isStatType(q.type) && q.stat ? q.stat.stem.replace(/\{\{\d+\}\}/g, '______') : q.prompt}</div>
               {!ok && (
                 <div style={{ marginTop: '0.3rem', fontSize: '0.85rem' }}>
                   <div>我的作答：<span style={{ color: 'var(--danger)' }}>{answerText(q, a) || '（未作答）'}</span></div>

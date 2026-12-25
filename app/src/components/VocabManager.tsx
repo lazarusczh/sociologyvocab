@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { useStore } from '../lib/store';
-import type { VocabItem } from '../lib/types';
+import type { VocabItem, StatQuestion } from '../lib/types';
 import { stableId } from '../lib/shuffle';
 import { unitsForPaper, subsForPaper } from '../lib/unitMapping';
 import { PAPER_ORDER } from '../lib/storage';
@@ -23,6 +23,8 @@ interface Draft {
   notes: string;
   /** 归属大纲：空 = 所有大纲共享；'0495' = 只在 0495 视图出现 */
   syllabus: string;
+  /** 数据题定稿（原样透传；在「数据题」页单独编辑） */
+  statQuestions?: StatQuestion[];
 }
 
 function toDraft(item: VocabItem): Draft {
@@ -42,6 +44,7 @@ function toDraft(item: VocabItem): Draft {
     theories,
     notes: item.notes ?? '',
     syllabus: item.syllabus ?? '',
+    statQuestions: item.statQuestions,
   };
 }
 
@@ -63,6 +66,7 @@ function fromDraft(d: Draft, oldId?: string): VocabItem {
     notes: d.type === 'scholar' ? (d.notes.trim() || undefined) : undefined,
     // 空字符串表示「所有大纲共享」——不要写成空串，否则 itemBelongsTo 会把它当成专属
     syllabus: d.syllabus.trim() || undefined,
+    statQuestions: d.statQuestions,
   };
 }
 
@@ -235,7 +239,7 @@ export default function VocabManager() {
 
   // 只有与 9699 基础版不同的字段才写进覆盖层，避免把整条词条（含 9699 自己的措辞）固化成 0495 的副本：
   // 以后 9699 修订了某个没被改的字段，0495 学生仍能自动看到新内容。
-  const OVERRIDE_FIELDS = ['term', 'chinese', 'definition', 'paper', 'category', 'unit', 'aliases', 'theory', 'theories', 'notes', 'syllabus'] as const;
+  const OVERRIDE_FIELDS = ['term', 'chinese', 'definition', 'paper', 'category', 'unit', 'aliases', 'theory', 'theories', 'notes', 'syllabus', 'statQuestions'] as const;
 
   const save = () => {
     if (!draft) return;
@@ -264,7 +268,10 @@ export default function VocabManager() {
           .then(() => setMsg(`已在「${SYLLABUS_LABELS[activeSyllabus]}」下单独保存（未改动 9699 原词条）`))
           .catch((e: unknown) => setMsg(`保存失败：${e instanceof Error ? e.message : String(e)}`));
       } else {
-        replaceVocab(vocab.map((i) => (i.id === editingId ? item : i)));
+        // 延伸材料不在词条编辑表单里；保存其它字段时保留原数据，避免 form 重建整条词条时误删。
+        const prev = vocab.find((i) => i.id === editingId);
+        const kept: VocabItem = prev?.extension ? { ...item, extension: prev.extension } : item;
+        replaceVocab(vocab.map((i) => (i.id === editingId ? kept : i)));
         setMsg('已保存修改');
       }
     } else {

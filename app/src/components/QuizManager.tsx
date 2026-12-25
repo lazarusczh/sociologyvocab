@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import type { VocabItem, Quiz, QuizSubmission, QuizQuestionType, QuizKind } from '../lib/types';
-import { buildQuizQuestions, sampleItems, TYPE_LABELS, KIND_LABELS, formatDuration, isAnswerCorrect, answerText, correctAnswerText, totalPoints, matchingCorrectCount, gradeQuiz, refreshQuestionAliases, correctionBonus, crosswordClueResults } from '../lib/quiz';
+import { buildQuizQuestions, sampleItems, TYPE_LABELS, KIND_LABELS, formatDuration, isAnswerCorrect, answerText, correctAnswerText, totalPoints, matchingCorrectCount, gradeQuiz, refreshQuestionAliases, correctionBonus, crosswordClueResults, isStatType } from '../lib/quiz';
 import { unitListFor } from '../lib/unitMapping';
 import { maskEmail } from '../lib/shuffle';
 import { copyText } from '../lib/clipboard';
-import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, logMbWrite, logScoreEntry, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type RegradeEntry } from '../lib/cloud';
+import { createQuiz, updateQuiz, updateQuizQuestions, listQuizzes, listQuizSubmissions, deleteQuiz, listDeveloperIds, listStaffIds, deleteSubmission, countSubmittedByQuizzes, countInProgressByQuizzes, regradeQuizSubmissions, ensureQuizShortCode, listMbTaskLinksForQuiz, listMbRoster, listClassesWithMb, matchMbTask, replaceMbTaskLink, deleteMbTaskLink, fetchMbMarks, writeMbMarks, logMbWrite, logScoreEntry, duplicateQuiz, listAnswerEvents, type MbTaskLinkRow, type ClassMbRow, type RegradeEntry } from '../lib/cloud';
 import { restoreQuizDetail, type AnswerEvent } from '../lib/studentScoreExport';
 import { hasMalformedAnswers } from '../lib/regradeHints';
 import { finalScoreOf } from '../lib/mbStale';
@@ -21,6 +21,8 @@ import QuizWrongBoard from './QuizWrongBoard';
 import ScrollText from './ScrollText';
 import { CrosswordClueResults } from './CrosswordAnswer';
 import { SYLLABUS_IDS, SYLLABUS_LABELS } from '../lib/syllabus';
+import { exportQuizDocx, printQuizPdf, inferHeaderLeft } from '../lib/exportQuiz';
+import { resolveStatQuestions } from '../lib/statQuestions';
 
 // —— ManageBac 同步预览（测验/作业）——
 // 与试卷成绩那边同一套视角：以成绩册的行为主，逐行往站内对应。
@@ -65,6 +67,7 @@ interface Draft {
   durationMinutes: number;
   questionTypes: QuizQuestionType[];
   manualIds: string[];    // 手动勾选的词条 id
+  itemTypes: Record<string, QuizQuestionType>; // 逐条指定题型（缺省 = 按勾选题型随机分配）
   openAt: string;         // 统一开考时间（'' = 随时可进）
   dueAt: string;          // 作业截止时间
   allowLate: boolean;     // 作业：允许迟交（迟交按罚分规则扣分）
@@ -74,7 +77,7 @@ interface Draft {
 }
 
 // 纵横填字是「块型题」，且按决策八**只允许作业使用**（随堂测验不提供该题型）
-const ALL_TYPES: QuizQuestionType[] = ['spelling', 'choice', 'matching', 'crossword'];
+const ALL_TYPES: QuizQuestionType[] = ['spelling', 'choice', 'matching', 'crossword', 'stat_fill', 'stat_choice'];
 
 // 教师默认评分规则（localStorage）：创建作业时快照进 quizzes.grading_rules
 const GRADING_RULES_KEY = 'socio_vocab_grading_rules';
@@ -136,6 +139,7 @@ function toDraft(q: Quiz): Draft {
     questionCount: q.question_count,
     durationMinutes: q.duration_minutes,
     questionTypes: q.question_types,
+    itemTypes: { ...(q.item_types ?? {}) },
     // 手动模式：从题目快照反推勾选的词条。块型题（匹配 / 填字）的 itemId 只是块内第一个词，
     // 其余词分别在 pairs / crossword.clues 里——必须展开，否则编辑时显示少 5-7 条
     manualIds: q.selection_mode === 'manual'
@@ -192,11 +196,20 @@ export default function QuizManager() {
   const [dupHours, setDupHours] = useState<number | null>(24);
   const [dupBusy, setDupBusy] = useState(false);
   const [dupResult, setDupResult] = useState<{ title: string; code: string } | null>(null);
+  // —— 导出 Word / PDF（只读题目快照，不写库）——
+  const [exportSource, setExportSource] = useState<Quiz | null>(null);
+  const [exportFormat, setExportFormat] = useState<'docx' | 'pdf'>('docx');
+  const [exportBlank, setExportBlank] = useState(true);
+  const [exportIncludeContext, setExportIncludeContext] = useState(false);
+  const [exportHeaderLeft, setExportHeaderLeft] = useState('');
+  const [exportHeaderRight, setExportHeaderRight] = useState('');
+  const [exportBusy, setExportBusy] = useState(false);
   const [viewing, setViewing] = useState<Quiz | null>(null); // 正在查看成绩的试卷
   const [analysisOpen, setAnalysisOpen] = useState(false);   // 跨卷全局错题榜视图
   const [subs, setSubs] = useState<QuizSubmission[]>([]);
   const [regrading, setRegrading] = useState(false);
   const [submissionCounts, setSubmissionCounts] = useState<Record<string, number>>({});
+  const [activeCounts, setActiveCounts] = useState<Record<string, number>>({}); // 进行中（in_progress）人数
   const [answerEventsBySub, setAnswerEventsBySub] = useState<Record<string, AnswerEvent[]>>({});
   // —— ManageBac 同步 ——
   // 「卷列表的 ManageBac 登分状态」一列已于 2026-12-17 去掉 —— 它读的是 mb_write_log 快照 + 自动登分，
@@ -231,10 +244,16 @@ export default function QuizManager() {
       setQuizzes(qs);
       if (qs.length > 0) {
         const ids = qs.map((q) => q.id);
-        // 卷列表只需要「已提交人数」；跨卷答卷 / 登分快照不再为列表拉（见上方说明）
-        setSubmissionCounts(await countSubmittedByQuizzes(ids));
+        // 卷列表只需要「已提交人数」与「进行中人数」；跨卷答卷 / 登分快照不再为列表拉（见上方说明）
+        const [submitted, active] = await Promise.all([
+          countSubmittedByQuizzes(ids),
+          countInProgressByQuizzes(ids),
+        ]);
+        setSubmissionCounts(submitted);
+        setActiveCounts(active);
       } else {
         setSubmissionCounts({});
+        setActiveCounts({});
       }
     } catch (e) {
       setError((e as Error).message);
@@ -323,6 +342,7 @@ export default function QuizManager() {
       durationMinutes: 20,
       questionTypes: ['spelling', 'choice'],
       manualIds: [],
+      itemTypes: {},
       openAt: '',
       dueAt: '',
       allowLate: false,
@@ -454,7 +474,6 @@ export default function QuizManager() {
     setError('');
     setMsg('');
     if (!draft.title.trim()) { setError('请填写标题'); return; }
-    if (draft.questionTypes.length === 0) { setError('请至少勾选一种题型'); return; }
 
     let items: VocabItem[];
     if (draft.selectionMode === 'random') {
@@ -466,7 +485,22 @@ export default function QuizManager() {
       if (items.length === 0) { setError('请手动勾选至少一个词条'); return; }
     }
 
-    const questions = buildQuizQuestions(items, draft.questionTypes, typePool);
+    // 校验：至少勾一种题型，或所选词条全部逐条指定了题型
+    const allOverridden = items.every((it) => draft.itemTypes[it.id] !== undefined);
+    if (draft.questionTypes.length === 0 && !allOverridden) {
+      setError('请至少勾选一种题型（或为每条词条逐条指定题型）');
+      return;
+    }
+
+    const itemTypes = Object.fromEntries(
+      Object.entries(draft.itemTypes).filter(([id]) => items.some((it) => it.id === id)),
+    ) as Record<string, QuizQuestionType>;
+    const questions = buildQuizQuestions(items, draft.questionTypes, typePool, { itemTypes });
+    const statChecked = draft.questionTypes.some(isStatType) || Object.values(itemTypes).some(isStatType);
+    const noStatCount = statChecked ? items.filter((it) => resolveStatQuestions(it).length === 0).length : 0;
+    const statNote = noStatCount > 0
+      ? `；注意：所选词条中 ${noStatCount} 条没有可用数据题，不会被分到数据题型（只勾数据题型时按选择题出）`
+      : '';
     const payload = {
       title: draft.title.trim(),
       kind: draft.kind,
@@ -492,6 +526,8 @@ export default function QuizManager() {
       grading_rules: draft.kind === 'homework' ? buildGradingRules(draft.lateEnabled, draft.latePercents) : null,
       // 归属大纲：0495 只有一张证书，短码不能落成 A1（见 db-migration-run-syllabus.sql）
       syllabus: activeSyllabus,
+      // 逐条指定题型（只存显式指定；缺省 = 按勾选题型随机分配）
+      item_types: Object.keys(itemTypes).length ? itemTypes : null,
     };
     if (draft.kind === 'homework') saveDefaultPercents(draft.latePercents);
 
@@ -500,8 +536,25 @@ export default function QuizManager() {
     // 与题目对不上（2026-11-08「A2 Globalisation #1」的逐题明细因此全部错乱，
     // 只能靠交卷时的 xp_events 还原）。要换题就新建或「另存为补交卷」。
     const originalQuiz = editingId ? quizzes.find((q) => q.id === editingId) : undefined;
-    const submittedCount = editingId ? (submissionCounts[editingId] ?? 0) : 0;
-    const keepSnapshot = Boolean(originalQuiz) && submittedCount > 0;
+    // 保护（in_progress 也保护）：只要已有任何答卷（已交卷或学生正在作答），保存设置时**不重建题目快照**。
+    // 不能只信列表加载时的缓存计数——学生可能在教师打开编辑后、点保存前开始作答 ⇒ 保存前实时查一次。
+    let submittedCount = editingId ? (submissionCounts[editingId] ?? 0) : 0;
+    let activeCount = editingId ? (activeCounts[editingId] ?? 0) : 0;
+    let countCheckFailed = false;
+    if (editingId && originalQuiz) {
+      try {
+        const [s, a] = await Promise.all([
+          countSubmittedByQuizzes([editingId]),
+          countInProgressByQuizzes([editingId]),
+        ]);
+        submittedCount = s[editingId] ?? 0;
+        activeCount = a[editingId] ?? 0;
+      } catch {
+        // 查不到计数时按保守处理：宁可保持快照不变，也不冒险重建
+        countCheckFailed = true;
+      }
+    }
+    const keepSnapshot = Boolean(originalQuiz) && (submittedCount > 0 || activeCount > 0 || countCheckFailed);
     if (originalQuiz && keepSnapshot) {
       payload.questions = originalQuiz.questions;
       payload.question_count = totalPoints(originalQuiz.questions);
@@ -512,14 +565,18 @@ export default function QuizManager() {
     try {
       if (editingId) {
         await updateQuiz(editingId, payload);
+        const parts: string[] = [];
+        if (submittedCount > 0) parts.push(`${submittedCount} 份已交卷`);
+        if (activeCount > 0) parts.push(`${activeCount} 人正在作答`);
+        if (countCheckFailed) parts.push('暂时无法确认答卷数');
         setMsg(
           keepSnapshot
-            ? `已保存「${draft.title.trim()}」的设置；该卷已有 ${submittedCount} 份答卷，题目保持不变（要换题请新建或「另存为补交卷」）`
+            ? `已保存「${draft.title.trim()}」的设置；该卷已有 ${parts.join('、')}，题目保持不变（要换题请新建或「另存为补交卷」）`
             : `已保存「${draft.title.trim()}」的修改`,
         );
       } else {
         const code = await createQuiz({ ...payload, created_by: authUser?.id ?? null });
-        setMsg(`已创建「${draft.title.trim()}」，密码：${code}（请告知学生）`);
+        setMsg(`已创建「${draft.title.trim()}」，密码：${code}（请告知学生）${statNote}`);
       }
       setDraft(null);
       setEditingId(null);
@@ -591,6 +648,38 @@ export default function QuizManager() {
     }
   };
 
+  // —— 导出 Word / PDF ——
+  const openExport = (q: Quiz) => {
+    setExportSource(q);
+    setExportFormat('docx');
+    setExportBlank(true);
+    setExportIncludeContext(false);
+    setExportHeaderLeft(inferHeaderLeft(q));
+    setExportHeaderRight('');
+    setError('');
+  };
+
+  const confirmExport = async () => {
+    if (!exportSource) return;
+    setExportBusy(true);
+    setError('');
+    try {
+      const opts = {
+        blank: exportBlank,
+        includeContext: exportIncludeContext,
+        headerLeft: exportHeaderLeft,
+        headerRight: exportHeaderRight.trim() || undefined,
+      };
+      if (exportFormat === 'docx') await exportQuizDocx(exportSource, opts);
+      else printQuizPdf(exportSource, opts);
+      setExportSource(null);
+    } catch (e) {
+      setError('导出失败：' + ((e as Error).message || String(e)));
+    } finally {
+      setExportBusy(false);
+    }
+  };
+
   // 另存为补交卷：题目快照原样复制，只换新短码与时间窗口。
   // 用途是「个别学生误交/缺考，只给他一个人补做」——原卷与原成绩完全不受影响。
   const openDuplicate = (q: Quiz) => {
@@ -633,6 +722,11 @@ export default function QuizManager() {
   //   故不必为历史数据做特殊规避。
   const regrade = async () => {
     if (!viewing) return;
+    // in_progress 保护：有学生正在答题时不刷新题目快照（重判会写回刷新后的 aliases）
+    if (subs.some((s) => s.status === 'in_progress')) {
+      setError('有学生正在答题（进行中），请等其交卷后再重判——重判会刷新题目快照，可能影响进行中的作答。');
+      return;
+    }
     const itemById = new Map(vocab.map((i) => [i.id, i]));
     const refreshedQuestions = refreshQuestionAliases(viewing.questions, itemById);
     const questionsChanged = refreshedQuestions.some((q, i) => q !== viewing.questions[i]);
@@ -1697,7 +1791,9 @@ export default function QuizManager() {
                       <span className="spacer" />
                       <span style={{ fontWeight: 700, color: ok ? 'var(--success)' : 'var(--danger)' }}>{ok ? '✓ 正确' : '✗ 错误'}</span>
                     </div>
-                    <div style={{ marginTop: '0.2rem', fontWeight: 600 }}>{q.prompt}</div>
+                    <div style={{ marginTop: '0.2rem', fontWeight: 600 }}>
+                      {isStatType(q.type) && q.stat ? q.stat.stem.replace(/\{\{\d+\}\}/g, '______') : q.prompt}
+                    </div>
                     {!ok && (
                       <div style={{ marginTop: '0.3rem', fontSize: '0.85rem' }}>
                         <div>学生作答：<span style={{ color: 'var(--danger)' }}>{answerText(q, a) || '（未作答）'}</span></div>
@@ -1888,7 +1984,7 @@ export default function QuizManager() {
           )}
 
           <div style={{ marginTop: '0.6rem' }}>
-            <span className="muted" style={{ fontSize: '0.8rem' }}>题型（均匀随机分配）</span>
+            <span className="muted" style={{ fontSize: '0.8rem' }}>题型（未逐条指定的词条按勾选题型均匀随机分配）</span>
             <div className="tag-filter" style={{ marginTop: '0.3rem' }}>
               {ALL_TYPES
                 .filter((t) => t !== 'crossword' || draft.kind === 'homework')
@@ -1902,6 +1998,10 @@ export default function QuizManager() {
                 每个词 1 分，按词计入打卡与错题本。仅在作业中可选。
               </p>
             )}
+            <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.3rem' }}>
+              数据填空 / 数据选择只对「有可用数据题」的词条生效（词条属于「统计例证 Statistical Examples」unit，或教师在「数据题」页手工录入）；
+              没有数据题的词条不会被分到数据题型。手动指定词条时，鼠标移到词条行上可逐条指定题型（自动 = 按勾选题型随机）。
+            </p>
           </div>
 
           <div style={{ marginTop: '0.6rem' }}>
@@ -1961,6 +2061,7 @@ export default function QuizManager() {
                   manualCandidates.map((i) => (
                     <label
                       key={i.id}
+                      className="quiz-override-row"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -1978,7 +2079,33 @@ export default function QuizManager() {
                         style={{ margin: 0, flexShrink: 0, width: '1rem', height: '1rem', cursor: 'pointer' }}
                       />
                       <span style={{ fontSize: '0.9rem', fontWeight: 500, flex: 1 }}>{i.term}</span>
+                      {draft.itemTypes[i.id] && (
+                        <span className="badge" style={{ fontSize: '0.72rem', padding: '0 0.4rem', flexShrink: 0 }}>
+                          {TYPE_LABELS[draft.itemTypes[i.id]]}
+                        </span>
+                      )}
                       <span className="muted" style={{ fontSize: '0.8rem', flexShrink: 0 }}>{i.chinese || i.paper}</span>
+                      <span className="quiz-override" onClick={(e) => e.stopPropagation()} style={{ flexShrink: 0 }}>
+                        <select
+                          value={draft.itemTypes[i.id] ?? ''}
+                          onChange={(e) => setDraft((d) => {
+                            if (!d) return d;
+                            const next = { ...d.itemTypes };
+                            if (e.target.value) next[i.id] = e.target.value as QuizQuestionType;
+                            else delete next[i.id];
+                            return { ...d, itemTypes: next };
+                          })}
+                          title="逐条指定该词条的题型（自动 = 按勾选题型随机分配）"
+                          style={{ fontSize: '0.78rem', padding: '0.1rem 0.3rem' }}
+                        >
+                          <option value="">自动</option>
+                          <option value="spelling">拼写</option>
+                          <option value="choice">选择</option>
+                          <option value="matching">匹配</option>
+                          {resolveStatQuestions(i).length > 0 && <option value="stat_fill">数据填空</option>}
+                          {resolveStatQuestions(i).length > 0 && <option value="stat_choice">数据选择</option>}
+                        </select>
+                      </span>
                     </label>
                   ))
                 )}
@@ -2039,7 +2166,10 @@ export default function QuizManager() {
                     })()}
                   </td>
                   <td className="term" style={{ fontWeight: 600 }}>{q.code}</td>
-                  <td>{submissionCounts[q.id] ?? 0}</td>
+                  <td title={activeCounts[q.id] ? `另有 ${activeCounts[q.id]} 人正在作答` : undefined}>
+                    {submissionCounts[q.id] ?? 0}
+                    {activeCounts[q.id] ? <span className="muted" style={{ fontSize: '0.78rem' }}>（进行中 {activeCounts[q.id]}）</span> : null}
+                  </td>
                   <td>{q.question_count}</td>
                   <td className="muted" style={{ fontSize: '0.8rem' }}>{q.question_types.map((t) => TYPE_LABELS[t as QuizQuestionType]).join('、')}</td>
                   <td>{formatDuration(q.duration_minutes)}</td>
@@ -2048,6 +2178,12 @@ export default function QuizManager() {
                   <td>
                     <button onClick={() => viewSubmissions(q)}>成绩</button>
                     <button onClick={() => startEdit(q)}>编辑</button>
+                    <button
+                      onClick={() => openExport(q)}
+                      title="按当前题目快照导出 Word / PDF（默认空白卷；含答案卷在卷末附答案）"
+                    >
+                      导出
+                    </button>
                     <button
                       onClick={() => openDuplicate(q)}
                       title="把这份卷的题目原样复制成一份新的临时卷（新短码），只发给需要补做的学生；原卷与原成绩不受影响"
@@ -2069,6 +2205,58 @@ export default function QuizManager() {
           </table>
         )}
       </div>
+
+      {/* 导出 Word / PDF：只读题目快照 */}
+      {exportSource && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 20, 27, 0.45)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+          onClick={() => { if (!exportBusy) setExportSource(null); }}
+        >
+          <div className="card" style={{ maxWidth: 500, width: '100%', padding: '1rem' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>导出「{exportSource.title}」</h3>
+            <p className="muted" style={{ fontSize: '0.85rem', marginTop: 0 }}>
+              按当前题目快照导出，不重新抽题；已有交卷也可导。PDF 走浏览器打印，请在打印窗口里选「另存为 PDF」。
+            </p>
+            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <input type="radio" name="export-format" checked={exportFormat === 'docx'} onChange={() => setExportFormat('docx')} /> Word（.docx）
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <input type="radio" name="export-format" checked={exportFormat === 'pdf'} onChange={() => setExportFormat('pdf')} /> PDF（打印）
+              </label>
+            </div>
+            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.4rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <input type="radio" name="export-blank" checked={exportBlank} onChange={() => setExportBlank(true)} /> 空白卷（学生用）
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <input type="radio" name="export-blank" checked={!exportBlank} onChange={() => setExportBlank(false)} /> 含答案（卷末附答案与评分标准）
+              </label>
+            </div>
+            <label style={{ display: 'block', marginTop: '0.6rem' }}>
+              <span className="muted" style={{ fontSize: '0.8rem' }}>页眉左侧（组名）</span>
+              <input value={exportHeaderLeft} onChange={(e) => setExportHeaderLeft(e.target.value)} style={{ width: '100%' }} disabled={exportBusy} />
+            </label>
+            <label style={{ display: 'block', marginTop: '0.6rem' }}>
+              <span className="muted" style={{ fontSize: '0.8rem' }}>页眉右侧（姓名栏；留空用默认 Name: (ENG) … (CHN) …）</span>
+              <input value={exportHeaderRight} onChange={(e) => setExportHeaderRight(e.target.value)} style={{ width: '100%' }} disabled={exportBusy} />
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: '0.6rem' }}>
+              <input type="checkbox" checked={exportIncludeContext} onChange={(e) => setExportIncludeContext(e.target.checked)} disabled={exportBusy} />
+              数据题附完整原文（默认只印含数据的句子）
+            </label>
+            <p className="muted" style={{ fontSize: '0.8rem', marginBottom: 0 }}>
+              共 {exportSource.questions.length} 题 / 满分 {exportSource.question_count} 分；页眉姓名栏只在首页打印。
+            </p>
+            <div className="row" style={{ justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.9rem' }}>
+              <button onClick={() => setExportSource(null)} disabled={exportBusy}>取消</button>
+              <button className="primary" onClick={confirmExport} disabled={exportBusy}>
+                {exportBusy ? '导出中…' : (exportFormat === 'docx' ? '导出 Word' : '打开打印窗口')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 另存为补交卷：题目快照原样复制，只换新短码与时间窗口 */}
       {dupSource && (

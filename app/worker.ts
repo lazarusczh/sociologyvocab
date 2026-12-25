@@ -15,6 +15,7 @@ import { handleMbApi } from './worker/mbApi';
 import { handleWebSearch } from './worker/webSearch';
 import { aiGateForbidden, verifyUser } from './worker/ai/auth';
 import { scheduleKeepalive } from './worker/ai/magicube';
+import { handleVocabMediaRead } from './worker/vocabMedia';
 
 interface Env {
   ASSETS: Fetcher;
@@ -27,6 +28,8 @@ interface Env {
   // 联网检索（/skill-api/web-search）：案例侧 / 研究侧，见 worker/webSearch.ts
   TAVILY_API_KEY?: string;
   OPENALEX_API_KEY?: string;
+  /** 延伸材料媒体（R2，wrangler.toml [[r2_buckets]]） */
+  VOCAB_MEDIA?: R2Bucket;
 }
 
 const WB_BASE = 'https://api.worldbank.org';
@@ -603,6 +606,10 @@ export default {
       for (const [k, v] of Object.entries(corsHeaders(request))) res.headers.set(k, v);
       return res;
     }
+
+    // 延伸材料媒体读取（公开、随机 UUID、支持 Range）；必须在静态资源兜底与 handleAppApi 之前。
+    const vocabMediaRes = await handleVocabMediaRead(request, env, url);
+    if (vocabMediaRes) return vocabMediaRes;
 
     // 教材知识站 AI 问答（APK 内 origin 是 https://localhost，需处理预检并回 CORS 头）
     // /skill-api/web-search：联网检索的「第二段」数据源（不调模型，只走向量/文献 API）

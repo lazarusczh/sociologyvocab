@@ -336,6 +336,7 @@ export async function createQuiz(input: {
   allow_late: boolean;
   allow_correction: boolean;
   grading_rules: unknown;
+  item_types?: Record<string, string> | null;
   created_by: string | null;
   /** 归属大纲；不传落库默认 '9699'。短码的年级位靠它区分 A1 / IG。 */
   syllabus?: string;
@@ -386,6 +387,7 @@ export async function duplicateQuiz(
     allow_correction: source.allow_correction ?? source.kind === 'homework',
     type_filter: source.type_filter ?? 'all',
     grading_rules: source.grading_rules ?? null,
+    item_types: source.item_types ?? null,
     // 补交卷沿用源卷的归属：0495 的补交卷不能变成 9699 的短码
     syllabus: source.syllabus ?? null,
     created_by: opts.createdBy,
@@ -421,6 +423,7 @@ export async function updateQuiz(
     allow_late: boolean;
     allow_correction: boolean;
     grading_rules: unknown;
+    item_types?: Record<string, string> | null;
   },
 ): Promise<void> {
   const { error } = await supabase.from('quizzes').update(input).eq('id', quizId);
@@ -584,6 +587,23 @@ export async function countSubmittedByQuizzes(quizIds: string[]): Promise<Record
     .select('quiz_id')
     .in('quiz_id', quizIds)
     .eq('status', 'submitted');
+  if (error) throw error;
+  const counts: Record<string, number> = {};
+  for (const row of (data ?? []) as { quiz_id: string }[]) {
+    counts[row.quiz_id] = (counts[row.quiz_id] ?? 0) + 1;
+  }
+  return counts;
+}
+
+// 教师查看多份试卷各自的「进行中人数」（仅统计 status = in_progress 的记录）。
+// 用于「有学生正在作答就不重建题目快照」的保护。
+export async function countInProgressByQuizzes(quizIds: string[]): Promise<Record<string, number>> {
+  if (quizIds.length === 0) return {};
+  const { data, error } = await supabase
+    .from('quiz_submissions')
+    .select('quiz_id')
+    .in('quiz_id', quizIds)
+    .eq('status', 'in_progress');
   if (error) throw error;
   const counts: Record<string, number> = {};
   for (const row of (data ?? []) as { quiz_id: string }[]) {

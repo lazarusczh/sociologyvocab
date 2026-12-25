@@ -1,5 +1,6 @@
 import type { VocabItem } from './types';
 import rawMapping from './unit-mapping.json';
+import { STAT_UNIT } from './statQuestions';
 
 // 原始主题 → { 考卷 Paper, 次级标签 sub }（与 generate-vocab.mjs / excelImport.ts 保持一致）
 export const CATEGORY_TO_PAPER: Record<string, { paper: string; sub: string }> = {
@@ -16,7 +17,7 @@ export const CATEGORY_TO_PAPER: Record<string, { paper: string; sub: string }> =
 // 单元展示顺序（按教学大纲 unit 编号，key = `paper|sub`）
 export const UNIT_ORDER: Record<string, string[]> = {
   'Paper 1|': ['社会理论', '社会化和社会控制', '社会认同基础', '阶级认同', '性别认同', '族裔认同', '年龄认同', '研究方法', '研究设计', '方法论取向', '研究议题'],
-  'Paper 2|Family': ['家庭功能', '家庭多样性', '社会政策与家庭变迁', '性别平等', '年龄角色'],
+  'Paper 2|Family': ['家庭功能', '家庭多样性', '社会政策与家庭变迁', '性别平等', '年龄角色', STAT_UNIT],
   'Paper 3|Education': [
     '教育功能', '课程影响', '智力与学业成就',
     '社会阶层与学业成就', '族群与学业成就', '教育与不平等', '性别与学业成就',
@@ -112,7 +113,19 @@ export function unitListFor(items: VocabItem[], paper: string, cat: string, orde
   if (paper === 'all') return [];
   const cats = [...new Set(items.filter((i) => i.paper === paper).map((i) => i.category).filter(Boolean))];
   const effCat = cats.length <= 1 ? (cats[0] ?? '') : cat;
-  return unitOrderFor(paper, effCat, order);
+  const base = unitOrderFor(paper, effCat, order);
+  // 并入词条实际出现、但不在 order 里的 unit：
+  // localStorage 里的自定义顺序是「整键覆盖」默认值（loadUnitOrder 的 {...UNIT_ORDER, ...saved}），
+  // 新加的 unit（如「统计例证 Statistical Examples」）会被旧自定义列表顶掉 —— 这里兜底并回来。
+  if (!effCat || effCat === 'all') return base;
+  const present = new Set<string>();
+  for (const it of items) {
+    if (it.paper !== paper) continue;
+    if (effCat && it.category !== effCat) continue;
+    for (const u of it.unit ?? []) present.add(u);
+  }
+  const extra = [...present].filter((u) => !base.includes(u));
+  return [...base, ...extra];
 }
 
 // 某 paper 下的所有单元（Paper 4 合并 Globalisation/Media；order 缺省用默认）

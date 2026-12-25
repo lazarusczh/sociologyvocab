@@ -1,8 +1,21 @@
 // 随堂测验 / 作业：抽题、题目快照生成、判分、密码生成、乱序
-import type { VocabItem, Quiz, QuizSubmission, QuizQuestion, QuizQuestionType, QuizKind, QuizPair } from './types';
+import type { VocabItem, Quiz, QuizSubmission, QuizQuestion, QuizQuestionType, QuizKind, QuizPair, PracticeMode, StatQuestion, QuizQuestionStat } from './types';
 import { shuffle, sample } from './shuffle';
 import { maskAnswer, isCorrectAnswer, pickSpellingPrompt } from './answers';
 import { generateCrossword, type Clue as CrosswordClue } from './crossword';
+import { resolveStatQuestions, ensureDistractors, normalizeStatInput, acceptedForBlank } from './statQuestions';
+
+// 数据题型（统计例证挖空）：数据填空 / 数据选择
+export function isStatType(t: QuizQuestionType): t is 'stat_fill' | 'stat_choice' {
+  return t === 'stat_fill' || t === 'stat_choice';
+}
+
+/** 题型 → 掌握度 / XP 记账用的练习模式（统计题复用现有模式，不新增 DB 枚举） */
+export function quizTypeToPracticeMode(t: QuizQuestionType): PracticeMode {
+  if (t === 'stat_fill') return 'cloze';
+  if (t === 'stat_choice') return 'choice';
+  return t as PracticeMode;
+}
 
 // 生成 4 位数字密码（0000–9999 全段可用；查重交由云端唯一约束兜底，冲突时由调用方重试）
 // ⚠ 必须补前导零：若只取 `String(n)`，`0123` 会变成 `"123"`，而学生端输入框固定 4 位
@@ -135,6 +148,45 @@ function buildCrosswordBlock(
   return { question, leftover: items.filter((it) => !used.has(it.id)) };
 }
 
+// 生成数据题快照（stat_fill / stat_choice）
+function buildStatQuestion(
+  item: VocabItem,
+  stat: StatQuestion,
+  type: 'stat_fill' | 'stat_choice',
+  idx: number,
+): QuizQuestion {
+  const answers = stat.answers;
+  const distractors = ensureDistractors({ id: stat.id, answers, distractors: stat.distractors });
+  const statSnap: QuizQuestionStat = {
+    statId: stat.id,
+    stem: stat.stem,
+    context: stat.context,
+    answers,
+    accepted: stat.accepted,
+    distractors,
+    sourceLabel: item.term,
+    explanation: stat.explanation,
+  };
+  const base: QuizQuestion = {
+    id: `q${idx}`,
+    type,
+    itemId: item.id,
+    itemType: item.type,
+    term: item.term,
+    aliases: item.aliases,
+    chinese: item.chinese,
+    definition: item.definition,
+    prompt: stat.stem,
+    promptLabel: type === 'stat_fill' ? '数据填空' : '数据选择',
+    stat: statSnap,
+  };
+  if (type === 'stat_fill') return base;
+  const correct = answers.join('; ');
+  const wrong = [...new Set(distractors.map((d) => d.join('; ')).filter((t) => t !== correct))].slice(0, 3);
+  const options = shuffle([correct, ...wrong]);
+  return { ...base, options, answerIndex: options.indexOf(correct) };
+}
+
 // 按勾选题型均匀随机分配：把词条依次（洗牌后）分配到题型序列
 function assignTypes(items: VocabItem[], types: QuizQuestionType[]): QuizQuestionType[] {
   if (types.length === 0) return [];
@@ -155,10 +207,30 @@ export const CROSSWORD_WORDS_PER_BLOCK = 8;
 // 避免出现「1-2 个词、根本没交叉」的残盘。
 export const CROSSWORD_MIN_CLUES = 3;
 
+export interface BuildQuizOptions {
+  /** 逐条指定题型（教师编辑时选）；缺省 = 按勾选题型随机分配 */
+  itemTypes?: Record<string, QuizQuestionType> | null;
+}
+
 // 生成整份题目的快照：items 为选中的词条，types 为勾选题型，pool 为干扰项来源（全库）
 // matching 词条每 PAIRS_PER_BLOCK 个组成一个「配对块」；尾部不足 2 个的转为选择题
 // crossword 同理每 CROSSWORD_WORDS_PER_BLOCK 个词成一盘；排不进网格的词降级为选择题
-export function buildQuizQuestions(items: VocabItem[], types: QuizQuestionType[], pool: VocabItem[]): QuizQuestion[] {
+// 默认路径（无逐条指定、无数据题型）与原逻辑完全一致。
+export function buildQuizQuestions(
+  items: VocabItem[],
+  types: QuizQuestionType[],
+  pool: VocabItem[],
+  opts: BuildQuizOptions = {},
+): QuizQuestion[] {
+  const overrides = opts.itemTypes ?? {};
+  const hasOverrides = items.some((it) => overrides[it.id] !== undefined);
+  const hasStatType = types.some(isStatType) || Object.values(overrides).some((t) => isStatType(t));
+  if (hasOverrides || hasStatType) return buildQuizQuestionsCustom(items, types, pool, overrides);
+  return buildQuizQuestionsDefault(items, types, pool);
+}
+
+// 默认路径（原逻辑）
+function buildQuizQuestionsDefault(items: VocabItem[], types: QuizQuestionType[], pool: VocabItem[]): QuizQuestion[] {
   const typeSeq = assignTypes(items, types);
   const questions: QuizQuestion[] = [];
   let matchingBuffer: VocabItem[] = [];
@@ -208,6 +280,119 @@ export function buildQuizQuestions(items: VocabItem[], types: QuizQuestionType[]
   flushMatching();
   flushCrossword();
 
+  return questions;
+}
+
+// 自定义路径：逐条指定题型 + 数据题型（含匹配补齐、数据题不可用回退）
+function buildQuizQuestionsCustom(
+  items: VocabItem[],
+  types: QuizQuestionType[],
+  pool: VocabItem[],
+  overrides: Record<string, QuizQuestionType>,
+): QuizQuestion[] {
+  const statOk = (it: VocabItem) => resolveStatQuestions(it).length > 0;
+  const nonStatChecked = types.filter((t) => !isStatType(t));
+
+  const explicit = new Map<string, QuizQuestionType>();
+  const autoItems: VocabItem[] = [];
+  for (const it of items) {
+    const ov = overrides[it.id];
+    if (ov) {
+      let t: QuizQuestionType = ov;
+      // 没有可用数据题的词条永远不会被分到数据题型
+      if (isStatType(t) && !statOk(it)) t = 'choice';
+      explicit.set(it.id, t);
+    } else {
+      autoItems.push(it);
+    }
+  }
+
+  // 未指定词条：先洗牌，再按勾选题型均匀分配（洗牌后仍保持数量均匀）；
+  // 数据题型只给有数据题的词条。⚠ 必须先洗词条再分配——若先分配再洗题型，
+  // 非数据词条会被洗到数据题型上（回退 choice），白丢数据题名额。
+  const autoPool = shuffle(autoItems);
+  const seq: QuizQuestionType[] = [];
+  if (autoPool.length > 0) {
+    if (types.length === 0) {
+      seq.push(...autoPool.map(() => 'choice' as QuizQuestionType));
+    } else {
+      autoPool.forEach((it, i) => {
+        let t = types[i % types.length];
+        if (isStatType(t) && !statOk(it)) {
+          t = nonStatChecked.find((x) => x !== 'crossword') ?? nonStatChecked[0] ?? 'choice';
+        }
+        seq.push(t);
+      });
+    }
+  }
+  const typeOf = new Map<string, QuizQuestionType>();
+  autoPool.forEach((it, i) => typeOf.set(it.id, seq[i]));
+  for (const [id, t] of explicit) typeOf.set(id, t);
+
+  // 指定匹配的词条进匹配组；不足 6 的倍数从未手动指定词条随机补齐（补入者移出自动池）
+  const explicitMatching = [...explicit.values()].filter((t) => t === 'matching').length;
+  let matchingCount = items.filter((it) => typeOf.get(it.id) === 'matching').length;
+  if (explicitMatching > 0 && matchingCount > 0 && matchingCount % PAIRS_PER_BLOCK !== 0) {
+    const need = PAIRS_PER_BLOCK - (matchingCount % PAIRS_PER_BLOCK);
+    const candidates = autoItems.filter((it) => typeOf.get(it.id) !== 'matching');
+    const ordered = [
+      ...shuffle(candidates.filter((it) => typeOf.get(it.id) !== 'crossword')),
+      ...shuffle(candidates.filter((it) => typeOf.get(it.id) === 'crossword')),
+    ];
+    for (const f of ordered.slice(0, need)) typeOf.set(f.id, 'matching');
+    matchingCount = items.filter((it) => typeOf.get(it.id) === 'matching').length;
+  }
+
+  const questions: QuizQuestion[] = [];
+  let matchingBuffer: VocabItem[] = [];
+  let crosswordBuffer: VocabItem[] = [];
+  let idx = 0;
+
+  const flushMatching = () => {
+    while (matchingBuffer.length >= 2) {
+      const chunk = matchingBuffer.splice(0, PAIRS_PER_BLOCK);
+      questions.push(buildMatchingBlock(chunk, idx++));
+    }
+    if (matchingBuffer.length === 1) {
+      questions.push(buildQuestion(matchingBuffer[0], 'choice', pool, idx++));
+      matchingBuffer = [];
+    }
+  };
+
+  const flushCrossword = () => {
+    while (crosswordBuffer.length > 0) {
+      const chunk = crosswordBuffer.splice(0, CROSSWORD_WORDS_PER_BLOCK);
+      const built = buildCrosswordBlock(chunk, idx);
+      if (!built) {
+        for (const it of chunk) questions.push(buildQuestion(it, 'choice', pool, idx++));
+        continue;
+      }
+      questions.push(built.question);
+      idx++;
+      for (const it of built.leftover) questions.push(buildQuestion(it, 'choice', pool, idx++));
+    }
+  };
+
+  for (const it of items) {
+    const t = typeOf.get(it.id) ?? 'choice';
+    if (t === 'matching') {
+      matchingBuffer.push(it);
+      if (matchingBuffer.length >= PAIRS_PER_BLOCK) {
+        questions.push(buildMatchingBlock(matchingBuffer.splice(0, PAIRS_PER_BLOCK), idx++));
+      }
+    } else if (t === 'crossword') {
+      crosswordBuffer.push(it);
+      if (crosswordBuffer.length >= CROSSWORD_WORDS_PER_BLOCK) flushCrossword();
+    } else if (isStatType(t)) {
+      const stats = resolveStatQuestions(it);
+      if (stats.length === 0) questions.push(buildQuestion(it, 'choice', pool, idx++));
+      else questions.push(buildStatQuestion(it, stats[0], t, idx++));
+    } else {
+      questions.push(buildQuestion(it, t, pool, idx++));
+    }
+  }
+  flushMatching();
+  flushCrossword();
   return questions;
 }
 
@@ -277,6 +462,23 @@ export function isAnswerCorrect(q: QuizQuestion, answer: string | number | undef
     const idx = Number(answer);
     return Number.isInteger(idx) && idx === q.answerIndex;
   }
+  if (q.type === 'stat_choice') {
+    const idx = Number(answer);
+    return Number.isInteger(idx) && idx === q.answerIndex;
+  }
+  if (q.type === 'stat_fill') {
+    // 整题全对才得 1 分：每一空都必须命中该空的可接受答案（answers + accepted）
+    if (!q.stat || answer === undefined || answer === null || answer === '') return false;
+    const parts = String(answer).split('\u0001');
+    const ans = q.stat.answers ?? [];
+    if (parts.length !== ans.length) return false;
+    for (let i = 0; i < ans.length; i++) {
+      const v = normalizeStatInput(parts[i]);
+      if (!v) return false;
+      if (!acceptedForBlank(q.stat, i).includes(v)) return false;
+    }
+    return true;
+  }
   if (answer === undefined || answer === null || answer === '') return false;
   const asItem: VocabItem = {
     id: q.itemId,
@@ -304,6 +506,13 @@ export function answerText(q: QuizQuestion, answer: string | number | undefined 
     const idx = Number(answer);
     return Number.isInteger(idx) && q.options ? (q.options[idx] ?? '') : '';
   }
+  if (q.type === 'stat_choice') {
+    const idx = Number(answer);
+    return Number.isInteger(idx) && q.options ? (q.options[idx] ?? '') : '';
+  }
+  if (q.type === 'stat_fill') {
+    return String(answer).split('\u0001').join(' ; ');
+  }
   return String(answer);
 }
 
@@ -311,6 +520,12 @@ export function answerText(q: QuizQuestion, answer: string | number | undefined 
 export function correctAnswerText(q: QuizQuestion): string {
   if (q.type === 'choice') {
     return q.options && q.answerIndex != null ? (q.options[q.answerIndex] ?? '') : q.term;
+  }
+  if (q.type === 'stat_choice') {
+    return q.options && q.answerIndex != null ? (q.options[q.answerIndex] ?? '') : (q.stat?.answers ?? []).join('; ');
+  }
+  if (q.type === 'stat_fill') {
+    return (q.stat?.answers ?? []).join(' ; ');
   }
   return q.term;
 }
@@ -399,9 +614,22 @@ export function extractWrongItemIds(questions: QuizQuestion[], answers: Record<s
   return [...wrong];
 }
 
-// 为错题词条生成订正题目：每个词条随机分配 选择/拼写 题型，复用 buildQuestion（同 paper 干扰项）
-export function buildCorrectionQuestions(items: VocabItem[], pool: VocabItem[]): QuizQuestion[] {
-  return items.map((item, i) => buildQuestion(item, Math.random() < 0.5 ? 'choice' : 'spelling', pool, i));
+// 为错题词条生成订正题目：每个词条随机分配 选择/拼写 题型，复用 buildQuestion（同 paper 干扰项）；
+// 数据题错题（sourceQuestions 里有同 itemId 的 stat 题）按原题快照重建同形态数据题（同题干、同空、同选项）。
+export function buildCorrectionQuestions(
+  items: VocabItem[],
+  pool: VocabItem[],
+  sourceQuestions?: QuizQuestion[],
+): QuizQuestion[] {
+  const statByItem = new Map<string, QuizQuestion>();
+  for (const q of sourceQuestions ?? []) {
+    if (isStatType(q.type) && q.stat && !statByItem.has(q.itemId)) statByItem.set(q.itemId, q);
+  }
+  return items.map((item, i) => {
+    const src = statByItem.get(item.id);
+    if (src) return { ...src, id: `q${i}` };
+    return buildQuestion(item, Math.random() < 0.5 ? 'choice' : 'spelling', pool, i);
+  });
 }
 
 // 订正加分：仅「订正全对且作业（homework）」时结算。
@@ -443,6 +671,8 @@ export const TYPE_LABELS: Record<QuizQuestionType, string> = {
   choice: '选择',
   matching: '匹配',
   crossword: '纵横填字',
+  stat_fill: '数据填空',
+  stat_choice: '数据选择',
 };
 
 // kind 中文名
@@ -549,7 +779,7 @@ export function collectWrongAttempts(
           itemType: q.itemType,
           qtype: q.type,
           correct,
-          prompt: q.prompt,
+          prompt: isStatType(q.type) ? q.prompt.replace(/\{\{\d+\}\}/g, '______') : q.prompt,
           studentAnswer: correct ? '' : (answerText(q, a) || '（未作答）'),
           correctAnswer: correct ? '' : correctAnswerText(q),
         });

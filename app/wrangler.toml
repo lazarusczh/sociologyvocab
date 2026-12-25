@@ -16,6 +16,12 @@ binding = "AI"
 binding = "BROWSER"
 remote = true
 
+# 延伸材料媒体（图片 / 本地视频）：教师上传到 R2，学生经 GET /skill-api/vocab-media/:assetId 读取。
+# 首次部署前需要：npx wrangler r2 bucket create sociologyvocab-media（名字可改，但须与这里一致）
+[[r2_buckets]]
+binding = "VOCAB_MEDIA"
+bucket_name = "sociologyvocab-media"
+
 # Supabase：/skill-api/ask 校验登录 JWT（anon key 为公开只读凭据）
 [vars]
 SUPABASE_URL = "https://spb-olltk79n0rjrawe5.supabase.opentrust.net"

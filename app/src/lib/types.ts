@@ -1,6 +1,7 @@
 // 填字快照的类型定义在 crossword.ts（生成算法同处），此处只做类型引用，
 // `import type` 会被编译期擦除，不产生运行时循环依赖。
 import type { GeneratedCrossword } from './crossword';
+import type { ExtensionDoc } from './extension';
 
 // 词库条目类型：统一表示术语和学者人名
 export interface VocabItem {
@@ -17,6 +18,9 @@ export interface VocabItem {
   theories?: string[]; // 理论流派（多选标签，教师后台逐个编辑；学者与术语均可使用）
   notes?: string;      // 备注（仅学者）
   relations?: ItemRelations; // 词对逻辑关系（教师后台「逻辑管理」建立，随词库发布）
+  /** 数据题定稿（教师后台「数据题」编辑；随词库发布）。
+   *  undefined = 自动推导（deriveStatQuestions）；数组 = 以教师定稿为准（空数组 = 该词条不出数据题）。 */
+  statQuestions?: StatQuestion[];
   /**
    * 归属大纲（多 syllabus 用）。
    *
@@ -28,6 +32,8 @@ export interface VocabItem {
    * （同名词条在不同大纲下 id 相同才能共享学生进度）。
    */
   syllabus?: string;
+  /** 延伸材料：教师手编的富文本文档（Tiptap JSON，经白名单校验/渲染）；空或 null = 不展示。 */
+  extension?: ExtensionDoc | null;
 }
 
 // 词对逻辑关系边（教师后台「逻辑管理」人工建立）
@@ -135,7 +141,37 @@ export type QuizSelectionMode = 'random' | 'manual';
 
 // 测验题型（复用现有练习：拼写 / 选择 / 匹配 / 纵横填字；语境填空为未来扩展）
 // 纵横填字是「块型题」（一个网格含 6-8 个词），且**只允许作业使用**（见 QuizManager 的题型按钮过滤）
-export type QuizQuestionType = 'spelling' | 'choice' | 'matching' | 'crossword';
+export type QuizQuestionType =
+  | 'spelling'
+  | 'choice'
+  | 'matching'
+  | 'crossword'
+  | 'stat_fill'
+  | 'stat_choice';
+
+// 数据题（统计例证挖空）：挂在词条上，随词库发布；题目快照里复制一份到 QuizQuestion.stat。
+export interface StatQuestion {
+  id: string;               // 稳定 id（如 sq_xxx）
+  stem: string;             // 默认题干：出处前缀 + 含数据的句子；含 {{1}}, {{2}} …（按空顺序）；单位文字保留在题干
+  context?: string;         // 完整原文（同样已挖空，不泄露答案）；用于「显示完整原文」与导出可选项
+  answers: string[];        // 各空的答案（纯数字/数词，不含单位），按顺序
+  accepted?: string[][];    // 每空的其它可接受写法（与 answers 等长，可选）
+  distractors?: string[][]; // 选择题干扰项元组（每个元素长度 = answers.length；不含正确元组）
+  explanation?: string;
+  auto?: boolean;           // true = 自动推导产物（教师未改过）
+}
+
+// 题目快照里的数据题载荷
+export interface QuizQuestionStat {
+  statId: string;
+  stem: string;
+  context?: string;
+  answers: string[];
+  accepted?: string[][];
+  distractors?: string[][];
+  sourceLabel?: string;
+  explanation?: string;
+}
 
 // 匹配块中的一对（术语 ↔ 释义）
 export interface QuizPair {
@@ -163,6 +199,8 @@ export interface QuizQuestion {
    *  必须随试题快照一起存下来 —— 所有学生要拿到**同一盘网格**，
    *  学生端不能再调用生成算法（否则每人一盘，无法统一判分）。 */
   crossword?: GeneratedCrossword;
+  /** 数据题快照（仅 stat_fill / stat_choice） */
+  stat?: QuizQuestionStat;
 }
 
 // 试卷主表记录
@@ -199,6 +237,8 @@ export interface Quiz {
   mb_short_code?: string | null; // ManageBac 短码（形如 A1-0915）：生成后固定不变
   /** 归属大纲（'9699' / '0495'）：短码的年级位靠它区分 A1 / IG，见 db-migration-run-syllabus.sql */
   syllabus?: string | null;
+  /** 逐条指定题型（教师编辑时选）；缺省 = 按勾选题型随机分配 */
+  item_types?: Record<string, QuizQuestionType> | null;
   created_by: string | null;
   created_at: string;
 }

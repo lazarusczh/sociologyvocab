@@ -74,6 +74,8 @@ export function applyVocabOverrides(items: VocabItem[], overrides: VocabOverride
       ...(p.unit ? { unit: p.unit } : {}),
       ...(p.aliases ? { aliases: p.aliases } : {}),
       ...(p.theories ? { theories: p.theories } : {}),
+      ...(p.statQuestions !== undefined ? { statQuestions: p.statQuestions } : {}),
+      ...(p.extension ? { extension: p.extension } : {}),
     });
   }
   return out;

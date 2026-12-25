@@ -8,6 +8,7 @@ import PracticeScopeCard from './PracticeScopeCard';
 import { filterByScope } from '../lib/scope';
 import { usePracticeScope } from '../lib/usePracticeScope';
 import type { VocabItem } from '../lib/types';
+import ExtensionMaterial from './ExtensionMaterial';
 
 const ROUND = 10;
 
@@ -189,6 +190,7 @@ export default function Spelling() {
             </div>
           </div>
         )}
+        {revealed && <ExtensionMaterial doc={current.extension} />}
       </div>
     </div>
   );
