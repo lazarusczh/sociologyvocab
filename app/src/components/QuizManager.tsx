@@ -22,7 +22,7 @@ import ScrollText from './ScrollText';
 import { CrosswordClueResults } from './CrosswordAnswer';
 import { SYLLABUS_IDS, SYLLABUS_LABELS } from '../lib/syllabus';
 import { exportQuizDocx, printQuizPdf, inferHeaderLeft } from '../lib/exportQuiz';
-import { resolveStatQuestions } from '../lib/statQuestions';
+import { resolveStatQuestions, resolveStatQuestionsExplicit, canOfferStatType } from '../lib/statQuestions';
 
 // —— ManageBac 同步预览（测验/作业）——
 // 与试卷成绩那边同一套视角：以成绩册的行为主，逐行往站内对应。
@@ -497,9 +497,16 @@ export default function QuizManager() {
     ) as Record<string, QuizQuestionType>;
     const questions = buildQuizQuestions(items, draft.questionTypes, typePool, { itemTypes });
     const statChecked = draft.questionTypes.some(isStatType) || Object.values(itemTypes).some(isStatType);
-    const noStatCount = statChecked ? items.filter((it) => resolveStatQuestions(it).length === 0).length : 0;
+    const noStatCount = statChecked
+      ? items.filter((it) => {
+          const ov = itemTypes[it.id];
+          // 逐条显式指定数据题型的，以「显式口径」（不受白名单限制）判断有没有数据题
+          if (ov && isStatType(ov)) return resolveStatQuestionsExplicit(it).length === 0;
+          return resolveStatQuestions(it).length === 0;
+        }).length
+      : 0;
     const statNote = noStatCount > 0
-      ? `；注意：所选词条中 ${noStatCount} 条没有可用数据题，不会被分到数据题型（只勾数据题型时按选择题出）`
+      ? `；注意：所选词条中 ${noStatCount} 条没有可用数据题，不会被分到数据题型（逐条指定数据题型也不行；自动分配时按常规题型出，只勾数据题型时按选择题出）`
       : '';
     const payload = {
       title: draft.title.trim(),
@@ -1984,7 +1991,7 @@ export default function QuizManager() {
           )}
 
           <div style={{ marginTop: '0.6rem' }}>
-            <span className="muted" style={{ fontSize: '0.8rem' }}>题型（未逐条指定的词条按勾选题型均匀随机分配）</span>
+            <span className="muted" style={{ fontSize: '0.8rem' }}>题型（未逐条指定的词条按勾选题型随机分配；有数据题的词条优先出数据题）</span>
             <div className="tag-filter" style={{ marginTop: '0.3rem' }}>
               {ALL_TYPES
                 .filter((t) => t !== 'crossword' || draft.kind === 'homework')
@@ -1999,8 +2006,9 @@ export default function QuizManager() {
               </p>
             )}
             <p className="muted" style={{ fontSize: '0.75rem', marginTop: '0.3rem' }}>
-              数据填空 / 数据选择只对「有可用数据题」的词条生效（词条属于「统计例证 Statistical Examples」unit，或教师在「数据题」页手工录入）；
-              没有数据题的词条不会被分到数据题型。手动指定词条时，鼠标移到词条行上可逐条指定题型（自动 = 按勾选题型随机）。
+              勾选了数据填空 / 数据选择时，有可用数据题的词条（属于「统计例证 Statistical Examples」unit，或教师在「数据题」页手工录入）
+              会自动优先在这两种数据题型中均匀分配，不再轮到常规题型；没有数据题的词条只按勾选的常规题型分配（只勾数据题型时回退选择题）。
+              手动指定词条时，鼠标移到词条行上可逐条指定题型（自动 = 按上述规则随机）；原文检测到数据的词条，下拉里都会给出「数据填空 / 数据选择」选项。
             </p>
           </div>
 
@@ -2102,8 +2110,8 @@ export default function QuizManager() {
                           <option value="spelling">拼写</option>
                           <option value="choice">选择</option>
                           <option value="matching">匹配</option>
-                          {resolveStatQuestions(i).length > 0 && <option value="stat_fill">数据填空</option>}
-                          {resolveStatQuestions(i).length > 0 && <option value="stat_choice">数据选择</option>}
+                          {canOfferStatType(i) && <option value="stat_fill">数据填空</option>}
+                          {canOfferStatType(i) && <option value="stat_choice">数据选择</option>}
                         </select>
                       </span>
                     </label>

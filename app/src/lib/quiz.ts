@@ -3,7 +3,7 @@ import type { VocabItem, Quiz, QuizSubmission, QuizQuestion, QuizQuestionType, Q
 import { shuffle, sample } from './shuffle';
 import { maskAnswer, isCorrectAnswer, pickSpellingPrompt } from './answers';
 import { generateCrossword, type Clue as CrosswordClue } from './crossword';
-import { resolveStatQuestions, ensureDistractors, normalizeStatInput, acceptedForBlank } from './statQuestions';
+import { resolveStatQuestions, resolveStatQuestionsExplicit, ensureDistractors, normalizeStatInput, acceptedForBlank } from './statQuestions';
 
 // 数据题型（统计例证挖空）：数据填空 / 数据选择
 export function isStatType(t: QuizQuestionType): t is 'stat_fill' | 'stat_choice' {
@@ -290,8 +290,12 @@ function buildQuizQuestionsCustom(
   pool: VocabItem[],
   overrides: Record<string, QuizQuestionType>,
 ): QuizQuestion[] {
+  // 自动分配的口径：词条本身有可用数据题（统计例证 unit 自动推导，或教师定稿）
   const statOk = (it: VocabItem) => resolveStatQuestions(it).length > 0;
   const nonStatChecked = types.filter((t) => !isStatType(t));
+  const statChecked = types.filter(isStatType);
+  /** 自动分配时被分到数据题型的词条（匹配补齐时尽量不动它们） */
+  const autoStatIds = new Set<string>();
 
   const explicit = new Map<string, QuizQuestionType>();
   const autoItems: VocabItem[] = [];
@@ -299,34 +303,42 @@ function buildQuizQuestionsCustom(
     const ov = overrides[it.id];
     if (ov) {
       let t: QuizQuestionType = ov;
-      // 没有可用数据题的词条永远不会被分到数据题型
-      if (isStatType(t) && !statOk(it)) t = 'choice';
+      // 逐条显式指定数据题型：只要原文检测得到可挖空数据（或教师定稿）就照做；
+      // 教师定为「不出数据题」（空数组）或原文确实没有数据 → 回退选择题
+      if (isStatType(t) && resolveStatQuestionsExplicit(it).length === 0) t = 'choice';
       explicit.set(it.id, t);
     } else {
       autoItems.push(it);
     }
   }
 
-  // 未指定词条：先洗牌，再按勾选题型均匀分配（洗牌后仍保持数量均匀）；
-  // 数据题型只给有数据题的词条。⚠ 必须先洗词条再分配——若先分配再洗题型，
-  // 非数据词条会被洗到数据题型上（回退 choice），白丢数据题名额。
+  // 未指定词条：有数据题的词条优先出数据题，只在教师勾选的数据题型间均匀分配，
+  // 不再轮流分到常规题型；没有数据题的词条只在勾选的常规题型里均匀分配。
+  // 教师没勾任何数据题型时保持原逻辑：所有词条按全部勾选题型轮转。
   const autoPool = shuffle(autoItems);
-  const seq: QuizQuestionType[] = [];
+  const typeOf = new Map<string, QuizQuestionType>();
   if (autoPool.length > 0) {
-    if (types.length === 0) {
-      seq.push(...autoPool.map(() => 'choice' as QuizQuestionType));
-    } else {
-      autoPool.forEach((it, i) => {
-        let t = types[i % types.length];
-        if (isStatType(t) && !statOk(it)) {
-          t = nonStatChecked.find((x) => x !== 'crossword') ?? nonStatChecked[0] ?? 'choice';
+    if (statChecked.length > 0) {
+      const statItems = autoPool.filter(statOk);
+      const normalItems = autoPool.filter((it) => !statOk(it));
+      for (const it of statItems) autoStatIds.add(it.id);
+      const statSeq = shuffle(statItems.map((_, i) => statChecked[i % statChecked.length]));
+      statItems.forEach((it, i) => typeOf.set(it.id, statSeq[i]));
+      if (normalItems.length > 0) {
+        if (nonStatChecked.length === 0) {
+          // 只勾了数据题型（或常规题型里没有能用于普通词条的）：没有数据题的词条回退选择题
+          normalItems.forEach((it) => typeOf.set(it.id, 'choice'));
+        } else {
+          const normalSeq = shuffle(normalItems.map((_, i) => nonStatChecked[i % nonStatChecked.length]));
+          normalItems.forEach((it, i) => typeOf.set(it.id, normalSeq[i]));
         }
-        seq.push(t);
-      });
+      }
+    } else if (types.length > 0) {
+      autoPool.forEach((it, i) => typeOf.set(it.id, types[i % types.length]));
+    } else {
+      autoPool.forEach((it) => typeOf.set(it.id, 'choice'));
     }
   }
-  const typeOf = new Map<string, QuizQuestionType>();
-  autoPool.forEach((it, i) => typeOf.set(it.id, seq[i]));
   for (const [id, t] of explicit) typeOf.set(id, t);
 
   // 指定匹配的词条进匹配组；不足 6 的倍数从未手动指定词条随机补齐（补入者移出自动池）
@@ -336,8 +348,10 @@ function buildQuizQuestionsCustom(
     const need = PAIRS_PER_BLOCK - (matchingCount % PAIRS_PER_BLOCK);
     const candidates = autoItems.filter((it) => typeOf.get(it.id) !== 'matching');
     const ordered = [
-      ...shuffle(candidates.filter((it) => typeOf.get(it.id) !== 'crossword')),
-      ...shuffle(candidates.filter((it) => typeOf.get(it.id) === 'crossword')),
+      ...shuffle(candidates.filter((it) => typeOf.get(it.id) !== 'crossword' && !autoStatIds.has(it.id))),
+      ...shuffle(candidates.filter((it) => typeOf.get(it.id) !== 'crossword' && autoStatIds.has(it.id))),
+      ...shuffle(candidates.filter((it) => typeOf.get(it.id) === 'crossword' && !autoStatIds.has(it.id))),
+      ...shuffle(candidates.filter((it) => typeOf.get(it.id) === 'crossword' && autoStatIds.has(it.id))),
     ];
     for (const f of ordered.slice(0, need)) typeOf.set(f.id, 'matching');
     matchingCount = items.filter((it) => typeOf.get(it.id) === 'matching').length;
@@ -384,7 +398,7 @@ function buildQuizQuestionsCustom(
       crosswordBuffer.push(it);
       if (crosswordBuffer.length >= CROSSWORD_WORDS_PER_BLOCK) flushCrossword();
     } else if (isStatType(t)) {
-      const stats = resolveStatQuestions(it);
+      const stats = resolveStatQuestionsExplicit(it);
       if (stats.length === 0) questions.push(buildQuestion(it, 'choice', pool, idx++));
       else questions.push(buildStatQuestion(it, stats[0], t, idx++));
     } else {

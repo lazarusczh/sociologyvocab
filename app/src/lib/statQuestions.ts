@@ -278,9 +278,8 @@ export function ensureDistractors(stat: Pick<StatQuestion, 'answers' | 'distract
 
 // —— 自动推导 ——
 
-/** 自动推导数据题（只对白名单 unit 内的词条生效）；返回 0 或 1 条 */
-export function deriveStatQuestions(item: VocabItem): StatQuestion[] {
-  if (!isStatWhitelisted(item)) return [];
+/** 从词条正文自动推导数据题（不检查 unit 白名单；返回 0 或 1 条） */
+function buildAutoStatQuestion(item: VocabItem): StatQuestion[] {
   const rawDef = (item.definition ?? '').trim();
   if (!rawDef) return [];
 
@@ -328,12 +327,34 @@ export function deriveStatQuestions(item: VocabItem): StatQuestion[] {
   }];
 }
 
+/** 自动推导数据题（只对白名单 unit 内的词条生效）；返回 0 或 1 条 */
+export function deriveStatQuestions(item: VocabItem): StatQuestion[] {
+  if (!isStatWhitelisted(item)) return [];
+  return buildAutoStatQuestion(item);
+}
+
 /** 词条可用数据题：教师定稿优先；undefined → 自动推导；空数组 → 教师明确不出 */
 export function resolveStatQuestions(item: VocabItem): StatQuestion[] {
   if (item.statQuestions !== undefined) {
     return (item.statQuestions ?? []).filter((q) => q && q.stem && Array.isArray(q.answers) && q.answers.length > 0);
   }
   return deriveStatQuestions(item);
+}
+
+/**
+ * 教师逐条显式指定「数据填空 / 数据选择」时使用：
+ * 不再要求词条属于统计例证 unit，只要原文里检测得到可挖空的数据就允许出题；
+ * 教师定稿（含空数组 = 明确不出）仍然优先。
+ */
+export function resolveStatQuestionsExplicit(item: VocabItem): StatQuestion[] {
+  if (item.statQuestions !== undefined) return resolveStatQuestions(item);
+  return buildAutoStatQuestion(item);
+}
+
+/** 逐条题型下拉是否应给出数据题选项：原文检测到数据，或教师已手工录入；教师明确设为不出（[]）则不给 */
+export function canOfferStatType(item: VocabItem): boolean {
+  if (item.statQuestions !== undefined) return resolveStatQuestions(item).length > 0;
+  return buildAutoStatQuestion(item).length > 0;
 }
 
 export function hasStatQuestions(item: VocabItem): boolean {
