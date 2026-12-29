@@ -210,7 +210,12 @@ export default function Grouper({ onOpenResults }: { onOpenResults?: () => void 
     const slots = assembleToTarget(bank, t, topicSel.length ? topicSel : undefined);
     setRawItems(slots ? slots.flatMap((s) => s.items) : []);
     setFullRaw(t);
-    setResult({ slots: [], note: slots ? `凑分成功 · 目标 ${t}` : `无法用现有分值块凑出 ${t}（可放宽考点筛选）` });
+    // 自动凑分选出的题目必须带回 result.slots：下方的题目列表只渲染 result.slots。
+    // 成功却给空数组时，界面就只剩「凑分成功」一行字，看不到也保存不了选出的题。
+    setResult({
+      slots: slots ?? [],
+      note: slots ? `凑分成功 · 目标 ${t}` : `无法用现有分值块凑出 ${t}（可放宽考点筛选）`,
+    });
   };
 
   // 目标凑分：填满分 → 查看可行分值组合 → 教师选一个组合 → 按该组合抽题
