@@ -21,3 +21,6 @@
 
 /vocab-data.json
   Cache-Control: no-cache
+
+/userscripts/*
+  Cache-Control: no-cache
