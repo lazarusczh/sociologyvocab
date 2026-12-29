@@ -11,15 +11,17 @@ const ROOT = join(here, '..', '..');
 const OUT = join(here, '..', 'public', 'pastpaper-topics.json');
 
 const FILES = [
-  { label: 'Paper 1', file: 'Paper1真题-按考点.md' },
-  { label: 'Paper 2', file: 'Paper2真题-历年切题(至S26).md' },
-  { label: 'Paper 3', file: 'Paper3真题-历年切题(至S26).md' },
-  { label: 'Paper 4 · Globalisation', file: 'Paper4Globalisation真题-历年切题(至S26).md' },
-  { label: 'Paper 4 · Media', file: 'Paper4Media真题-历年切题(至S26).md' },
+  { label: 'Paper 1', file: 'Paper1真题-按考点.md', paper: 1 },
+  { label: 'Paper 2', file: 'Paper2真题-历年切题(至S26).md', paper: 2 },
+  { label: 'Paper 3', file: 'Paper3真题-历年切题(至S26).md', paper: 3 },
+  { label: 'Paper 4 · Globalisation', file: 'Paper4Globalisation真题-历年切题(至S26).md', paper: 4 },
+  { label: 'Paper 4 · Media', file: 'Paper4Media真题-历年切题(至S26).md', paper: 4 },
 ];
 
 // ---------- 行解析：`- (来源) 题干 [分值]（备注）` / P4 的 `- [来源] '…' Evaluate…` ----------
-function parseRow(raw) {
+// P4 的 md 行不带 [分值]：按与 generate-question-bank.mjs 相同的口径补 35（P4 每题满分 35），
+// 否则展示页的分值筛选在 Paper 4 上会完全没有选项。
+function parseRow(raw, paper) {
   const line = raw.trim().replace(/^[-*]\s+/, '');
   const m = line.match(/^\((.*?)\)\s*([\s\S]*)$/) || line.match(/^\[(.*?)\]\s*([\s\S]*)$/);
   if (!m) return null; // 元信息/说明行，非题目
@@ -34,6 +36,7 @@ function parseRow(raw) {
     marks = mm[1].replace(/\s+/g, '');
     body = (body.slice(0, mm.index) + body.slice(mm.index + mm[0].length)).trim();
   }
+  if (!marks && paper === 4) marks = '35';
 
   // 备注
   let note = '';
@@ -85,7 +88,7 @@ function cleanTitle(t) {
     .trim();
 }
 
-function buildTopics(lines) {
+function buildTopics(lines, paper) {
   const root = { title: '', level: 1, items: [], children: [], skip: false };
   const stack = [root];
   for (const raw of lines) {
@@ -101,7 +104,7 @@ function buildTopics(lines) {
       stack.push(node);
     } else if (/^\s*[-*]\s+/.test(raw)) {
       if (stack.some((n) => n.skip)) continue;
-      const item = parseRow(raw);
+      const item = parseRow(raw, paper);
       if (item) stack[stack.length - 1].items.push(item);
     }
   }
@@ -124,7 +127,7 @@ for (const f of FILES) {
   const text = readFileSync(join(ROOT, f.file), 'utf-8');
   const lines = text.split(/\r?\n/);
   const titleLine = lines.find((l) => /^#\s/.test(l));
-  const topics = buildTopics(lines).map(prune).filter((t) => t.items.length > 0 || t.children.length > 0);
+  const topics = buildTopics(lines, f.paper).map(prune).filter((t) => t.items.length > 0 || t.children.length > 0);
   topics.forEach(count);
   const n = topics.reduce((s, t) => s + t.count, 0);
   total += n;

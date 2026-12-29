@@ -1,42 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+  collectKeys, filterTopicsByMarks, marksCounts, marksOptions, topicCount,
+  type PptData, type PptItem, type PptTopic,
+} from '../lib/pastpaperTopics';
 
 // 数据由 app/scripts/generate-pastpaper-topics.mjs 从切题 md 生成（含 Specimen，作资料展示；与组卷器题库互相独立）
-export interface PptItem {
-  src: string;          // 如 S26 QP11 Q3 / Specimen 2
-  marks: string;        // '' 或 4 / 10+6 / 12 / 26
-  statement: string;    // 观点陈述（引号内），'' 表示该行无 statement
-  instruction: string;  // 题干的其余指令部分
-  note: string;         // md 行尾备注（（media）/ ⚠… /（兼属…））
-}
-export interface PptTopic {
-  title: string;
-  level: number;
-  count: number;
-  items: PptItem[];
-  children: PptTopic[];
-}
-export interface PptPaper {
-  label: string;
-  file: string;
-  title: string;
-  total: number;
-  topics: PptTopic[];
-}
-export interface PptData {
-  papers: PptPaper[];
-}
-
-function topicCount(t: PptTopic): number {
-  return t.items.length + t.children.reduce((s, c) => s + topicCount(c), 0);
-}
-function collectKeys(topics: PptTopic[], prefix = ''): string[] {
-  const out: string[] = [];
-  topics.forEach((t, i) => {
-    const k = prefix ? `${prefix}.${i}` : String(i);
-    out.push(k, ...collectKeys(t.children, k));
-  });
-  return out;
-}
+export type { PptData, PptItem, PptPaper, PptTopic } from '../lib/pastpaperTopics';
 
 function ItemCard({ it }: { it: PptItem }) {
   return (
@@ -59,6 +28,8 @@ export default function PastPaperTopics() {
   const [failed, setFailed] = useState(false);
   const [pi, setPi] = useState(0);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  // 分值筛选：多选取并集；空数组 = 全部（不筛）
+  const [marksSel, setMarksSel] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,14 +46,41 @@ export default function PastPaperTopics() {
   }, []);
 
   const paper = data?.papers[pi];
-  const allKeys = useMemo(() => (paper ? collectKeys(paper.topics) : []), [paper]);
 
-  // 切卷时重置为全部折叠（默认折叠，点击展开）
-  useEffect(() => { setOpen({}); }, [pi]);
+  // 分值选项与各分值题数：只列当前卷真实出现过的分值（按总分升序）
+  const marksOpts = useMemo(() => (paper ? marksOptions(paper.topics) : []), [paper]);
+  const marksCnt = useMemo(() => (paper ? marksCounts(paper.topics) : {}), [paper]);
+
+  // 当前卷按已选分值筛选后的考点树（只留命中题，空分支剪掉）
+  const visibleTopics = useMemo(
+    () => (paper ? filterTopicsByMarks(paper.topics, marksSel) : []),
+    [paper, marksSel],
+  );
+  const visibleTotal = useMemo(
+    () => visibleTopics.reduce((s, t) => s + topicCount(t), 0),
+    [visibleTopics],
+  );
+  const allKeys = useMemo(() => collectKeys(visibleTopics), [visibleTopics]);
 
   const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const expandAll = () => setOpen(Object.fromEntries(allKeys.map((k) => [k, true])));
   const collapseAll = () => setOpen({});
+
+  // 切卷：重置为全部折叠、分值筛选回到「全部」（在事件里重置，不用 effect）
+  const switchPaper = (i: number) => {
+    if (i === pi) return;
+    setPi(i);
+    setOpen({});
+    setMarksSel([]);
+  };
+
+  const clearMarks = () => { setMarksSel([]); setOpen({}); };
+  const toggleMarks = (m: string) => {
+    const next = marksSel.includes(m) ? marksSel.filter((x) => x !== m) : [...marksSel, m];
+    setMarksSel(next);
+    // 切换筛选后仍回到默认折叠：只更新命中分支与计数，不自动展开，按需手动展开
+    setOpen({});
+  };
 
   const fold = (t: PptTopic, k: string, depth: number) => {
     const isOpen = !!open[k];
@@ -123,21 +121,54 @@ export default function PastPaperTopics() {
             key={p.file}
             type="button"
             className={i === pi ? 'ppt-tab active' : 'ppt-tab'}
-            onClick={() => setPi(i)}
+            onClick={() => switchPaper(i)}
           >
             {p.label}
           </button>
         ))}
       </div>
+      <div className="ppt-filter" role="group" aria-label="按分值筛选">
+        <span className="ppt-filter-label">分值</span>
+        <div className="ppt-filter-chips">
+          <button
+            type="button"
+            className={marksSel.length === 0 ? 'ppt-chip active' : 'ppt-chip'}
+            aria-pressed={marksSel.length === 0}
+            onClick={clearMarks}
+          >
+            全部（{paper.total}）
+          </button>
+          {marksOpts.map((m) => {
+            const on = marksSel.includes(m);
+            return (
+              <button
+                key={m}
+                type="button"
+                className={on ? 'ppt-chip active' : 'ppt-chip'}
+                aria-pressed={on}
+                onClick={() => toggleMarks(m)}
+              >
+                {m} 分（{marksCnt[m] ?? 0}）
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <div className="ppt-toolbar">
-        <span className="ppt-meta">{paper.title} · 共 {paper.total} 题</span>
+        <span className="ppt-meta">
+          {paper.title} · {marksSel.length > 0 ? `筛选后 ${visibleTotal} 题 / 共 ${paper.total} 题` : `共 ${paper.total} 题`}
+        </span>
         <span className="ppt-actions">
           <button type="button" className="ppt-link" onClick={expandAll}>全部展开</button>
           <button type="button" className="ppt-link" onClick={collapseAll}>全部收起</button>
         </span>
       </div>
       <div className="ppt-list">
-        {paper.topics.map((t, i) => fold(t, String(i), 0))}
+        {visibleTopics.length === 0 ? (
+          <div className="ppt-state">该分值下暂无题目，可切换其它分值或点「全部」。</div>
+        ) : (
+          visibleTopics.map((t, i) => fold(t, String(i), 0))
+        )}
       </div>
     </>
   );

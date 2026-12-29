@@ -33,6 +33,7 @@ import LiveRoom from './components/LiveRoom';
 import LiveHistory from './components/LiveHistory';
 import SimHost from './components/SimHost';
 import LiveBoardWindow from './components/LiveBoardWindow';
+import DuelRoom from './components/DuelRoom';
 
 export type View =
   | 'home'
@@ -48,6 +49,7 @@ export type View =
   | 'matching'
   | 'crossword'
   | 'wordle'
+  | 'duel'
   | 'wrong'
   | 'progress'
   | 'data'
@@ -73,6 +75,8 @@ interface NavItem {
   role?: 'teacher' | 'student';
   // 同一入口对不同角色显示不同名字时用；当前未使用，保留该能力
   teacherLabel?: string;
+  // 导航项右侧的小字标记（如新功能「NEW」）
+  badge?: string;
 }
 interface NavPill { group: string; items: NavItem[]; }
 
@@ -96,6 +100,8 @@ const NAV_PILLS: NavPill[] = [
     { key: 'quiz', label: '测验/作业' },
   ]},
   { group: '练习', items: [
+    // 2026-12-29：同题竞速刚上线，暂时置顶并打 NEW 标记；过了新鲜期再挪回自然排序
+    { key: 'duel', label: '同题竞速', authOnly: true, badge: 'NEW' },
     { key: 'choice', label: '选择题' },
     { key: 'chain', label: '接龙 Beta' },
     { key: 'cloze', label: '语境 Beta' },
@@ -377,6 +383,7 @@ function AppBody() {
                         disabled={inQuiz}
                       >
                         {navLabel(item, isTeacher)}
+                        {item.badge && <span className="nav-new">{item.badge}</span>}
                       </button>
                     ))}
                 </div>
@@ -472,6 +479,7 @@ function AppBody() {
                           disabled={inQuiz}
                         >
                           {navLabel(item, isTeacher)}
+                          {item.badge && <span className="nav-new">{item.badge}</span>}
                         </button>
                       ))}
                     </div>
@@ -589,6 +597,7 @@ function AppBody() {
         {view === 'matching' && <Matching />}
         {view === 'crossword' && <Crossword />}
         {view === 'wordle' && <Wordle />}
+        {view === 'duel' && <DuelRoom />}
         {view === 'wrong' && <WrongPractice />}
         {view === 'progress' && <ProgressView />}
         {view === 'data' && <DataBoard />}

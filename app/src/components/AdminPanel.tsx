@@ -246,18 +246,26 @@ export default function AdminPanel() {
                     <span>{g.label}</span>
                     <span className="admin-side__chevron" aria-hidden="true">▾</span>
                   </button>
-                  <div id={pagesId} className="admin-side__pages" hidden={!expanded}>
-                    {g.tabs.map((t) => (
-                      <button
-                        type="button"
-                        key={t.key}
-                        className={'admin-side__page' + (t.key === tab ? ' active' : '')}
-                        aria-current={t.key === tab ? 'page' : undefined}
-                        onClick={() => goTab(t.key)}
-                      >
-                        {t.label}
-                      </button>
-                    ))}
+                  {/* 0fr ↔ 1fr 的 grid 行高过渡实现高度动画；收起态用 inert + visibility 排除焦点与读屏。
+                      内容很少（几项按钮），保持挂载即可，React 不会在这里做多余的重渲染。 */}
+                  <div
+                    id={pagesId}
+                    className={'admin-side__pages' + (expanded ? ' is-open' : '')}
+                    inert={!expanded}
+                  >
+                    <div className="admin-side__pages-inner">
+                      {g.tabs.map((t) => (
+                        <button
+                          type="button"
+                          key={t.key}
+                          className={'admin-side__page' + (t.key === tab ? ' active' : '')}
+                          aria-current={t.key === tab ? 'page' : undefined}
+                          onClick={() => goTab(t.key)}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );
