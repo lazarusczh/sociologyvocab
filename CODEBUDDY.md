@@ -28,6 +28,8 @@
 
 顺序固定，不可调换：
 
+> **⚠ 发布/部署必须走 `ship` 技能（`.codebuddy/skills/ship/SKILL.md`）**：用户在本轮明确要求发布/部署时，**先调用 `ship` 技能、严格按其步骤执行**（升版本号 → 唯一一次 `npm run release` 构建+打包+发飞书 → `npx wrangler deploy` → 字节级校验），不得凭记忆分步敲命令，更不得只跑 `npx wrangler deploy` 就宣布上线。本文件与技能冲突时以本文件为准并回来修正技能。**教训（2026-12-30 教师第二次纠正）**：2026-12-29 修复组卷器后只跑了 `npx wrangler deploy`（未升版本号、未打包 APK、未发飞书），被教师指出「你又没有按照约定用 ship 的 skill 流程来部署」；次日才按技能补齐为 `1.14.4 / versionCode 126` 完整 ship。**判定：发布上线只能由 `ship` 技能（或技能内的故障补救步骤）完成，任何“只 deploy 网页”的捷径都不允许。**
+
 1. `git commit` + `push` —— **提交信息只能用 ASCII/英文**（中文经 PowerShell 传参会 GBK/UTF-8 双重乱码）
 2. 改 `app/android/app/build.gradle`：`versionCode` +1、`versionName` 递增（**已漏过两次，务必在打包前改**）。
    注意：`app/android` **已不被本仓库跟踪**（它是指向 `C:\vocab-build\android` 的 junction，且另有自己的 git 仓库，2026-09-22），所以这个改动**不会出现在本仓库的 `git status` 里、也不需要提交** —— 只改文件本身（打包读它）
