@@ -13,9 +13,15 @@ import StreakCard from './StreakCard';
 import XpCard from './XpCard';
 import type { View } from '../App';
 import { fetchRunningSession, type LiveSession } from '../lib/live';
+import type { BrowserNotifyPermission, HomeworkNotice } from '../lib/homeworkNotices';
+import StudentHomeworkBanners from './StudentHomeworkBanners';
 
 interface Props {
   go: (v: View) => void;
+  homeworkNotices: HomeworkNotice[];
+  homeworkNotifyPermission: BrowserNotifyPermission;
+  homeworkNoticeError: string;
+  onEnableHomeworkNotify: () => void;
 }
 
 const MODES: { key: View; title: string; desc: string }[] = [
@@ -35,7 +41,13 @@ const MODES: { key: View; title: string; desc: string }[] = [
 // 周历：周一到周日顺序（设计图），index 0=周一 … 6=周日
 const WEEK_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
 
-export default function Home({ go }: Props) {
+export default function Home({
+  go,
+  homeworkNotices,
+  homeworkNotifyPermission,
+  homeworkNoticeError,
+  onEnableHomeworkNotify,
+}: Props) {
   // scopedVocab：首页「已掌握 / 总数」应按当前大纲可见范围统计（0495 不含 Paper 4 的词条）。
   // 注意 syncVocabFromCloud 仍用原始 vocab 全量同步，这里只影响展示口径。
   const { scopedVocab: vocab, progress, wrongBook, checkin: localCheckin, isTeacher, vocabUpdateBanner, syncVocabFromCloud, dismissVocabBanner } = useStore();
@@ -158,6 +170,16 @@ export default function Home({ go }: Props) {
             <button className="primary" onClick={() => go('live')}>{isTeacher ? '进入' : '加入'}</button>
           </div>
         </div>
+      )}
+
+      {!isTeacher && (
+        <StudentHomeworkBanners
+          notices={homeworkNotices}
+          permission={homeworkNotifyPermission}
+          error={homeworkNoticeError}
+          onEnableBrowserNotifications={onEnableHomeworkNotify}
+          go={go}
+        />
       )}
 
       {total === 0 ? (

@@ -23,6 +23,7 @@ import { CrosswordClueResults } from './CrosswordAnswer';
 import { SYLLABUS_IDS, SYLLABUS_LABELS } from '../lib/syllabus';
 import { exportQuizDocx, printQuizPdf, inferHeaderLeft } from '../lib/exportQuiz';
 import { resolveStatQuestions, resolveStatQuestionsExplicit, canOfferStatType } from '../lib/statQuestions';
+import HomeworkNoticeDialog from './HomeworkNoticeDialog';
 
 // —— ManageBac 同步预览（测验/作业）——
 // 与试卷成绩那边同一套视角：以成绩册的行为主，逐行往站内对应。
@@ -192,6 +193,9 @@ export default function QuizManager() {
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   // —— 「另存为补交卷」：给个别学生补做（复制题目快照，不重新组题）——
   const [dupSource, setDupSource] = useState<Quiz | null>(null);
+  // —— 首页作业通知：教师手动预览 / 发布 / 撤下 ——
+  const [noticeQuiz, setNoticeQuiz] = useState<Quiz | null>(null);
+  const closeNoticeDialog = useCallback(() => setNoticeQuiz(null), []);
   const [dupTitle, setDupTitle] = useState('');
   const [dupHours, setDupHours] = useState<number | null>(24);
   const [dupBusy, setDupBusy] = useState(false);
@@ -2186,6 +2190,14 @@ export default function QuizManager() {
                   <td>
                     <button onClick={() => viewSubmissions(q)}>成绩</button>
                     <button onClick={() => startEdit(q)}>编辑</button>
+                    {q.kind === 'homework' && (
+                      <button
+                        onClick={() => setNoticeQuiz(q)}
+                        title="先预览作用范围，再决定是否把这份作业和四位数密码显示在学生首页；不会自动发布"
+                      >
+                        首页通知
+                      </button>
+                    )}
                     <button
                       onClick={() => openExport(q)}
                       title="按当前题目快照导出 Word / PDF（默认空白卷；含答案卷在卷末附答案）"
@@ -2265,6 +2277,8 @@ export default function QuizManager() {
           </div>
         </div>
       )}
+
+      <HomeworkNoticeDialog quiz={noticeQuiz} onClose={closeNoticeDialog} />
 
       {/* 另存为补交卷：题目快照原样复制，只换新短码与时间窗口 */}
       {dupSource && (

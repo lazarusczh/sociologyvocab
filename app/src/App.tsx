@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { StoreProvider, useStore } from './lib/store';
 import SyllabusSwitch from './components/SyllabusSwitch';
 import { installTableFreeze } from './lib/tableFreeze';
+import { useStudentHomeworkNotices } from './lib/homeworkNotices';
 import IdentityGate from './components/IdentityGate';
 import Home from './components/Home';
 import Dictionary from './components/Dictionary';
@@ -164,6 +165,13 @@ function AppBody() {
     setView(next);
     setMenuOpen(false);
   };
+
+  // 学生首页作业通知：全站轮询（不只在首页），这样网页挂在后台/其它页面时也能收到新通知。
+  const homeworkNoticeState = useStudentHomeworkNotices(
+    !!authUser && !isTeacher && !isDeveloper,
+    authUser?.id ?? null,
+    () => goto('quiz'),
+  );
 
   // 打开导航项：href 外链整页跳转；否则视为 view 切换
   const openNav = (item: { key: string; label: string; href?: string }) => {
@@ -583,7 +591,15 @@ function AppBody() {
             ‹ 返回首页
           </button>
         )}
-        {view === 'home' && <Home go={setView} />}
+        {view === 'home' && (
+          <Home
+            go={goto}
+            homeworkNotices={homeworkNoticeState.notices}
+            homeworkNotifyPermission={homeworkNoticeState.permission}
+            homeworkNoticeError={homeworkNoticeState.error}
+            onEnableHomeworkNotify={() => void homeworkNoticeState.enableBrowserNotifications()}
+          />
+        )}
         {view === 'dictionary' && <Dictionary />}
         {view === 'import' && isTeacher && <AdminPanel />}
         {view === 'quiz' && <QuizTaker />}

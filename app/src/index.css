@@ -2896,3 +2896,358 @@ textarea { resize: vertical; min-height: 80px; }
   .duel-revealtimer { flex-basis: 100%; margin-left: 0; }
   .duel-timer { font-size: 1.02rem; }
 }
+
+/* =============================================================
+   首页作业通知（教师手动发布的四位数密码）与学生浏览器通知入口
+   ============================================================= */
+.homework-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+.homework-notice {
+  position: relative;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--c-primary);
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--c-primary-bg), var(--surface) 78%);
+  box-shadow: var(--e1);
+  overflow: hidden;
+}
+.homework-notice::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--c-primary);
+}
+.homework-notice__eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  color: var(--c-primary-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.homework-notice__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 18%, transparent);
+}
+.homework-notice__audience {
+  padding: 0.08rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--c-primary) 35%, transparent);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.homework-notice__main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.homework-notice__info {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.homework-notice__title {
+  display: block;
+  color: var(--c-ink-deep);
+  font-size: 1.08rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.homework-notice__deadline {
+  margin-top: 0.22rem;
+  color: var(--c-steel);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.homework-notice__code-wrap {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.35rem 0.8rem 0.42rem;
+  border: 1px dashed var(--c-primary);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.homework-notice__code-label {
+  color: var(--c-steel);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.homework-notice__code {
+  color: var(--c-primary-deep);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.24em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.homework-notice__cta { flex: 0 0 auto; }
+.homework-notices__error {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--c-critical);
+  border-radius: var(--r-sm);
+  background: var(--c-critical-bg);
+  color: var(--c-critical-ink);
+  font-size: 0.82rem;
+}
+.homework-notices__optin {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--c-hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--c-charcoal);
+  font-size: 0.82rem;
+}
+.homework-notices__optin button {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.8rem;
+}
+.homework-notices__hint,
+.homework-notices__status {
+  color: var(--c-steel);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.homework-notices__status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
+  padding: 0 0.15rem;
+}
+.homework-notice button:focus-visible,
+.homework-notices__optin button:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+/* 教师端预览 / 确认 / 撤下弹窗 */
+.homework-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 20, 27, 0.5);
+}
+.homework-modal {
+  width: 100%;
+  max-width: 570px;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow-y: auto;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--e3);
+}
+.homework-modal__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem 0.75rem;
+  border-bottom: 1px solid var(--c-hairline-soft);
+  background: var(--surface);
+}
+.homework-modal__eyebrow {
+  color: var(--c-primary-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.homework-modal__head h3 {
+  margin: 0.18rem 0 0;
+  color: var(--c-ink-deep);
+  font-size: 1.15rem;
+}
+.homework-modal__close {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.homework-modal > p.muted {
+  margin: 1rem 1.15rem;
+  font-size: 0.9rem;
+}
+.homework-modal__error,
+.homework-modal__ok {
+  margin: 0.8rem 1.15rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid;
+  border-radius: var(--r-sm);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.homework-modal__error {
+  border-color: var(--c-critical);
+  background: var(--c-critical-bg);
+  color: var(--c-critical-ink);
+}
+.homework-modal__ok {
+  border-color: var(--c-success);
+  background: var(--c-success-bg);
+  color: var(--c-success-ink);
+}
+.homework-modal__snapshot {
+  margin: 1rem 1.15rem 0;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--c-hairline-soft);
+  border-left: 4px solid var(--c-primary);
+  border-radius: var(--r-sm);
+  background: var(--c-page);
+}
+.homework-modal__snapshot-title {
+  color: var(--c-ink-deep);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.homework-modal__snapshot-meta {
+  margin-top: 0.22rem;
+  color: var(--c-steel);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.homework-modal__snapshot-code {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--c-hairline);
+}
+.homework-modal__snapshot-code span {
+  color: var(--c-steel);
+  font-size: 0.76rem;
+}
+.homework-modal__snapshot-code strong {
+  color: var(--c-primary-deep);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.homework-modal__status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0.75rem 1.15rem 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--c-hairline-soft);
+  border-radius: var(--r-sm);
+  background: var(--c-surface-soft);
+  color: var(--c-charcoal);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.homework-modal__status strong { font-size: 0.86rem; }
+.homework-modal__status.is-active {
+  border-color: var(--c-success);
+  background: var(--c-success-bg);
+  color: var(--c-charcoal);
+}
+.homework-modal__status.is-active strong { color: var(--c-success-ink); }
+.homework-modal__status.is-muted {
+  border-color: var(--c-warning);
+  background: var(--c-warning-bg);
+}
+.homework-modal__status.is-muted strong { color: var(--c-warning-ink); }
+.homework-modal__status.is-blocked {
+  border-color: var(--c-critical);
+  background: var(--c-critical-bg);
+  color: var(--c-charcoal);
+}
+.homework-modal__status.is-blocked strong { color: var(--c-critical-ink); }
+.homework-modal__section {
+  margin: 0.9rem 1.15rem 0;
+  color: var(--c-ink);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.homework-modal__section-title {
+  margin-bottom: 0.38rem;
+  color: var(--c-ink-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.homework-modal__classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.homework-modal__class-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.23rem 0.62rem;
+  border-radius: var(--r-pill);
+  background: var(--c-primary-bg);
+  color: var(--c-primary-deep);
+  font-size: 0.8rem;
+}
+.homework-modal__class-chip b { font-size: 0.74rem; font-weight: 700; }
+.homework-modal__note {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+.homework-modal__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1.15rem;
+  border-top: 1px solid var(--c-hairline-soft);
+  background: var(--surface);
+}
+.homework-modal__actions button { padding: 0.48rem 0.95rem; font-size: 0.88rem; }
+
+@media (max-width: 640px) {
+  .homework-notice { padding: 0.85rem 0.9rem; }
+  .homework-notice__main { flex-wrap: wrap; gap: 0.7rem; }
+  .homework-notice__info { flex-basis: 100%; }
+  .homework-notice__code-wrap { flex: 1 1 auto; }
+  .homework-notice__cta { flex: 1 1 150px; }
+  .homework-modal__backdrop { padding: 0.6rem; }
+  .homework-modal { max-height: calc(100vh - 1.2rem); max-height: calc(100dvh - 1.2rem); }
+  .homework-modal__actions > button { flex: 1 1 auto; }
+}
