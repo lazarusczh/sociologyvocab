@@ -1,0 +1,397 @@
+{
+  "scope": {
+    "note": "9699 查漏候选。只统计在教范围：排除课程书第7章宗教、Haralambos 第7章宗教、Paper 4 宗教选做题（Q5/Q6）。",
+    "textbookWeights": {
+      "coursebook_2019": 1,
+      "haralambos_2019": 1,
+      "livesey_old": 0.5
+    }
+  },
+  "rejectedExamples": [
+    { "name": "Grace Davie", "reason": "宗教社会学；宗教不在本课程教学/考试范围" },
+    { "name": "Bronislaw Malinowski", "reason": "教材引用主要在宗教/人类学语境；本课程不考宗教" },
+    { "name": "C. S. Lewis", "reason": "作家/基督教护教者，非社会学学者；且教材语境在宗教章" },
+    { "name": "Self & Zealey", "reason": "社会统计资料编者，不是课程需要单列的学者；多为人口统计引用" },
+    { "name": "Palgrave / Polity / Berg", "reason": "出版社名，文献引用抽取时误当作人名的实例" },
+    { "name": "UN / World Bank / Ofcom / Home Office", "reason": "机构或官方统计，不是学者卡候选" },
+    { "name": "Orson Welles", "reason": "《世界大战》广播剧案例的创作者，不是社会学学者" },
+    { "name": "Hawthorne", "reason": "霍桑试验的地名/霍桑效应术语，不应作为学者卡；实际研究者是 Elton Mayo" },
+    { "name": "Herbert Blumer", "reason": "现有语料唯一命中是 W24/P4 Q4 的『Blumer and McQuail (1968)』，实际指使用与满足研究的 Blumler and McQuail（Blumler 已在 master）；不能把笔误当 Blumer 的人口学证据" },
+    { "name": "James Curran & Jean Seaton", "reason": "旧版 Livesey 的 Seaton (2004) 上下文是教育/学习风格研究，不是 Jean Seaton；本语料未见可靠 Curran 命中，暂不列入候选" },
+    { "name": "Martyn Hammersley", "reason": "三本教材与 137 份 mark scheme 均无命中，暂不列为优先候选" }
+  ],
+  "candidates": [
+    {
+      "id": "marx",
+      "name": "Karl Marx",
+      "aliases": ["Karl Marx", "Marx"],
+      "area": "核心理论",
+      "contribution": "马克思主义创始人；阶级、异化、意识形态、资本主义批判",
+      "caution": "姓名模式会命中『Marx』；词库已有多条 Marxism 及衍生术语（Marxism、异化、意识形态国家机器等），须决定补学者卡还是只补互链。"
+    },
+    {
+      "id": "goffman",
+      "name": "Erving Goffman",
+      "aliases": ["Erving Goffman", "Goffman"],
+      "area": "核心理论",
+      "contribution": "拟剧论、印象管理、污名、全控机构"
+    },
+    {
+      "id": "popper",
+      "name": "Karl Popper",
+      "aliases": ["Karl Popper", "Popper"],
+      "area": "研究方法",
+      "contribution": "证伪主义；科学方法（与 Kuhn 的范式对照）"
+    },
+    {
+      "id": "lukes",
+      "name": "Steven Lukes",
+      "aliases": ["Steven Lukes", "Lukes"],
+      "area": "核心理论",
+      "contribution": "权力的三个维度（决策、非决策、思想控制）"
+    },
+    {
+      "id": "foucault",
+      "name": "Michel Foucault",
+      "aliases": ["Michel Foucault", "Foucault"],
+      "area": "核心理论",
+      "contribution": "知识与权力、规训、全景敞视、话语"
+    },
+    {
+      "id": "bauman",
+      "name": "Zygmunt Bauman",
+      "aliases": ["Zygmunt Bauman", "Bauman"],
+      "area": "核心理论",
+      "contribution": "液态现代性、消费者社会、全球化后果"
+    },
+    {
+      "id": "adorno",
+      "name": "Theodor Adorno",
+      "aliases": ["Theodor Adorno", "Adorno"],
+      "area": "核心理论/媒体",
+      "contribution": "法兰克福学派；文化工业（常与 Horkheimer 合著）",
+      "caution": "教材中多以 Adorno and Horkheimer 合著出现；是否拆成两张独立卡由人工决定。"
+    },
+    {
+      "id": "horkheimer",
+      "name": "Max Horkheimer",
+      "aliases": ["Max Horkheimer", "Horkheimer"],
+      "area": "核心理论/媒体",
+      "contribution": "法兰克福学派；工具理性、文化工业（常与 Adorno 合著）",
+      "caution": "教材中多以 Adorno and Horkheimer 合著出现；是否拆成两张独立卡由人工决定。"
+    },
+    {
+      "id": "berger-luckmann",
+      "name": "Peter Berger & Thomas Luckmann",
+      "aliases": ["Peter Berger", "Thomas Luckmann", "Berger and Luckmann", "Berger & Luckmann", "Luckmann"],
+      "area": "核心理论",
+      "contribution": "《现实的社会建构》；例行化、客体化、内化",
+      "caution": "以合著组合统计；姓名模式不含单独的 Berger，避免同名噪声；两人是否合并为一张卡待定。"
+    },
+    {
+      "id": "schutz",
+      "name": "Alfred Schutz",
+      "aliases": ["Alfred Schutz", "Alfred Schütz", "Schutz", "Schütz"],
+      "area": "核心理论",
+      "contribution": "现象学社会学、常识库存知识、类型化"
+    },
+    {
+      "id": "garfinkel",
+      "name": "Harold Garfinkel",
+      "aliases": ["Harold Garfinkel", "Garfinkel"],
+      "area": "核心理论/研究方法",
+      "contribution": "常人方法学、破坏性实验、索引性"
+    },
+    {
+      "id": "mills",
+      "name": "C. Wright Mills",
+      "aliases": ["C. Wright Mills", "C Wright Mills", "Wright Mills", "Mills"],
+      "area": "核心理论/研究方法",
+      "contribution": "社会学想象力；权力精英",
+      "caution": "Mills 是常见姓氏；命中需核对（教材旧版印刷 p14 以 Mills (1959) 引用社会学想象力）。"
+    },
+    {
+      "id": "bryman",
+      "name": "Alan Bryman",
+      "aliases": ["Alan Bryman", "Bryman"],
+      "area": "研究方法",
+      "contribution": "社会研究方法教材作者；量化/质性研究设计、内容分析"
+    },
+    {
+      "id": "scott",
+      "name": "John Scott",
+      "aliases": ["John Scott", "Scott"],
+      "area": "研究方法",
+      "contribution": "文献/二手资料质量评估（真实性、可信度、代表性、意义）",
+      "caution": "Scott 是常见姓氏：MS 的 S24/W22 Paper 3 名单中的 Scott 与旧版印刷 p11 的 Scott (2004) 都可能不是同一人；研究方法证据以 Haralambos 印刷 p92 的 John Scott (1990) 及 M22/P1 Q2(b) 为准。"
+    },
+    {
+      "id": "blumler",
+      "name": "Jay Blumler",
+      "aliases": ["Jay Blumler", "Blumler"],
+      "area": "媒体",
+      "contribution": "使用与满足研究（与 Katz/McQuail）"
+    },
+    {
+      "id": "brannen",
+      "name": "Julia Brannen",
+      "aliases": ["Julia Brannen", "Brannen"],
+      "area": "家庭",
+      "contribution": "豆茎家庭、代际关系、家庭与工作"
+    },
+    {
+      "id": "david-morgan",
+      "name": "David Morgan",
+      "aliases": ["David Morgan", "Morgan"],
+      "area": "家庭",
+      "contribution": "家庭实践、亲密关系",
+      "caution": "同名风险高：课程书印刷 p90（PDF97）的 Morgan (2000) 反对同居很可能是 Patricia Morgan（New Right），Haralambos 印刷 p45（PDF52）的 David Morgan (1996) 才是目标学者；MS 的 Morgan 也需逐条确认。"
+    },
+    {
+      "id": "finch",
+      "name": "Janet Finch",
+      "aliases": ["Janet Finch", "Finch"],
+      "area": "家庭",
+      "contribution": "家庭责任/义务、亲属关系",
+      "excludeContext": "McVeigh\\s*(?:&|and)\\s*Finch",
+      "caution": "已自动排除 MS 中 McVeigh & Finch 的 4 处命中（另一位 Finch）；教材 Finch (1989) 的命中才是目标学者，如仍有单独『Finch』请人工核对。"
+    },
+    {
+      "id": "delphy-leonard",
+      "name": "Christine Delphy & Diana Leonard",
+      "aliases": ["Christine Delphy", "Diana Leonard", "Delphy and Leonard", "Delphy & Leonard", "Delphy"],
+      "area": "家庭",
+      "contribution": "家庭领域内的父权制、家务劳动（Close to Home）",
+      "caution": "以合著组合统计，另加 Delphy 单独姓氏；Leonard 是常见姓氏，单独『Leonard』不作为统计模式。"
+    },
+    {
+      "id": "crompton",
+      "name": "Rosemary Crompton",
+      "aliases": ["Rosemary Crompton", "Crompton"],
+      "area": "家庭/阶级",
+      "contribution": "阶级与性别、服务阶级、职业身份"
+    },
+    {
+      "id": "bott",
+      "name": "Elizabeth Bott",
+      "aliases": ["Elizabeth Bott", "Bott"],
+      "area": "家庭",
+      "contribution": "夫妻角色分工、亲属/社会网络联结"
+    },
+    {
+      "id": "boulton",
+      "name": "Mary Boulton",
+      "aliases": ["Mary Boulton", "Boulton"],
+      "area": "家庭",
+      "contribution": "育儿/家庭分工研究（具体观点按命中上下文核实）"
+    },
+    {
+      "id": "ferri",
+      "name": "Elsa Ferri",
+      "aliases": ["Elsa Ferri", "Ferri"],
+      "area": "家庭",
+      "contribution": "家庭结构与儿童/单亲家庭研究（具体观点按命中上下文核实）"
+    },
+    {
+      "id": "neugarten",
+      "name": "Bernice Neugarten",
+      "aliases": ["Bernice Neugarten", "Neugarten"],
+      "area": "家庭/年龄",
+      "contribution": "生命历程、老龄化与社会角色"
+    },
+    {
+      "id": "cheal",
+      "name": "David Cheal",
+      "aliases": ["David Cheal", "Cheal"],
+      "area": "家庭",
+      "contribution": "家庭功能、互惠关系与礼物经济"
+    },
+    {
+      "id": "victor",
+      "name": "Christina Victor",
+      "aliases": ["Christina Victor", "Victor"],
+      "area": "家庭/年龄",
+      "contribution": "老年、社会隔离与孤独研究",
+      "caution": "Victor 也可能作为普通词/其他姓名出现；需看上下文。"
+    },
+    {
+      "id": "duncombe",
+      "name": "Jean Duncombe",
+      "aliases": ["Jean Duncombe", "Duncombe", "Dunscombe"],
+      "area": "家庭",
+      "contribution": "情绪劳作、家庭分工（常与 Dennis Marsden 合著）",
+      "caution": "mark scheme 中存在拼写变体 Dunscombe；Dennis Marsden 已在 master，若补此处只补 Duncombe。"
+    },
+    {
+      "id": "pahl",
+      "name": "Jan Pahl",
+      "aliases": ["Jan Pahl", "Pahl and Vogler", "Pahl & Vogler", "Pahl"],
+      "area": "家庭",
+      "contribution": "家庭金钱管理、资源分配（与 Vogler）",
+      "caution": "Pahl 也指其他学者（如 Ray Pahl）；数字为姓氏粗匹配，需消歧。"
+    },
+    {
+      "id": "vogler",
+      "name": "Carolyn Vogler",
+      "aliases": ["Carolyn Vogler", "Vogler"],
+      "area": "家庭",
+      "contribution": "家庭资源分配、金钱管理（与 Pahl 合著）"
+    },
+    {
+      "id": "wilkinson-pickett",
+      "name": "Richard Wilkinson & Kate Pickett",
+      "aliases": ["Richard Wilkinson", "Kate Pickett", "Wilkinson and Pickett", "Wilkinson & Pickett", "Pickett and Wilkinson", "Wilkinson", "Pickett"],
+      "area": "阶级/家庭",
+      "contribution": "社会不平等与健康/社会问题（《The Spirit Level》）",
+      "caution": "以合著组合统计；Wilkinson/Pickett 单独姓氏有同名噪声；是否拆卡待定。"
+    },
+    {
+      "id": "townsend",
+      "name": "Peter Townsend",
+      "aliases": ["Peter Townsend", "Townsend"],
+      "area": "阶级/家庭",
+      "contribution": "贫困、老年与社会政策（相对剥夺）",
+      "caution": "Townsend 也是常见姓氏；需核对作者身份。"
+    },
+    {
+      "id": "gewirtz",
+      "name": "Sharon Gewirtz",
+      "aliases": ["Sharon Gewirtz", "Gewirtz"],
+      "area": "教育",
+      "contribution": "教育市场、家长选择与教育政策"
+    },
+    {
+      "id": "keddie",
+      "name": "Nell Keddie",
+      "aliases": ["Nell Keddie", "Keddie"],
+      "area": "教育",
+      "contribution": "课堂知识分等、标签理论"
+    },
+    {
+      "id": "brown-lauder",
+      "name": "Phillip Brown & Hugh Lauder",
+      "aliases": ["Phillip Brown", "Hugh Lauder", "Brown and Lauder", "Lauder"],
+      "area": "教育",
+      "contribution": "高技能经济、教育与阶级再生产",
+      "caution": "以合著组合统计；不单独用 Brown（常见姓氏）；是否合并为一张卡待定。"
+    },
+    {
+      "id": "reid",
+      "name": "Ivan Reid",
+      "aliases": ["Ivan Reid", "Reid"],
+      "area": "教育",
+      "contribution": "教育选择、课程与阶层（具体观点按命中上下文核实）",
+      "caution": "Reid 是常见姓氏，数字可能混入其他作者。"
+    },
+    {
+      "id": "hargreaves",
+      "name": "David Hargreaves",
+      "aliases": ["David Hargreaves", "Hargreaves"],
+      "area": "教育",
+      "contribution": "教育社会学/标签理论（具体观点按命中上下文核实）"
+    },
+    {
+      "id": "rist",
+      "name": "Ray Rist",
+      "aliases": ["Ray Rist", "Rist"],
+      "area": "教育",
+      "contribution": "课堂标签与分流（具体观点按命中上下文核实）"
+    },
+    {
+      "id": "miriam-david",
+      "name": "Miriam David",
+      "aliases": ["Miriam David"],
+      "area": "教育",
+      "contribution": "性别、教育与家庭政策（具体观点按命中上下文核实）",
+      "caution": "姓名模式仅用全名，避免 David 常见名噪声。"
+    },
+    {
+      "id": "gerbner",
+      "name": "George Gerbner",
+      "aliases": ["George Gerbner", "Gerbner"],
+      "area": "媒体",
+      "contribution": "培养理论、电视暴力与主流化"
+    },
+    {
+      "id": "philo",
+      "name": "Greg Philo",
+      "aliases": ["Greg Philo", "Philo"],
+      "area": "媒体",
+      "contribution": "媒介效果、新闻生产与再现研究"
+    },
+    {
+      "id": "gumg",
+      "name": "Glasgow University Media Group",
+      "aliases": ["Glasgow University Media Group", "Glasgow Media Group", "GUMG"],
+      "area": "媒体",
+      "contribution": "集体研究：电视新闻偏见/内容分析（Bad News 系列）",
+      "caution": "研究团体/集体作者，不是单个学者；如需入池应作为机构/团体卡，或拆成核心成员。"
+    },
+    {
+      "id": "mcrobbie",
+      "name": "Angela McRobbie",
+      "aliases": ["Angela McRobbie", "McRobbie"],
+      "area": "媒体/身份",
+      "contribution": "女孩文化、青年亚文化、消费与身份"
+    },
+    {
+      "id": "mcluhan",
+      "name": "Marshall McLuhan",
+      "aliases": ["Marshall McLuhan", "McLuhan"],
+      "area": "媒体",
+      "contribution": "媒介即讯息、全球村"
+    },
+    {
+      "id": "held-mcgrew",
+      "name": "David Held & Anthony McGrew",
+      "aliases": ["David Held", "Anthony McGrew", "Held and McGrew", "Held & McGrew", "Held", "McGrew"],
+      "area": "全球化",
+      "contribution": "全球化的维度、政治治理",
+      "caution": "部分命中来自参考文献/编者条目（课程书印刷 p28/PDF35 的 Hall, Held and McGrew 编者条目），并非全是实质理论论述；Haralambos 印刷 p477/PDF484 的 David Held and Anthony McGrew (2007) 是明确的实质引用。"
+    },
+    {
+      "id": "hoogvelt",
+      "name": "Ankie Hoogvelt",
+      "aliases": ["Ankie Hoogvelt", "Hoogvelt"],
+      "area": "全球化",
+      "contribution": "全球化与发展/第三世界"
+    },
+    {
+      "id": "massey",
+      "name": "Douglas Massey",
+      "aliases": ["Douglas Massey", "Massey"],
+      "area": "全球化/迁移",
+      "contribution": "移民网络、迁移的累积因果",
+      "caution": "Massey 是常见姓氏；需核对作者身份。"
+    },
+    {
+      "id": "urry",
+      "name": "John Urry",
+      "aliases": ["John Urry", "Urry"],
+      "area": "全球化",
+      "contribution": "旅游、流动性、全球化"
+    },
+    {
+      "id": "savage",
+      "name": "Mike Savage",
+      "aliases": ["Mike Savage", "Savage"],
+      "area": "阶级/身份",
+      "contribution": "阶级身份、社会分层",
+      "caution": "Savage 是常见姓氏；需核对作者身份。"
+    },
+    {
+      "id": "devine",
+      "name": "Fiona Devine",
+      "aliases": ["Fiona Devine", "Devine"],
+      "area": "阶级/身份",
+      "contribution": "阶级身份、社会流动"
+    },
+    {
+      "id": "scholte",
+      "name": "Jan Aart Scholte",
+      "aliases": ["Jan Aart Scholte", "Scholte"],
+      "area": "全球化",
+      "contribution": "全球化的定义、全球治理与社会变迁"
+    }
+  ]
+}

@@ -1,0 +1,1171 @@
+{
+  "fetched_at": "2026-12-29T03:22:20.561Z",
+  "authors": {
+    "A5042217478": {
+      "id": "A5042217478",
+      "display_name": "Albert K. Cohen",
+      "cited_by_count": 2124,
+      "works_count": 51,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Connecticut",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5112293585": {
+      "id": "A5112293585",
+      "display_name": "Anne Gray",
+      "cited_by_count": 1031,
+      "works_count": 23,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "London South Bank University",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5079901271": {
+      "id": "A5079901271",
+      "display_name": "Barry Sugarman",
+      "cited_by_count": 503,
+      "works_count": 42,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Society for Organizational Learning",
+          "country": "US",
+          "type": "other"
+        },
+        {
+          "name": "University of Massachusetts Boston",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5109802190": {
+      "id": "A5109802190",
+      "display_name": "Benjamin R. Barber",
+      "cited_by_count": 7088,
+      "works_count": 287,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Rutgers, The State University of New Jersey",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5103975611": {
+      "id": "A5103975611",
+      "display_name": "Charles A. Murray",
+      "cited_by_count": 5403,
+      "works_count": 86,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Manhattan Institute for Policy Research",
+          "country": "US",
+          "type": "nonprofit"
+        }
+      ]
+    },
+    "A5102457470": {
+      "id": "A5102457470",
+      "display_name": "David Morley",
+      "cited_by_count": 81,
+      "works_count": 28,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Goldsmiths University of London",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5057714547": {
+      "id": "A5057714547",
+      "display_name": "Deborah A. Chambers",
+      "cited_by_count": 2559,
+      "works_count": 97,
+      "orcid": "https://orcid.org/0000-0002-5646-3085",
+      "institutions": [
+        {
+          "name": "Newcastle University",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5075644587": {
+      "id": "A5075644587",
+      "display_name": "Douglas J. Murray",
+      "cited_by_count": 293,
+      "works_count": 9,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "New Mexico Military Institute",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5111378233": {
+      "id": "A5111378233",
+      "display_name": "George H. Mead",
+      "cited_by_count": 19144,
+      "works_count": 150,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Chicago",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5112360361": {
+      "id": "A5112360361",
+      "display_name": "Jennifer Somerville",
+      "cited_by_count": 107,
+      "works_count": 17,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Belfast City Hospital",
+          "country": "GB",
+          "type": "healthcare"
+        }
+      ]
+    },
+    "A5147356733": {
+      "id": "A5147356733",
+      "display_name": "Kate Bell",
+      "cited_by_count": 15,
+      "works_count": 2,
+      "orcid": null,
+      "institutions": []
+    },
+    "A5046817170": {
+      "id": "A5046817170",
+      "display_name": "Kazi Md Mukitul Islam",
+      "cited_by_count": 555,
+      "works_count": 12,
+      "orcid": "https://orcid.org/0009-0005-2760-7886",
+      "institutions": [
+        {
+          "name": "Boston University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5036269432": {
+      "id": "A5036269432",
+      "display_name": "Michael Dunlop Young",
+      "cited_by_count": 539,
+      "works_count": 19,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "London School of Economics and Political Science",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5005757141": {
+      "id": "A5005757141",
+      "display_name": "Nicola M. Ross",
+      "cited_by_count": 233,
+      "works_count": 25,
+      "orcid": "https://orcid.org/0000-0001-6398-7242",
+      "institutions": [
+        {
+          "name": "University of Newcastle Australia",
+          "country": "AU",
+          "type": "education"
+        },
+        {
+          "name": "Life Without Barriers",
+          "country": "AU",
+          "type": "nonprofit"
+        }
+      ]
+    },
+    "A5081663338": {
+      "id": "A5081663338",
+      "display_name": "Paul J. Connolly",
+      "cited_by_count": 11272,
+      "works_count": 417,
+      "orcid": "https://orcid.org/0000-0002-3294-7405",
+      "institutions": [
+        {
+          "name": "University of Manchester",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "name": "University of Ulster",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5059972374": {
+      "id": "A5059972374",
+      "display_name": "Paul E. Willis",
+      "cited_by_count": 3262,
+      "works_count": 47,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Linnaeus University",
+          "country": "SE",
+          "type": "education"
+        },
+        {
+          "name": "Beijing Normal University",
+          "country": "CN",
+          "type": "education"
+        }
+      ]
+    },
+    "A5101721463": {
+      "id": "A5101721463",
+      "display_name": "Richard Edwards",
+      "cited_by_count": 5004,
+      "works_count": 98,
+      "orcid": "https://orcid.org/0000-0002-6851-2155",
+      "institutions": [
+        {
+          "name": "University of Stirling",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5007803762": {
+      "id": "A5007803762",
+      "display_name": "Richard J. Herrnstein",
+      "cited_by_count": 24033,
+      "works_count": 164,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Harvard University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5108568807": {
+      "id": "A5108568807",
+      "display_name": "Robert Norman Rapoport",
+      "cited_by_count": 3107,
+      "works_count": 115,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Birkbeck, University of London",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5000636604": {
+      "id": "A5000636604",
+      "display_name": "Robin A. Cohen",
+      "cited_by_count": 10375,
+      "works_count": 371,
+      "orcid": "https://orcid.org/0000-0003-0338-6490",
+      "institutions": [
+        {
+          "name": "National Center for Health Statistics",
+          "country": "US",
+          "type": "other"
+        }
+      ]
+    },
+    "A5109418673": {
+      "id": "A5109418673",
+      "display_name": "Ronald Fletcher",
+      "cited_by_count": 216,
+      "works_count": 79,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Reading",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5016213980": {
+      "id": "A5016213980",
+      "display_name": "Roshan Amber Ali",
+      "cited_by_count": 73,
+      "works_count": 3,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "National University of Modern Languages",
+          "country": "PK",
+          "type": "education"
+        }
+      ]
+    },
+    "A5105403596": {
+      "id": "A5105403596",
+      "display_name": "Stanley Cohen",
+      "cited_by_count": 123,
+      "works_count": 16,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Thomas Jefferson University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "name": "Rutgers New Jersey Medical School",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "name": "University of Pennsylvania",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5086911101": {
+      "id": "A5086911101",
+      "display_name": "Stuart Foster",
+      "cited_by_count": 2267,
+      "works_count": 85,
+      "orcid": "https://orcid.org/0000-0002-0392-0799",
+      "institutions": [
+        {
+          "name": "University College London",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5000160202": {
+      "id": "A5000160202",
+      "display_name": "William Foote Whyte",
+      "cited_by_count": 10172,
+      "works_count": 316,
+      "orcid": "https://orcid.org/0000-0001-6955-1554",
+      "institutions": [
+        {
+          "name": "Cornell University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "name": "New York State School of Industrial and Labor Relations",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5015060123": {
+      "id": "A5015060123",
+      "display_name": "A. H. Halsey",
+      "cited_by_count": 4511,
+      "works_count": 230,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Oxford",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5110332819": {
+      "id": "A5110332819",
+      "display_name": "Alvin Ward Gouldner",
+      "cited_by_count": 24078,
+      "works_count": 177,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Washington",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5110283791": {
+      "id": "A5110283791",
+      "display_name": "Amy L. Chua",
+      "cited_by_count": 1309,
+      "works_count": 28,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Yale University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5017857804": {
+      "id": "A5017857804",
+      "display_name": "Annette P. Lareau",
+      "cited_by_count": 24060,
+      "works_count": 142,
+      "orcid": "https://orcid.org/0000-0002-4988-6274",
+      "institutions": [
+        {
+          "name": "University of Pennsylvania",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5028863339": {
+      "id": "A5028863339",
+      "display_name": "Arlie Russell Hochschild",
+      "cited_by_count": 44890,
+      "works_count": 213,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of California, Berkeley",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5103561785": {
+      "id": "A5103561785",
+      "display_name": "Arthur R. Jensen",
+      "cited_by_count": 23169,
+      "works_count": 377,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of California, Berkeley",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5072332970": {
+      "id": "A5072332970",
+      "display_name": "Bárbara J. Risman",
+      "cited_by_count": 7938,
+      "works_count": 133,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Illinois Chicago",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5113467182": {
+      "id": "A5113467182",
+      "display_name": "Basil B. Bernstein",
+      "cited_by_count": 20494,
+      "works_count": 222,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of London",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5035695727": {
+      "id": "A5035695727",
+      "display_name": "Ben Baumberg Geiger",
+      "cited_by_count": 2470,
+      "works_count": 113,
+      "orcid": "https://orcid.org/0000-0003-0341-3532",
+      "institutions": [
+        {
+          "name": "King's College London",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5032268593": {
+      "id": "A5032268593",
+      "display_name": "Charles Horton Cooley",
+      "cited_by_count": 3068,
+      "works_count": 138,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Michigan",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5023628866": {
+      "id": "A5023628866",
+      "display_name": "David A. Gillborn",
+      "cited_by_count": 13133,
+      "works_count": 215,
+      "orcid": "https://orcid.org/0000-0002-7254-5136",
+      "institutions": [
+        {
+          "name": "University of Birmingham",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5031571011": {
+      "id": "A5031571011",
+      "display_name": "Dennis Hume Wrong",
+      "cited_by_count": 3364,
+      "works_count": 166,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "New York University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5104071894": {
+      "id": "A5104071894",
+      "display_name": "Edmund Ronald Leach",
+      "cited_by_count": 5556,
+      "works_count": 280,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Cambridge",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5066626954": {
+      "id": "A5066626954",
+      "display_name": "Edward S. Herman",
+      "cited_by_count": 3345,
+      "works_count": 128,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Pennsylvania",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5003739742": {
+      "id": "A5003739742",
+      "display_name": "George J. Borjas",
+      "cited_by_count": 42453,
+      "works_count": 362,
+      "orcid": "https://orcid.org/0000-0001-8596-1705",
+      "institutions": [
+        {
+          "name": "National Bureau of Economic Research",
+          "country": "US",
+          "type": "nonprofit"
+        },
+        {
+          "name": "Harvard University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5075158382": {
+      "id": "A5075158382",
+      "display_name": "George Peter Murdock",
+      "cited_by_count": 7590,
+      "works_count": 133,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Yale University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "name": "University of Pittsburgh",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5110689129": {
+      "id": "A5110689129",
+      "display_name": "Hans Jurgen Eysenck",
+      "cited_by_count": 63193,
+      "works_count": 1674,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of London",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "name": "Bethlem Royal Hospital",
+          "country": "GB",
+          "type": "healthcare"
+        }
+      ]
+    },
+    "A5003352720": {
+      "id": "A5003352720",
+      "display_name": "Henry Armand Giroux",
+      "cited_by_count": 43311,
+      "works_count": 1024,
+      "orcid": "https://orcid.org/0000-0003-1637-9142",
+      "institutions": [
+        {
+          "name": "McMaster University",
+          "country": "CA",
+          "type": "education"
+        }
+      ]
+    },
+    "A5109903059": {
+      "id": "A5109903059",
+      "display_name": "Herbert J. Gans",
+      "cited_by_count": 14887,
+      "works_count": 256,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Columbia University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5018797763": {
+      "id": "A5018797763",
+      "display_name": "Herbert M. Gintis",
+      "cited_by_count": 35761,
+      "works_count": 431,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Central European University",
+          "country": "AT",
+          "type": "education"
+        }
+      ]
+    },
+    "A5000863754": {
+      "id": "A5000863754",
+      "display_name": "Herbert Hiram Hyman",
+      "cited_by_count": 4279,
+      "works_count": 157,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Hunter College",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5086072624": {
+      "id": "A5086072624",
+      "display_name": "Howard Saul Becker",
+      "cited_by_count": 52785,
+      "works_count": 535,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Universitat de Barcelona",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    "A5033277158": {
+      "id": "A5033277158",
+      "display_name": "Immanuel Maurice Wallerstein",
+      "cited_by_count": 33278,
+      "works_count": 893,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "McGill University",
+          "country": "CA",
+          "type": "education"
+        }
+      ]
+    },
+    "A5018958570": {
+      "id": "A5018958570",
+      "display_name": "Ivan D. Illich",
+      "cited_by_count": 12124,
+      "works_count": 247,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Cambridge University Press",
+          "country": "GB",
+          "type": "company"
+        }
+      ]
+    },
+    "A5024723921": {
+      "id": "A5024723921",
+      "display_name": "James A. Banks",
+      "cited_by_count": 21634,
+      "works_count": 272,
+      "orcid": "https://orcid.org/0000-0002-1899-9057",
+      "institutions": [
+        {
+          "name": "University of Washington",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5012499523": {
+      "id": "A5012499523",
+      "display_name": "James W. B. Douglas",
+      "cited_by_count": 4199,
+      "works_count": 186,
+      "orcid": "https://orcid.org/0000-0003-3804-1337",
+      "institutions": [
+        {
+          "name": "University of North Carolina at Charlotte",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5112022939": {
+      "id": "A5112022939",
+      "display_name": "Jay G. Blumler",
+      "cited_by_count": 17949,
+      "works_count": 172,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Leeds",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5053249725": {
+      "id": "A5053249725",
+      "display_name": "Jeffrey David Sachs",
+      "cited_by_count": 118115,
+      "works_count": 1247,
+      "orcid": "https://orcid.org/0000-0001-5725-558X",
+      "institutions": [
+        {
+          "name": "Columbia University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5069735487": {
+      "id": "A5069735487",
+      "display_name": "John H. Goldthorpe",
+      "cited_by_count": 27167,
+      "works_count": 333,
+      "orcid": "https://orcid.org/0000-0003-1131-2619",
+      "institutions": [
+        {
+          "name": "University of Oxford",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5108654303": {
+      "id": "A5108654303",
+      "display_name": "Leslie T. Wilkins",
+      "cited_by_count": 966,
+      "works_count": 113,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "United Nations",
+          "country": "US",
+          "type": "government"
+        }
+      ]
+    },
+    "A5044959880": {
+      "id": "A5044959880",
+      "display_name": "Loraine R. Gelsthorpe",
+      "cited_by_count": 2627,
+      "works_count": 167,
+      "orcid": "https://orcid.org/0000-0001-5288-3704",
+      "institutions": [
+        {
+          "name": "University of Cambridge",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5059645598": {
+      "id": "A5059645598",
+      "display_name": "Manfred B. Steger",
+      "cited_by_count": 5506,
+      "works_count": 314,
+      "orcid": "https://orcid.org/0000-0002-1679-6539",
+      "institutions": [
+        {
+          "name": "University of Hawaiʻi at Mānoa",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5024672426": {
+      "id": "A5024672426",
+      "display_name": "Michael J. Sandel",
+      "cited_by_count": 13693,
+      "works_count": 197,
+      "orcid": "https://orcid.org/0000-0001-9083-9202",
+      "institutions": [
+        {
+          "name": "Harvard University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5058518716": {
+      "id": "A5058518716",
+      "display_name": "Milton Myron Gordon",
+      "cited_by_count": 1946,
+      "works_count": 54,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Massachusetts Amherst",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5091853933": {
+      "id": "A5091853933",
+      "display_name": "Mohammad Niaz Asadullah",
+      "cited_by_count": 5197,
+      "works_count": 178,
+      "orcid": "https://orcid.org/0000-0001-8047-5548",
+      "institutions": [
+        {
+          "name": "University of Reading",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "name": "University of Dhaka",
+          "country": "BD",
+          "type": "education"
+        },
+        {
+          "name": "Chulalongkorn University",
+          "country": "TH",
+          "type": "education"
+        },
+        {
+          "name": "University of Malaya",
+          "country": "MY",
+          "type": "education"
+        },
+        {
+          "name": "United International University",
+          "country": "BD",
+          "type": "education"
+        }
+      ]
+    },
+    "A5053910694": {
+      "id": "A5053910694",
+      "display_name": "Nicholas P. Negroponte",
+      "cited_by_count": 7195,
+      "works_count": 86,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Massachusetts Institute of Technology",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5078937078": {
+      "id": "A5078937078",
+      "display_name": "Paul Felix Lazarsfeld",
+      "cited_by_count": 10887,
+      "works_count": 295,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Universidad de Málaga",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    "A5108407347": {
+      "id": "A5108407347",
+      "display_name": "Philip E. Vernon",
+      "cited_by_count": 6055,
+      "works_count": 255,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Calgary",
+          "country": "CA",
+          "type": "education"
+        }
+      ]
+    },
+    "A5035242470": {
+      "id": "A5035242470",
+      "display_name": "Pierre Bourdıeu",
+      "cited_by_count": 262654,
+      "works_count": 1107,
+      "orcid": "https://orcid.org/0000-0001-6386-4269",
+      "institutions": [
+        {
+          "name": "Collège de France",
+          "country": "FR",
+          "type": "education"
+        }
+      ]
+    },
+    "A5060151416": {
+      "id": "A5060151416",
+      "display_name": "Raewyn W. Connell",
+      "cited_by_count": 75784,
+      "works_count": 547,
+      "orcid": "https://orcid.org/0000-0001-8001-2375",
+      "institutions": [
+        {
+          "name": "The University of Sydney",
+          "country": "AU",
+          "type": "education"
+        }
+      ]
+    },
+    "A5054228792": {
+      "id": "A5054228792",
+      "display_name": "Robert Alan Dahl",
+      "cited_by_count": 23102,
+      "works_count": 246,
+      "orcid": "https://orcid.org/0000-0002-1120-0417",
+      "institutions": [
+        {
+          "name": "Yale University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5003085881": {
+      "id": "A5003085881",
+      "display_name": "Robert Waterman McChesney",
+      "cited_by_count": 7657,
+      "works_count": 190,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Illinois Urbana-Champaign",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5112712778": {
+      "id": "A5112712778",
+      "display_name": "Robert King Merton",
+      "cited_by_count": 69810,
+      "works_count": 288,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Columbia University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5079130978": {
+      "id": "A5079130978",
+      "display_name": "Robin S. Usher",
+      "cited_by_count": 4702,
+      "works_count": 156,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "RMIT University",
+          "country": "AU",
+          "type": "education"
+        }
+      ]
+    },
+    "A5033821921": {
+      "id": "A5033821921",
+      "display_name": "Stephen J. Ball",
+      "cited_by_count": 76549,
+      "works_count": 559,
+      "orcid": "https://orcid.org/0000-0001-7446-4201",
+      "institutions": [
+        {
+          "name": "University College London",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    "A5084868670": {
+      "id": "A5084868670",
+      "display_name": "Steven G. Horwitz",
+      "cited_by_count": 1682,
+      "works_count": 237,
+      "orcid": "https://orcid.org/0000-0002-2532-7101",
+      "institutions": [
+        {
+          "name": "Ball State University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5108635780": {
+      "id": "A5108635780",
+      "display_name": "Sudhir Alladi Venkatesh",
+      "cited_by_count": 4661,
+      "works_count": 99,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Columbia University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5060219470": {
+      "id": "A5060219470",
+      "display_name": "Thomas L. Friedman",
+      "cited_by_count": 6734,
+      "works_count": 72,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "New York Times",
+          "country": "US",
+          "type": "other"
+        }
+      ]
+    },
+    "A5102738088": {
+      "id": "A5102738088",
+      "display_name": "Thomas S. Kuhn",
+      "cited_by_count": 51093,
+      "works_count": 171,
+      "orcid": "https://orcid.org/0000-0003-3701-7925",
+      "institutions": [
+        {
+          "name": "Massachusetts Institute of Technology",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5015272543": {
+      "id": "A5015272543",
+      "display_name": "Thomas J. Vicino",
+      "cited_by_count": 1140,
+      "works_count": 63,
+      "orcid": "https://orcid.org/0000-0002-4165-0603",
+      "institutions": [
+        {
+          "name": "Northeastern University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "name": "Georgia State University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "name": "The Ohio State University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5061378543": {
+      "id": "A5061378543",
+      "display_name": "Walt W. Rostow",
+      "cited_by_count": 7371,
+      "works_count": 766,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "The University of Texas at Austin",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5109805634": {
+      "id": "A5109805634",
+      "display_name": "Wilbert Ellis Moore",
+      "cited_by_count": 4171,
+      "works_count": 206,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "University of Denver",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    "A5112359246": {
+      "id": "A5112359246",
+      "display_name": "William Josiah Goode",
+      "cited_by_count": 8661,
+      "works_count": 126,
+      "orcid": null,
+      "institutions": [
+        {
+          "name": "Stanford University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    }
+  }
+}

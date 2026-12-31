@@ -1,0 +1,22 @@
+# 教师知识产权内容：教材原文摘录、词库派生数据与含释义的截图不随公开仓库提交。
+# 本地仍完整保留；如需在团队内部迁移，请走私有渠道。
+
+# 教材正文抽取（三本 9699 教材的 JSONL）
+textbooks/
+
+# 由本地词库 app/public/vocab-data.json 生成的原型数据（含词条释义与关联词汇）
+prototype/cards.json
+
+# 含词库词条释义（vocab_entries.definition / notes）的中间与审核数据
+scholar-master.json
+scholar-review.json
+
+# 含 mark scheme 摘录（msSamples[].snippet）
+gap-evidence.json
+
+# 含教材人名索引词条原文（unclaimed）与页码
+textbook-index-mentions.json
+
+# 弹出词条/释义界面的截图（含词库释义文本）
+prototype/screenshots/desktop-vocab.png
+prototype/screenshots/mobile-vocab.png

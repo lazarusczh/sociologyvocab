@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0e14" />
+    <title>学者卡牌 · 抽卡原型</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="学者卡牌 · 9699 抽卡原型">
+          <span class="brand-mark" aria-hidden="true">社</span>
+          <span class="brand-copy">
+            <strong>学者卡牌</strong>
+            <small>9699 · 抽卡原型</small>
+          </span>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-btn is-active" id="nav-draw" type="button" aria-pressed="true">拆卡</button>
+          <button class="nav-btn" id="nav-collection" type="button" aria-pressed="false">
+             图鉴 <span class="nav-count"><span id="nav-owned">0</span>/<span id="nav-total">194</span></span>
+          </button>
+        </nav>
+      </header>
+
+      <main class="workspace">
+        <div id="load-error" class="load-error" role="alert" hidden></div>
+
+        <section class="view view-draw" id="view-draw" aria-labelledby="stage-title">
+          <div class="stats-strip" aria-label="试玩统计">
+            <span class="stat">已拆 <strong id="stat-packs">0</strong> 包</span>
+            <span class="stat-sep" aria-hidden="true"></span>
+            <span class="stat">已收集 <strong id="stat-owned">0</strong> / <span id="stat-total">194</span></span>
+            <span class="stat-sep" aria-hidden="true"></span>
+            <span class="stat">已记住 <strong id="stat-known">0</strong> 位</span>
+            <span class="stat-sep" aria-hidden="true"></span>
+            <span class="stat">待复习 <strong id="stat-pending">0</strong> 位</span>
+            <span class="stat-sep" aria-hidden="true"></span>
+            <span class="stat">已复习 <strong id="stat-reviewed">0</strong> 包</span>
+          </div>
+
+          <div class="hero">
+            <p class="eyebrow">SOCIOLOGY SCHOLAR CARDS</p>
+            <h1 id="stage-title">撕开封口，遇见五位学者</h1>
+            <p class="hero-sub" id="stage-sub">按住卡包封口向右撕开，或点「拆一包」一键打开。每包 5 张，至少 1 张高稀有度。</p>
+          </div>
+
+          <div class="pack-controls">
+            <button class="btn btn-primary" id="primary-btn" type="button">拆一包</button>
+            <button class="btn btn-ghost" id="review-btn" type="button" disabled>复习一包</button>
+            <button class="btn btn-ghost" id="rules-btn" type="button">规则与概率</button>
+          </div>
+
+          <div class="pack-stage">
+            <div class="booster" id="booster" hidden></div>
+            <div class="pack-grid" id="pack-grid" aria-live="polite"></div>
+          </div>
+
+          <div class="pack-summary" id="pack-summary" aria-live="polite"></div>
+
+          <p class="draw-note">
+            档位来自数据草案，只用于抽卡节奏测试，不代表学者价值。
+            <button class="text-btn" id="rules-link" type="button">查看规则</button>
+          </p>
+        </section>
+
+        <section class="view view-collection" id="view-collection" aria-labelledby="collection-title" hidden>
+          <div class="collection-head">
+            <div>
+              <p class="eyebrow">ARCHIVE</p>
+              <h1 id="collection-title">学者图鉴</h1>
+              <p class="collection-progress" id="collection-progress">已收集 0 / 194 张卡</p>
+            </div>
+            <button class="btn btn-ghost btn-small" id="reset-btn" type="button">重置进度</button>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="collection-toolbar">
+            <div class="tier-filters" id="tier-filters" role="group" aria-label="按档位筛选"></div>
+            <label class="owned-toggle">
+              <input type="checkbox" id="owned-only" />
+              <span>只看已收集</span>
+            </label>
+          </div>
+
+          <div class="collection-grid" id="collection-grid"></div>
+
+          <p class="collection-note">
+            点开已收集的卡片可以看词条、标记「记住了 / 还没记住」。未收集的卡片不显示姓名；抽到重复卡片会累计拥有张数。重置进度只清除本机浏览器里的试玩记录。
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="rules-dialog" aria-labelledby="rules-title">
+      <div class="modal-inner">
+        <p class="eyebrow">PACK RULES</p>
+        <h2 id="rules-title">规则与概率</h2>
+        <div id="rules-dynamic"></div>
+        <form method="dialog" class="modal-close-row">
+          <button class="btn btn-primary" type="submit">知道了</button>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog class="modal modal-vocab" id="vocab-dialog" aria-labelledby="vocab-title">
+      <div class="modal-inner vocab-inner" id="vocab-content" tabindex="-1"></div>
+    </dialog>
+
+    <dialog class="modal modal-small" id="reset-dialog" aria-labelledby="reset-title">
+      <div class="modal-inner">
+        <p class="eyebrow">RESET</p>
+        <h2 id="reset-title">清空这次试玩的进度？</h2>
+        <p class="modal-text">已拆的包数、收集记录、复习标记和当前这包都会清空；卡池数据不受影响。此操作无法撤销。</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="reset-cancel">先留着</button>
+          <button type="button" class="btn btn-danger" id="reset-confirm">确认清空</button>
+        </div>
+      </div>
+    </dialog>
+
+    <noscript>
+      <div class="noscript">这个原型需要 JavaScript 才能拆包和翻牌。</div>
+    </noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

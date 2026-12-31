@@ -1,0 +1,1086 @@
+{
+  "Chris Edwards": [
+    {
+      "id": "A5031567903",
+      "name": "Chris Edwards",
+      "cites": 542,
+      "works": 90,
+      "inst": "The Open University",
+      "topics": [
+        "Artificial Intelligence in Education [Education]",
+        "Artificial Intelligence in Healthcare and Education [Health Informatics]",
+        "Online Learning and Analytics [Computer Science Applications]"
+      ]
+    },
+    {
+      "id": "A5045012768",
+      "name": "Chris Edwards",
+      "cites": 495,
+      "works": 39,
+      "inst": "Autism Spectrum Australia; Griffith University",
+      "topics": [
+        "Autism Spectrum Disorder Research [Cognitive Neuroscience]",
+        "Disability Rights and Representation [Sociology and Political Science]",
+        "Family and Disability Support Research [Clinical Psychology]"
+      ]
+    },
+    {
+      "id": "A5111855406",
+      "name": "Chris Edwards",
+      "cites": 381,
+      "works": 44,
+      "inst": "Cato Institute",
+      "topics": [
+        "Economic and Fiscal Studies [Economics and Econometrics]",
+        "Fiscal Policies and Political Economy [Economics and Econometrics]",
+        "Politics, Economics, and Education Policy [Economics and Econometrics]"
+      ]
+    },
+    {
+      "id": "A5105870420",
+      "name": "Chris Edwards",
+      "cites": 20,
+      "works": 3,
+      "inst": "Cranfield University",
+      "topics": [
+        "Information Technology Governance and Strategy [Management Information Systems]",
+        "Information Systems Theories and Implementation [Management Information Systems]",
+        "Information Systems Education and Curriculum Development [Information Systems]"
+      ]
+    },
+    {
+      "id": "A5101053389",
+      "name": "Chris Edwards",
+      "cites": 13,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Anesthesia and Pain Management [Anesthesiology and Pain Medicine]",
+        "Parathyroid Disorders and Treatments [Nephrology]",
+        "Pain Management and Opioid Use [Anesthesiology and Pain Medicine]"
+      ]
+    },
+    {
+      "id": "A5125053015",
+      "name": "Chris Edwards",
+      "cites": 4,
+      "works": 5,
+      "inst": "",
+      "topics": [
+        "Educator Training and Historical Pedagogy [Education]",
+        "Educational Theory and Curriculum Studies [Sociology and Political Science]",
+        "Historical Education Studies Worldwide [Education]"
+      ]
+    },
+    {
+      "id": "A5105962520",
+      "name": "Chris Edwards",
+      "cites": 3,
+      "works": 4,
+      "inst": "",
+      "topics": [
+        "Electoral Systems and Political Participation [Political Science and International Relations]",
+        "Education Pedagogy and Practices [Education]",
+        "Creativity in Education and Neuroscience [Experimental and Cognitive Psychology]"
+      ]
+    },
+    {
+      "id": "A5061681401",
+      "name": "Chris Edwards",
+      "cites": 2,
+      "works": 2,
+      "inst": "Northern Illinois University",
+      "topics": [
+        "Hydrology and Sediment Transport Processes [Earth-Surface Processes]",
+        "Hydraulic flow and structures [Civil and Structural Engineering]",
+        "Peacebuilding and International Security [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5130227658",
+      "name": "Chris Edwards",
+      "cites": 1,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Computational Drug Discovery Methods [Drug Discovery]",
+        "Artificial Intelligence in Healthcare and Education [Health Informatics]",
+        "Artificial Intelligence Applications [Artificial Intelligence]"
+      ]
+    },
+    {
+      "id": "A5159848965",
+      "name": "Chris Edwards",
+      "cites": 0,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Teacher Education and Leadership Studies [Education]",
+        "Education Pedagogy and Practices [Education]",
+        "Educational Leadership and Administration [Education]"
+      ]
+    }
+  ],
+  "David Morley": [
+    {
+      "id": "A5110633986",
+      "name": "David G. Morley",
+      "cites": 987,
+      "works": 12,
+      "inst": "",
+      "topics": [
+        "Cybernetics and Technology in Society [History and Philosophy of Science]",
+        "Cultural Studies and Postmodernism [Communication]",
+        "Migration and Exile Studies [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5102457470",
+      "name": "David Morley",
+      "cites": 81,
+      "works": 28,
+      "inst": "Goldsmiths University of London",
+      "topics": [
+        "Poetry Analysis and Criticism [Literature and Literary Theory]",
+        "News Media Framing and Political Communication [Communication]",
+        "Mediatization and Communication for Social Change [Communication]"
+      ]
+    },
+    {
+      "id": "A5117843411",
+      "name": "David Morley",
+      "cites": 2,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Migration, Refugees, and Integration [Sociology and Political Science]",
+        "Diaspora, migration, transnational identity [Demography]",
+        "Spatial and Cultural Studies [Geography, Planning and Development]"
+      ]
+    }
+  ],
+  "Jennifer Sommerville": [],
+  "Jennifer Somerville": [
+    {
+      "id": "A5112360361",
+      "name": "Jennifer Somerville",
+      "cites": 107,
+      "works": 17,
+      "inst": "Belfast City Hospital",
+      "topics": [
+        "Contemporary Sociological Theory and Practice [Sociology and Political Science]",
+        "German Social Sciences and History [Sociology and Political Science]",
+        "Gender and Feminist Studies [Gender Studies]"
+      ]
+    }
+  ],
+  "John Whale": [],
+  "Kate Bell": [
+    {
+      "id": "A5147356733",
+      "name": "Kate Bell",
+      "cites": 15,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Employment, Labor, and Gender Studies [Industrial relations]",
+        "Labor market dynamics and wage inequality [Economics and Econometrics]",
+        "Income, Poverty, and Inequality [Sociology and Political Science]"
+      ]
+    }
+  ],
+  "Kate Reynolds": [
+    {
+      "id": "A5101533673",
+      "name": "Kate Reynolds",
+      "cites": 117,
+      "works": 5,
+      "inst": "The University of Melbourne; Australian National University",
+      "topics": [
+        "Virtual Reality Applications and Impacts [Human-Computer Interaction]",
+        "Anxiety, Depression, Psychometrics, Treatment, Cognitive Processes [Experimental and Cognitive Psychology]",
+        "Digital Mental Health Interventions [Applied Psychology]"
+      ]
+    },
+    {
+      "id": "A5160212568",
+      "name": "Kate Reynolds",
+      "cites": 19,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "EFL/ESL Teaching and Learning [Language and Linguistics]",
+        "Educational Research and Methods [Education]",
+        "Second Language Learning and Teaching [Linguistics and Language]"
+      ]
+    },
+    {
+      "id": "A5009749565",
+      "name": "Kate Reynolds",
+      "cites": 17,
+      "works": 29,
+      "inst": "LSU New Orleans",
+      "topics": [
+        "Themes in Literature Analysis [Literature and Literary Theory]",
+        "Folklore, Mythology, and Literature Studies [Literature and Literary Theory]",
+        "Artistic and Creative Research [Visual Arts and Performing Arts]"
+      ]
+    },
+    {
+      "id": "A5042198348",
+      "name": "Kate Mastruserio Reynolds",
+      "cites": 87,
+      "works": 30,
+      "inst": "Central Washington University",
+      "topics": [
+        "EFL/ESL Teaching and Learning [Language and Linguistics]",
+        "Second Language Learning and Teaching [Linguistics and Language]",
+        "Teacher Education and Leadership Studies [Education]"
+      ]
+    },
+    {
+      "id": "A5139376210",
+      "name": "Kate Reynolds",
+      "cites": 4,
+      "works": 2,
+      "inst": "The University of Melbourne",
+      "topics": [
+        "Indigenous Health, Education, and Rights [Health]",
+        "Intimate Partner and Family Violence [Health]",
+        "Maternal and Perinatal Health Interventions [Obstetrics and Gynecology]"
+      ]
+    },
+    {
+      "id": "A5150005118",
+      "name": "Kate Reynolds",
+      "cites": 2,
+      "works": 4,
+      "inst": "WA Country Health Service",
+      "topics": [
+        "Maternal and Perinatal Health Interventions [Obstetrics and Gynecology]",
+        "Indigenous Health, Education, and Rights [Health]",
+        "Cultural Competency in Health Care [Public Health, Environmental and Occupational Health]"
+      ]
+    },
+    {
+      "id": "A5103511447",
+      "name": "Kate E. Reynolds",
+      "cites": 3,
+      "works": 3,
+      "inst": "",
+      "topics": [
+        "Autism Spectrum Disorder Research [Cognitive Neuroscience]",
+        "Adolescent Sexual and Reproductive Health [Public Health, Environmental and Occupational Health]",
+        "Themes in Literature Analysis [Literature and Literary Theory]"
+      ]
+    },
+    {
+      "id": "A5111605070",
+      "name": "Kate L. Reynolds",
+      "cites": 1,
+      "works": 4,
+      "inst": "",
+      "topics": [
+        "Customer Service Quality and Loyalty [Marketing]",
+        "Consumer Retail Behavior Studies [Marketing]",
+        "Usability and User Interface Design [Human-Computer Interaction]"
+      ]
+    },
+    {
+      "id": "A5078492040",
+      "name": "Kate Lai Reynolds",
+      "cites": 1,
+      "works": 3,
+      "inst": "University of British Columbia",
+      "topics": [
+        "Lung Cancer Diagnosis and Treatment [Pulmonary and Respiratory Medicine]",
+        "Occupational and environmental lung diseases [Pulmonary and Respiratory Medicine]",
+        "Jewish and Middle Eastern Studies [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5146604804",
+      "name": "Kate Reynolds",
+      "cites": 0,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Indigenous Health, Education, and Rights [Health]",
+        "Maternal and Perinatal Health Interventions [Obstetrics and Gynecology]",
+        "Cultural Competency in Health Care [Public Health, Environmental and Occupational Health]"
+      ]
+    },
+    {
+      "id": "A5160896368",
+      "name": "Kate Reynolds",
+      "cites": 0,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Migration, Refugees, and Integration [Sociology and Political Science]",
+        "Migration and Labor Dynamics [Sociology and Political Science]",
+        "Immigration Law and Human Rights [Law]"
+      ]
+    },
+    {
+      "id": "A5137556588",
+      "name": "Kate Reynolds",
+      "cites": 0,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Job Satisfaction and Organizational Behavior [Organizational Behavior and Human Resource Management]",
+        "Social and Intergroup Psychology [Sociology and Political Science]",
+        "Infection Control and Ventilation [Pulmonary and Respiratory Medicine]"
+      ]
+    },
+    {
+      "id": "A5101533674",
+      "name": "Kate Reynolds",
+      "cites": 0,
+      "works": 3,
+      "inst": "",
+      "topics": [
+        "Themes in Literature Analysis [Literature and Literary Theory]",
+        "Early Childhood Education and Development [Education]",
+        "Youth Development and Social Support [Developmental and Educational Psychology]"
+      ]
+    },
+    {
+      "id": "A5032695780",
+      "name": "Kate Reynolds",
+      "cites": 0,
+      "works": 2,
+      "inst": "WA Country Health Service",
+      "topics": [
+        "Maternal and Perinatal Health Interventions [Obstetrics and Gynecology]",
+        "Telemedicine and Telehealth Implementation [Public Health, Environmental and Occupational Health]",
+        "Global Health Workforce Issues [Public Health, Environmental and Occupational Health]"
+      ]
+    },
+    {
+      "id": "A5160185227",
+      "name": "Kate E. Reynolds",
+      "cites": 0,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Autism Spectrum Disorder Research [Cognitive Neuroscience]",
+        "Behavioral and Psychological Studies [Developmental and Educational Psychology]",
+        "Sexual Assault and Victimization Studies [Gender Studies]"
+      ]
+    },
+    {
+      "id": "A5104408649",
+      "name": "Kate Mastruserio Reynolds",
+      "cites": 0,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "EFL/ESL Teaching and Learning [Language and Linguistics]",
+        "Multilingual Education and Policy [Linguistics and Language]",
+        "Linguistic and Sociocultural Studies [Linguistics and Language]"
+      ]
+    },
+    {
+      "id": "A5004976627",
+      "name": "Kate B Reynolds",
+      "cites": 0,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Substance Abuse Treatment and Outcomes [Epidemiology]",
+        "Opioid Use Disorder Treatment [Public Health, Environmental and Occupational Health]",
+        "Primary Care and Health Outcomes [Family Practice]"
+      ]
+    }
+  ],
+  "Kazi Islam": [
+    {
+      "id": "A5008916620",
+      "name": "Kazi Mahtab-Ul-Islam",
+      "cites": 569,
+      "works": 4,
+      "inst": "Bangladesh Council of Scientific and Industrial Research",
+      "topics": [
+        "Moringa oleifera research and applications [Plant Science]",
+        "Food Science and Nutritional Studies [Nutrition and Dietetics]",
+        "Food Nutrient Composition and Product Development [Food Science]"
+      ]
+    },
+    {
+      "id": "A5046817170",
+      "name": "Kazi Md Mukitul Islam",
+      "cites": 555,
+      "works": 12,
+      "inst": "Boston University",
+      "topics": [
+        "Gender, Sexuality, and Education [Gender Studies]",
+        "Gender Studies in Language [Gender Studies]",
+        "Media, Gender, and Advertising [Gender Studies]"
+      ]
+    },
+    {
+      "id": "A5081261145",
+      "name": "Kazi Saiful Islam",
+      "cites": 286,
+      "works": 35,
+      "inst": "National Institute of Neurosciences & Hospital; Khulna University; Lamar University",
+      "topics": [
+        "Land Use and Ecosystem Services [Global and Planetary Change]",
+        "Remote Sensing and Land Use [Geography, Planning and Development]",
+        "Housing Market and Economics [Economics and Econometrics]"
+      ]
+    }
+  ],
+  "Nicola Ross": [
+    {
+      "id": "A5062657934",
+      "name": "Nicola J. Ross",
+      "cites": 1320,
+      "works": 19,
+      "inst": "University of Strathclyde",
+      "topics": [
+        "Children's Rights and Participation [Sociology and Political Science]",
+        "Participatory Visual Research Methods [Sociology and Political Science]",
+        "Qualitative Research Methods and Ethics [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5005757141",
+      "name": "Nicola M. Ross",
+      "cites": 233,
+      "works": 25,
+      "inst": "University of Newcastle Australia; Life Without Barriers",
+      "topics": [
+        "Legal and Social Justice Studies [Law]",
+        "Child Welfare and Adoption [Sociology and Political Science]",
+        "Children's Rights and Participation [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5124506887",
+      "name": "Nicola Mary Ross",
+      "cites": 1,
+      "works": 1,
+      "inst": "The University of Sydney",
+      "topics": [
+        "Children's Rights and Participation [Sociology and Political Science]",
+        "Family and Matrimonial Law [Law]",
+        "Legal and Social Justice Studies [Law]"
+      ]
+    }
+  ],
+  "Paul Henderson": [
+    {
+      "id": "A5050573876",
+      "name": "Paul Henderson",
+      "cites": 214,
+      "works": 13,
+      "inst": "Edge Hill University",
+      "topics": [
+        "Psychiatric care and mental health services [Clinical Psychology]",
+        "Mental Health Treatment and Access [Psychiatry and Mental health]",
+        "Mental Health and Patient Involvement [General Health Professions]"
+      ]
+    },
+    {
+      "id": "A5039137415",
+      "name": "Thomas Paul Henderson",
+      "cites": 240,
+      "works": 10,
+      "inst": "Universidad Nacional Autónoma de México; Centro de Investigaciones Multidisciplinarias sobre Chiapas y la Frontera Sur",
+      "topics": [
+        "Agriculture, Land Use, Rural Development [Development]",
+        "Latin American rural development [General Agricultural and Biological Sciences]",
+        "Global trade, sustainability, and social impact [Strategy and Management]"
+      ]
+    },
+    {
+      "id": "A5111425950",
+      "name": "Paul Henderson Scott",
+      "cites": 136,
+      "works": 43,
+      "inst": "University of Edinburgh",
+      "topics": [
+        "Scottish History and National Identity [History]",
+        "Political Systems and Governance [Political Science and International Relations]",
+        "Historical Studies of British Isles [History]"
+      ]
+    },
+    {
+      "id": "A5030282792",
+      "name": "Paul Henderson",
+      "cites": 87,
+      "works": 5,
+      "inst": "",
+      "topics": [
+        "Community Health and Development [Public Health, Environmental and Occupational Health]",
+        "Community and Sustainable Development [Development]",
+        "Public Policy and Administration Research [Public Administration]"
+      ]
+    },
+    {
+      "id": "A5165970736",
+      "name": "Paul Henderson",
+      "cites": 33,
+      "works": 1,
+      "inst": "University of Edinburgh",
+      "topics": [
+        "Computer Graphics and Visualization Techniques [Computer Graphics and Computer-Aided Design]",
+        "3D Shape Modeling and Analysis [Computer Graphics and Computer-Aided Design]",
+        "Artificial Intelligence in Games [Artificial Intelligence]"
+      ]
+    },
+    {
+      "id": "A5165996513",
+      "name": "Paul Henderson",
+      "cites": 17,
+      "works": 1,
+      "inst": "University of Glasgow",
+      "topics": [
+        "Advanced Neural Network Applications [Computer Vision and Pattern Recognition]",
+        "Medical Image Segmentation Techniques [Computer Vision and Pattern Recognition]",
+        "Domain Adaptation and Few-Shot Learning [Artificial Intelligence]"
+      ]
+    },
+    {
+      "id": "A5112176384",
+      "name": "Paul J Henderson",
+      "cites": 94,
+      "works": 8,
+      "inst": "University of Washington",
+      "topics": [
+        "Clinical Laboratory Practices and Quality Control [Medical Laboratory Technology]",
+        "Analytical chemistry methods development [Analytical Chemistry]",
+        "Innovations in Medical Education [Education]"
+      ]
+    },
+    {
+      "id": "A5124861786",
+      "name": "Paul Henderson",
+      "cites": 10,
+      "works": 1,
+      "inst": "University of Glasgow",
+      "topics": [
+        "Anomaly Detection Techniques and Applications [Artificial Intelligence]",
+        "Adversarial Robustness in Machine Learning [Artificial Intelligence]",
+        "Industrial Vision Systems and Defect Detection [Industrial and Manufacturing Engineering]"
+      ]
+    },
+    {
+      "id": "A5166000306",
+      "name": "Paul Henderson",
+      "cites": 8,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Advanced Neural Network Applications [Computer Vision and Pattern Recognition]",
+        "Domain Adaptation and Few-Shot Learning [Artificial Intelligence]",
+        "Machine Learning and Data Classification [Artificial Intelligence]"
+      ]
+    }
+  ],
+  "Roshan Ali": [
+    {
+      "id": "A5016213980",
+      "name": "Roshan Amber Ali",
+      "cites": 73,
+      "works": 3,
+      "inst": "National University of Modern Languages",
+      "topics": [
+        "EFL/ESL Teaching and Learning [Language and Linguistics]",
+        "Gender, Feminism, and Media [Gender Studies]",
+        "Gender and Feminist Studies [Gender Studies]"
+      ]
+    }
+  ],
+  "Stanley Cohen": [
+    {
+      "id": "A5105403596",
+      "name": "Stanley Cohen",
+      "cites": 123,
+      "works": 16,
+      "inst": "Thomas Jefferson University; Rutgers New Jersey Medical School; University of Pennsylvania",
+      "topics": [
+        "Criminal Justice and Penology [Law]",
+        "Journalism and Media Studies [Communication]",
+        "Crime, Deviance, and Social Control [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5168017438",
+      "name": "Stanley Cohen",
+      "cites": 24,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Social and Intergroup Psychology [Sociology and Political Science]",
+        "Psychometric Methodologies and Testing [Management Science and Operations Research]",
+        "Opinion Dynamics and Social Influence [Statistical and Nonlinear Physics]"
+      ]
+    },
+    {
+      "id": "A5119869232",
+      "name": "Stanley Cohen",
+      "cites": 9,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Criminal Justice and Penology [Law]",
+        "Decadence, Literature, and Society [Sociology and Political Science]",
+        "Crime, Deviance, and Social Control [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5021653059",
+      "name": "Stanley E. Cohen",
+      "cites": 5,
+      "works": 4,
+      "inst": "",
+      "topics": [
+        "Crime Patterns and Interventions [Sociology and Political Science]",
+        "Consumer Market Behavior and Pricing [Marketing]",
+        "Urban, Neighborhood, and Segregation Studies [Sociology and Political Science]"
+      ]
+    }
+  ],
+  "Michael Anderson": [
+    {
+      "id": "A5039742659",
+      "name": "Michael L. Anderson",
+      "cites": 6813,
+      "works": 93,
+      "inst": "Western University; Rotman Institute of Philosophy",
+      "topics": [
+        "Philosophy and Theoretical Science [Philosophy]",
+        "Embodied and Extended Cognition [Cognitive Neuroscience]",
+        "AI-based Problem Solving and Planning [Artificial Intelligence]"
+      ]
+    },
+    {
+      "id": "A5109881626",
+      "name": "Michael Anderson",
+      "cites": 767,
+      "works": 16,
+      "inst": "Harvard University",
+      "topics": [
+        "Ethics and Social Impacts of AI [Artificial Intelligence]",
+        "Philosophical Ethics and Theory [Philosophy]",
+        "Ethics in Business and Education [Organizational Behavior and Human Resource Management]"
+      ]
+    },
+    {
+      "id": "A5101823021",
+      "name": "Michael J. M. Anderson",
+      "cites": 3874,
+      "works": 51,
+      "inst": "University of Minnesota",
+      "topics": [
+        "Classical Antiquity Studies [Classics]",
+        "Ancient Mediterranean Archaeology and History [Archeology (arts and humanities)]",
+        "Classical Studies and Philology [Language and Linguistics]"
+      ]
+    }
+  ],
+  "Michael Ward": [
+    {
+      "id": "A5101435599",
+      "name": "Michael D. Ward",
+      "cites": 9755,
+      "works": 182,
+      "inst": "University of Exeter",
+      "topics": [
+        "International Relations and Foreign Policy [Political Science and International Relations]",
+        "Political Conflict and Governance [Sociology and Political Science]",
+        "Defense, Military, and Policy Studies [Economics and Econometrics]"
+      ]
+    },
+    {
+      "id": "A5015901560",
+      "name": "Steven Michael Ward",
+      "cites": 770,
+      "works": 44,
+      "inst": "University of Cambridge",
+      "topics": [
+        "International Relations and Foreign Policy [Political Science and International Relations]",
+        "Social Power and Status Dynamics [Sociology and Political Science]",
+        "Political Science Research and Education [Political Science and International Relations]"
+      ]
+    },
+    {
+      "id": "A5031594150",
+      "name": "Michael Robert Ward",
+      "cites": 2916,
+      "works": 81,
+      "inst": "The University of Texas at Arlington; Centre for European Economic Research",
+      "topics": [
+        "ICT Impact and Policies [Economics and Econometrics]",
+        "Merger and Competition Analysis [Economics and Econometrics]",
+        "Consumer Market Behavior and Pricing [Marketing]"
+      ]
+    },
+    {
+      "id": "A5085584633",
+      "name": "Michael Ward",
+      "cites": 247,
+      "works": 42,
+      "inst": "University of California, Los Angeles",
+      "topics": [
+        "Face Recognition and Perception [Cognitive Neuroscience]",
+        "Visual perception and processing mechanisms [Cognitive Neuroscience]",
+        "Reading and Literacy Development [Developmental and Educational Psychology]"
+      ]
+    }
+  ],
+  "Paul Connolly": [
+    {
+      "id": "A5081663338",
+      "name": "Paul J. Connolly",
+      "cites": 11272,
+      "works": 417,
+      "inst": "University of Manchester; University of Ulster",
+      "topics": [
+        "Atmospheric aerosols and clouds [Global and Planetary Change]",
+        "Atmospheric chemistry and aerosols [Atmospheric Science]",
+        "Early Childhood Education and Development [Education]"
+      ]
+    },
+    {
+      "id": "A5047314355",
+      "name": "Paul Connolly",
+      "cites": 94,
+      "works": 7,
+      "inst": "Integrated Radiological Services (United Kingdom)",
+      "topics": [
+        "Radiation Dose and Imaging [Radiology, Nuclear Medicine and Imaging]",
+        "Advanced Radiotherapy Techniques [Radiation]",
+        "Radiology practices and education [Radiology, Nuclear Medicine and Imaging]"
+      ]
+    },
+    {
+      "id": "A5061650755",
+      "name": "Paul H. Connolly",
+      "cites": 139,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Writing and Handwriting Education [Education]",
+        "Science Education and Pedagogy [Education]",
+        "Mathematics Education and Teaching Techniques [Education]"
+      ]
+    },
+    {
+      "id": "A5129282864",
+      "name": "Paul Connolly",
+      "cites": 13,
+      "works": 7,
+      "inst": "",
+      "topics": [
+        "Mentoring and Academic Development [Education]",
+        "Youth Development and Social Support [Developmental and Educational Psychology]",
+        "Early Childhood Education and Development [Education]"
+      ]
+    },
+    {
+      "id": "A5059387207",
+      "name": "Charles Paul Connolly",
+      "cites": 1,
+      "works": 1,
+      "inst": "The Ohio State University",
+      "topics": [
+        "Design Education and Practice [Mechanical Engineering]",
+        "Creativity in Education and Neuroscience [Experimental and Cognitive Psychology]",
+        "Visual and Cognitive Learning Processes [Experimental and Cognitive Psychology]"
+      ]
+    },
+    {
+      "id": "A5021251778",
+      "name": "Paul K. Connolly",
+      "cites": 4,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Criminal Justice and Corrections Analysis [Sociology and Political Science]",
+        "Criminal Justice and Penology [Law]",
+        "Criminal Law and Policy [Law]"
+      ]
+    },
+    {
+      "id": "A5071768678",
+      "name": "Paul H Connolly",
+      "cites": 0,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Reproductive Health and Contraception [Public Health, Environmental and Occupational Health]",
+        "Diversity and Career in Medicine [Gender Studies]",
+        "Medical Education and Admissions [Education]"
+      ]
+    }
+  ],
+  "Paul Kennedy": [
+    {
+      "id": "A5052682352",
+      "name": "Paul Kennedy",
+      "cites": 3724,
+      "works": 272,
+      "inst": "Yale University",
+      "topics": [
+        "International Relations and Foreign Policy [Political Science and International Relations]",
+        "Military History and Strategy [Political Science and International Relations]",
+        "World Wars: History, Literature, and Impact [Political Science and International Relations]"
+      ]
+    },
+    {
+      "id": "A5103434940",
+      "name": "Paul E. Kennedy",
+      "cites": 9657,
+      "works": 24,
+      "inst": "National Institutes of Health; National Institute of Allergy and Infectious Diseases",
+      "topics": [
+        "HIV Research and Treatment [Virology]",
+        "HIV/AIDS drug development and treatment [Infectious Diseases]",
+        "Analytical Methods in Pharmaceuticals [Analytical Chemistry]"
+      ]
+    },
+    {
+      "id": "A5102071655",
+      "name": "Paul Kennedy",
+      "cites": 139,
+      "works": 13,
+      "inst": "",
+      "topics": [
+        "Spanish History and Politics [History]",
+        "Electoral Systems and Political Participation [Political Science and International Relations]",
+        "Populism, Right-Wing Movements [Political Science and International Relations]"
+      ]
+    },
+    {
+      "id": "A5003390140",
+      "name": "Paul Kennedy",
+      "cites": 121,
+      "works": 8,
+      "inst": "Roberts Wesleyan College",
+      "topics": [
+        "Religion, Spirituality, and Psychology [Health]",
+        "Religion and Society Interactions [Sociology and Political Science]",
+        "Contemporary Christian Leadership and Education [Religious studies]"
+      ]
+    },
+    {
+      "id": "A5107870772",
+      "name": "Paul Kennedy",
+      "cites": 56,
+      "works": 3,
+      "inst": "Texas State University; Claremont Colleges",
+      "topics": [
+        "Mathematics Education and Teaching Techniques [Education]",
+        "Wildlife Ecology and Conservation [Ecology]",
+        "Land Use and Ecosystem Services [Global and Planetary Change]"
+      ]
+    },
+    {
+      "id": "A5163777247",
+      "name": "Paul Kennedy",
+      "cites": 52,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Electoral Systems and Political Participation [Political Science and International Relations]",
+        "Social Policy and Reform Studies [Political Science and International Relations]",
+        "Political and Economic history of UK and US [Political Science and International Relations]"
+      ]
+    },
+    {
+      "id": "A5161045525",
+      "name": "Paul Kennedy",
+      "cites": 36,
+      "works": 2,
+      "inst": "",
+      "topics": [
+        "Historical Economic and Social Studies [Economics and Econometrics]",
+        "World Systems and Global Transformations [Political Science and International Relations]",
+        "International Relations and Foreign Policy [Political Science and International Relations]"
+      ]
+    },
+    {
+      "id": "A5045886598",
+      "name": "Paul Kennedy",
+      "cites": 26,
+      "works": 4,
+      "inst": "Loughborough University",
+      "topics": [
+        "International Relations and Foreign Policy [Political Science and International Relations]",
+        "Religion and Society Interactions [Sociology and Political Science]",
+        "Gender and Feminist Studies [Gender Studies]"
+      ]
+    },
+    {
+      "id": "A5163952679",
+      "name": "Paul Kennedy",
+      "cites": 23,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Migration and Labor Dynamics [Sociology and Political Science]",
+        "Diaspora, migration, transnational identity [Demography]",
+        "Migration, Ethnicity, and Economy [Sociology and Political Science]"
+      ]
+    }
+  ],
+  "Richard Rhodes": [
+    {
+      "id": "A5110911496",
+      "name": "Richard Rhodes",
+      "cites": 29,
+      "works": 12,
+      "inst": "",
+      "topics": [
+        "Crime Patterns and Interventions [Sociology and Political Science]",
+        "Criminal Justice and Penology [Law]",
+        "Travel Writing and Literature [History]"
+      ]
+    },
+    {
+      "id": "A5025774161",
+      "name": "Richard Jeffrey Rhodes",
+      "cites": 23,
+      "works": 2,
+      "inst": "University of Pennsylvania",
+      "topics": [
+        "Teacher Education and Leadership Studies [Education]",
+        "Communication in Education and Healthcare [Social Psychology]",
+        "Educational Environments and Student Outcomes [Education]"
+      ]
+    },
+    {
+      "id": "A5042741298",
+      "name": "Richard O. Rhodes",
+      "cites": 10,
+      "works": 2,
+      "inst": "Tennessee Technological University",
+      "topics": [
+        "Advanced machining processes and optimization [Mechanical Engineering]",
+        "Solar Thermal and Photovoltaic Systems [Renewable Energy, Sustainability and the Environment]",
+        "Heat Transfer Mechanisms [Mechanical Engineering]"
+      ]
+    }
+  ],
+  "Gregory McCabe": [],
+  "Timberly Martin": [],
+  "Charles Murray": [
+    {
+      "id": "A5103975611",
+      "name": "Charles A. Murray",
+      "cites": 5403,
+      "works": 86,
+      "inst": "Manhattan Institute for Policy Research",
+      "topics": [
+        "Social Policy and Reform Studies [Political Science and International Relations]",
+        "Income, Poverty, and Inequality [Sociology and Political Science]",
+        "Intergenerational and Educational Inequality Studies [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5018700567",
+      "name": "R. Charles Murray",
+      "cites": 553,
+      "works": 26,
+      "inst": "Carnegie Mellon University",
+      "topics": [
+        "Innovative Teaching and Learning Methods [Developmental and Educational Psychology]",
+        "Intelligent Tutoring Systems and Adaptive Learning [Artificial Intelligence]",
+        "Teaching and Learning Programming [Computer Science Applications]"
+      ]
+    }
+  ],
+  "Douglas Murray": [
+    {
+      "id": "A5084652606",
+      "name": "Douglas W. Murray",
+      "cites": 548,
+      "works": 18,
+      "inst": "Virginia Tech",
+      "topics": [
+        "Recreation, Leisure, Wilderness Management [Tourism, Leisure and Hospitality Management]",
+        "Wine Industry and Tourism [Tourism, Leisure and Hospitality Management]",
+        "Sociology, History and Politics of Sport [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5075644587",
+      "name": "Douglas J. Murray",
+      "cites": 293,
+      "works": 9,
+      "inst": "New Mexico Military Institute",
+      "topics": [
+        "Literature: history, themes, analysis [Literature and Literary Theory]",
+        "Canadian Identity and History [History]",
+        "French Literature and Critical Theory [Literature and Literary Theory]"
+      ]
+    },
+    {
+      "id": "A5086625511",
+      "name": "Douglas Murray",
+      "cites": 14,
+      "works": 3,
+      "inst": "",
+      "topics": [
+        "Migration, Refugees, and Integration [Sociology and Political Science]",
+        "European Union Policy and Governance [Political Science and International Relations]",
+        "Terrorism, Counterterrorism, and Political Violence [Sociology and Political Science]"
+      ]
+    },
+    {
+      "id": "A5017530631",
+      "name": "Douglas P. Murray",
+      "cites": 42,
+      "works": 7,
+      "inst": "East–West Center; China Institute in America; Lingnan Foundation",
+      "topics": [
+        "International Relations and Foreign Policy [Political Science and International Relations]",
+        "Chinese history and philosophy [History]",
+        "Twentieth Century Scientific Developments [History and Philosophy of Science]"
+      ]
+    },
+    {
+      "id": "A5080055113",
+      "name": "Douglas M. Murray",
+      "cites": 28,
+      "works": 17,
+      "inst": "University of Glasgow",
+      "topics": [
+        "Reformation and Early Modern Christianity [History]",
+        "Scottish History and National Identity [History]",
+        "Religion and Society Interactions [Sociology and Political Science]"
+      ]
+    }
+  ],
+  "Barry Sugarman": [
+    {
+      "id": "A5079901271",
+      "name": "Barry Sugarman",
+      "cites": 503,
+      "works": 42,
+      "inst": "Society for Organizational Learning; University of Massachusetts Boston",
+      "topics": [
+        "Organizational Learning and Leadership [Organizational Behavior and Human Resource Management]",
+        "Organizational Change and Leadership [Organizational Behavior and Human Resource Management]",
+        "Management and Organizational Studies [Organizational Behavior and Human Resource Management]"
+      ]
+    },
+    {
+      "id": "A5161072551",
+      "name": "Barry Sugarman",
+      "cites": 0,
+      "works": 1,
+      "inst": "",
+      "topics": [
+        "Values and Moral Education [Education]",
+        "Education, Philosophy, and Society [Philosophy]",
+        "Education and Character Development [Education]"
+      ]
+    }
+  ]
+}

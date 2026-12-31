@@ -1,0 +1,2208 @@
+{
+  "meta": {
+    "title": "9699 学者卡牌稀有度草案 v0.1",
+    "generated_at": "2026-12-29T03:23:26.438Z",
+    "openalex_snapshot_date": "2026-12-29",
+    "source": "scholar-master.json",
+    "pool_size": 200,
+    "all_people_count": 222,
+    "unranked_count": 22,
+    "ranking_rule": "仅入池 scholar-master.json 中 citation_quality=standard 的作者档案；按 OpenAlex cited_by_count 降序；配额 5%/15%/25%/30%/25% 分入 UR/SR/R/N/C。",
+    "direction_note": "当前草案把“被引越高”映射为“稀有度越高”。这只是抽卡设计选择，不是数据事实；若想反过来让冷门/低被引成为高稀有度，直接翻转档位即可。",
+    "meaning_note": "OpenAlex 是作者总被引量（含期刊/专著/章节等可索引作品），不是“教材提及次数”，也不等于“学生认知稀有度”。低被引不等于不重要，很多经典专著没有被充分索引。",
+    "pack_preview": {
+      "rule": "每包 5 张；前 4 张在入池学者中均匀抽取（可重复）；若前 4 张没有 SR/UR，第 5 张从 SR/UR 池中均匀抽取，否则第 5 张也从全池均匀抽取。",
+      "high_tiers": [
+        "UR",
+        "SR"
+      ],
+      "expected_count_per_pack": {
+        "UR": 0.3319,
+        "SR": 0.9958,
+        "R": 1.1476,
+        "N": 1.3771,
+        "C": 1.1476
+      },
+      "probability_first_four_have_no_high": 0.4096,
+      "caveat": "仅为规则示意，实际游戏若按卡牌权重/不重复抽取/保底累积，需要重算概率。"
+    }
+  },
+  "tiers": [
+    {
+      "key": "UR",
+      "label": "传说",
+      "count": 10,
+      "share_of_pool": 0.05,
+      "citation_max": 511151,
+      "citation_min": 80360
+    },
+    {
+      "key": "SR",
+      "label": "史诗",
+      "count": 30,
+      "share_of_pool": 0.15,
+      "citation_max": 76549,
+      "citation_min": 26966
+    },
+    {
+      "key": "R",
+      "label": "稀有",
+      "count": 50,
+      "share_of_pool": 0.25,
+      "citation_max": 24078,
+      "citation_min": 6734
+    },
+    {
+      "key": "N",
+      "label": "普通",
+      "count": 60,
+      "share_of_pool": 0.3,
+      "citation_max": 6709,
+      "citation_min": 1283
+    },
+    {
+      "key": "C",
+      "label": "基础",
+      "count": 50,
+      "share_of_pool": 0.25,
+      "citation_max": 1250,
+      "citation_min": 32
+    }
+  ],
+  "cards": [
+    {
+      "scholar_id": "sc_albert-bandura",
+      "name": "Albert Bandura",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 511151,
+      "works_count": 378,
+      "rank": 1,
+      "source_url": "https://openalex.org/A5110910530"
+    },
+    {
+      "scholar_id": "sc_pierre-bourdieu",
+      "name": "Pierre Bourdieu",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 262654,
+      "works_count": 1107,
+      "rank": 2,
+      "source_url": "https://openalex.org/A5035242470"
+    },
+    {
+      "scholar_id": "sc_simon-baron-cohen",
+      "name": "Simon Baron-Cohen",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 200886,
+      "works_count": 1310,
+      "rank": 3,
+      "source_url": "https://openalex.org/A5039112406"
+    },
+    {
+      "scholar_id": "sc_judith-butler",
+      "name": "Judith Butler",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 146949,
+      "works_count": 882,
+      "rank": 4,
+      "source_url": "https://openalex.org/A5074092725"
+    },
+    {
+      "scholar_id": "sc_noam-chomsky",
+      "name": "Noam Chomsky",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 138315,
+      "works_count": 1507,
+      "rank": 5,
+      "source_url": "https://openalex.org/A5072532913"
+    },
+    {
+      "scholar_id": "sc_jeffrey-sachs",
+      "name": "Jeffrey Sachs",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 118115,
+      "works_count": 1247,
+      "rank": 6,
+      "source_url": "https://openalex.org/A5053249725"
+    },
+    {
+      "scholar_id": "sc_david-harvey",
+      "name": "David Harvey",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 99568,
+      "works_count": 416,
+      "rank": 7,
+      "source_url": "https://openalex.org/A5060947607"
+    },
+    {
+      "scholar_id": "sc_anthony-giddens",
+      "name": "Anthony Giddens",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 87853,
+      "works_count": 463,
+      "rank": 8,
+      "source_url": "https://openalex.org/A5034980949"
+    },
+    {
+      "scholar_id": "sc_robert-rosenthal",
+      "name": "Robert Rosenthal",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 85646,
+      "works_count": 472,
+      "rank": 9,
+      "source_url": "https://openalex.org/A5110407899"
+    },
+    {
+      "scholar_id": "sc_jean-piaget",
+      "name": "Jean Piaget",
+      "tier": "UR",
+      "tier_label": "传说",
+      "cited_by_count": 80360,
+      "works_count": 1062,
+      "rank": 10,
+      "source_url": "https://openalex.org/A5054347387"
+    },
+    {
+      "scholar_id": "sc_stephen-ball",
+      "name": "Stephen Ball",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 76549,
+      "works_count": 559,
+      "rank": 11,
+      "source_url": "https://openalex.org/A5033821921"
+    },
+    {
+      "scholar_id": "sc_raewyn-connell",
+      "name": "Raewyn Connell",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 75784,
+      "works_count": 547,
+      "rank": 12,
+      "source_url": "https://openalex.org/A5060151416"
+    },
+    {
+      "scholar_id": "sc_robert-merton",
+      "name": "Robert Merton",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 69810,
+      "works_count": 288,
+      "rank": 13,
+      "source_url": "https://openalex.org/A5112712778"
+    },
+    {
+      "scholar_id": "sc_ulrich-beck",
+      "name": "Ulrich Beck",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 66483,
+      "works_count": 545,
+      "rank": 14,
+      "source_url": "https://openalex.org/A5004837908"
+    },
+    {
+      "scholar_id": "sc_manuel-castells",
+      "name": "Manuel Castells",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 66140,
+      "works_count": 717,
+      "rank": 15,
+      "source_url": "https://openalex.org/A5108111179"
+    },
+    {
+      "scholar_id": "sc_hans-eysenck",
+      "name": "Hans Eysenck",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 63193,
+      "works_count": 1674,
+      "rank": 16,
+      "source_url": "https://openalex.org/A5110689129"
+    },
+    {
+      "scholar_id": "sc_stuart-hall",
+      "name": "Stuart Hall",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 61077,
+      "works_count": 610,
+      "rank": 17,
+      "source_url": "https://openalex.org/A5104058935"
+    },
+    {
+      "scholar_id": "sc_clifford-geertz",
+      "name": "Clifford Geertz",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 54746,
+      "works_count": 284,
+      "rank": 18,
+      "source_url": "https://openalex.org/A5110330477"
+    },
+    {
+      "scholar_id": "sc_howard-becker",
+      "name": "Howard Becker",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 52785,
+      "works_count": 535,
+      "rank": 19,
+      "source_url": "https://openalex.org/A5086072624"
+    },
+    {
+      "scholar_id": "sc_thomas-kuhn",
+      "name": "Thomas Kuhn",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 51093,
+      "works_count": 171,
+      "rank": 20,
+      "source_url": "https://openalex.org/A5102738088"
+    },
+    {
+      "scholar_id": "sc_samuel-bowles",
+      "name": "Samuel Bowles",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 47163,
+      "works_count": 526,
+      "rank": 21,
+      "source_url": "https://openalex.org/A5062793544"
+    },
+    {
+      "scholar_id": "sc_arlie-hochschild",
+      "name": "Arlie Hochschild",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 44890,
+      "works_count": 213,
+      "rank": 22,
+      "source_url": "https://openalex.org/A5028863339"
+    },
+    {
+      "scholar_id": "sc_saskia-sassen",
+      "name": "Saskia Sassen",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 44559,
+      "works_count": 662,
+      "rank": 23,
+      "source_url": "https://openalex.org/A5056309382"
+    },
+    {
+      "scholar_id": "sc_johan-galtung",
+      "name": "Johan Galtung",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 44104,
+      "works_count": 684,
+      "rank": 24,
+      "source_url": "https://openalex.org/A5113994033"
+    },
+    {
+      "scholar_id": "sc_henry-giroux",
+      "name": "Henry Giroux",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 43311,
+      "works_count": 1024,
+      "rank": 25,
+      "source_url": "https://openalex.org/A5003352720"
+    },
+    {
+      "scholar_id": "sc_george-borjas",
+      "name": "George Borjas",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 42453,
+      "works_count": 362,
+      "rank": 26,
+      "source_url": "https://openalex.org/A5003739742"
+    },
+    {
+      "scholar_id": "sc_howard-gardner",
+      "name": "Howard Gardner",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 42302,
+      "works_count": 654,
+      "rank": 27,
+      "source_url": "https://openalex.org/A5024191166"
+    },
+    {
+      "scholar_id": "sc_talcott-parsons",
+      "name": "Talcott Parsons",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 41370,
+      "works_count": 355,
+      "rank": 28,
+      "source_url": "https://openalex.org/A5027748495"
+    },
+    {
+      "scholar_id": "sc_samuel-p-huntington",
+      "name": "Samuel P. Huntington",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 36628,
+      "works_count": 280,
+      "rank": 29,
+      "source_url": "https://openalex.org/A5073107749"
+    },
+    {
+      "scholar_id": "sc_max-weber",
+      "name": "Max Weber",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 36243,
+      "works_count": 864,
+      "rank": 30,
+      "source_url": "https://openalex.org/A5108348115"
+    },
+    {
+      "scholar_id": "sc_herbert-gintis",
+      "name": "Herbert Gintis",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 35761,
+      "works_count": 431,
+      "rank": 31,
+      "source_url": "https://openalex.org/A5018797763"
+    },
+    {
+      "scholar_id": "sc_henry-jenkins",
+      "name": "Henry Jenkins",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 35643,
+      "works_count": 389,
+      "rank": 32,
+      "source_url": "https://openalex.org/A5009274666"
+    },
+    {
+      "scholar_id": "sc_immanuel-wallerstein",
+      "name": "Immanuel Wallerstein",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 33278,
+      "works_count": 893,
+      "rank": 33,
+      "source_url": "https://openalex.org/A5033277158"
+    },
+    {
+      "scholar_id": "sc_bell-hooks",
+      "name": "bell hooks",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 31519,
+      "works_count": 285,
+      "rank": 34,
+      "source_url": "https://openalex.org/A5004079943"
+    },
+    {
+      "scholar_id": "sc_jean-baudrillard",
+      "name": "Jean Baudrillard",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 31092,
+      "works_count": 502,
+      "rank": 35,
+      "source_url": "https://openalex.org/A5060293091"
+    },
+    {
+      "scholar_id": "sc_diane-reay",
+      "name": "Diane Reay",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 30947,
+      "works_count": 268,
+      "rank": 36,
+      "source_url": "https://openalex.org/A5082339525"
+    },
+    {
+      "scholar_id": "sc_elihu-katz",
+      "name": "Elihu Katz",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 30545,
+      "works_count": 273,
+      "rank": 37,
+      "source_url": "https://openalex.org/A5111599697"
+    },
+    {
+      "scholar_id": "sc_emile-durkheim",
+      "name": "Émile Durkheim",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 27575,
+      "works_count": 832,
+      "rank": 38,
+      "source_url": "https://openalex.org/A5082331920"
+    },
+    {
+      "scholar_id": "sc_john-goldthorpe",
+      "name": "John Goldthorpe",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 27167,
+      "works_count": 333,
+      "rank": 39,
+      "source_url": "https://openalex.org/A5069735487"
+    },
+    {
+      "scholar_id": "sc_christian-fuchs",
+      "name": "Christian Fuchs",
+      "tier": "SR",
+      "tier_label": "史诗",
+      "cited_by_count": 26966,
+      "works_count": 669,
+      "rank": 40,
+      "source_url": "https://openalex.org/A5060268505"
+    },
+    {
+      "scholar_id": "sc_alvin-gouldner",
+      "name": "Alvin Gouldner",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 24078,
+      "works_count": 177,
+      "rank": 41,
+      "source_url": "https://openalex.org/A5110332819"
+    },
+    {
+      "scholar_id": "sc_annette-lareau",
+      "name": "Annette Lareau",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 24060,
+      "works_count": 142,
+      "rank": 42,
+      "source_url": "https://openalex.org/A5017857804"
+    },
+    {
+      "scholar_id": "sc_richard-herrnstein",
+      "name": "Richard Herrnstein",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 24033,
+      "works_count": 164,
+      "rank": 43,
+      "source_url": "https://openalex.org/A5007803762"
+    },
+    {
+      "scholar_id": "sc_andrew-sayer",
+      "name": "Andrew Sayer",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 23329,
+      "works_count": 265,
+      "rank": 44,
+      "source_url": "https://openalex.org/A5058397264"
+    },
+    {
+      "scholar_id": "sc_arthur-jensen",
+      "name": "Arthur Jensen",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 23169,
+      "works_count": 377,
+      "rank": 45,
+      "source_url": "https://openalex.org/A5103561785"
+    },
+    {
+      "scholar_id": "sc_robert-dahl",
+      "name": "Robert Dahl",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 23102,
+      "works_count": 246,
+      "rank": 46,
+      "source_url": "https://openalex.org/A5054228792"
+    },
+    {
+      "scholar_id": "sc_stephen-castles",
+      "name": "Stephen Castles",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 21974,
+      "works_count": 292,
+      "rank": 47,
+      "source_url": "https://openalex.org/A5048411936"
+    },
+    {
+      "scholar_id": "sc_guy-standing",
+      "name": "Guy Standing",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 21890,
+      "works_count": 387,
+      "rank": 48,
+      "source_url": "https://openalex.org/A5000958204"
+    },
+    {
+      "scholar_id": "sc_james-banks",
+      "name": "James Banks",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 21634,
+      "works_count": 272,
+      "rank": 49,
+      "source_url": "https://openalex.org/A5024723921"
+    },
+    {
+      "scholar_id": "sc_george-ritzer",
+      "name": "George Ritzer",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 21281,
+      "works_count": 367,
+      "rank": 50,
+      "source_url": "https://openalex.org/A5070371756"
+    },
+    {
+      "scholar_id": "sc_ann-oakley",
+      "name": "Ann Oakley",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 21050,
+      "works_count": 594,
+      "rank": 51,
+      "source_url": "https://openalex.org/A5073148912"
+    },
+    {
+      "scholar_id": "sc_basil-bernstein",
+      "name": "Basil Bernstein",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 20494,
+      "works_count": 222,
+      "rank": 52,
+      "source_url": "https://openalex.org/A5113467182"
+    },
+    {
+      "scholar_id": "sc_sherry-turkle",
+      "name": "Sherry Turkle",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 19944,
+      "works_count": 159,
+      "rank": 53,
+      "source_url": "https://openalex.org/A5018775376"
+    },
+    {
+      "scholar_id": "sc_louise-archer",
+      "name": "Louise Archer",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 19193,
+      "works_count": 273,
+      "rank": 54,
+      "source_url": "https://openalex.org/A5004863983"
+    },
+    {
+      "scholar_id": "sc_george-herbert-mead",
+      "name": "George Herbert Mead",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 19144,
+      "works_count": 150,
+      "rank": 55,
+      "source_url": "https://openalex.org/A5111378233"
+    },
+    {
+      "scholar_id": "sc_jay-blumler",
+      "name": "Jay Blumler",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 17949,
+      "works_count": 172,
+      "rank": 56,
+      "source_url": "https://openalex.org/A5112022939"
+    },
+    {
+      "scholar_id": "sc_roland-robertson",
+      "name": "Roland Robertson",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 15970,
+      "works_count": 258,
+      "rank": 57,
+      "source_url": "https://openalex.org/A5110155555"
+    },
+    {
+      "scholar_id": "sc_ha-joon-chang",
+      "name": "Ha-Joon Chang",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 15516,
+      "works_count": 253,
+      "rank": 58,
+      "source_url": "https://openalex.org/A5016553509"
+    },
+    {
+      "scholar_id": "sc_louis-althusser",
+      "name": "Louis Althusser",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 15369,
+      "works_count": 402,
+      "rank": 59,
+      "source_url": "https://openalex.org/A5067972504"
+    },
+    {
+      "scholar_id": "sc_herbert-gans",
+      "name": "Herbert Gans",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 14887,
+      "works_count": 256,
+      "rank": 60,
+      "source_url": "https://openalex.org/A5109903059"
+    },
+    {
+      "scholar_id": "sc_michael-sandel",
+      "name": "Michael Sandel",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 13693,
+      "works_count": 197,
+      "rank": 61,
+      "source_url": "https://openalex.org/A5024672426"
+    },
+    {
+      "scholar_id": "sc_michael-f-d-young",
+      "name": "Michael F. D. Young",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 13425,
+      "works_count": 235,
+      "rank": 62,
+      "source_url": "https://openalex.org/A5062136731"
+    },
+    {
+      "scholar_id": "sc_jean-francois-lyotard",
+      "name": "Jean-François Lyotard",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 13256,
+      "works_count": 449,
+      "rank": 63,
+      "source_url": "https://openalex.org/A5111735116"
+    },
+    {
+      "scholar_id": "sc_david-gillborn",
+      "name": "David Gillborn",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 13133,
+      "works_count": 215,
+      "rank": 64,
+      "source_url": "https://openalex.org/A5023628866"
+    },
+    {
+      "scholar_id": "sc_ivan-illich",
+      "name": "Ivan Illich",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 12124,
+      "works_count": 247,
+      "rank": 65,
+      "source_url": "https://openalex.org/A5018958570"
+    },
+    {
+      "scholar_id": "sc_friedrich-engels",
+      "name": "Friedrich Engels",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 11777,
+      "works_count": 1745,
+      "rank": 66,
+      "source_url": "https://openalex.org/A5108138045"
+    },
+    {
+      "scholar_id": "sc_catherine-hakim",
+      "name": "Catherine Hakim",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 11153,
+      "works_count": 236,
+      "rank": 67,
+      "source_url": "https://openalex.org/A5059721466"
+    },
+    {
+      "scholar_id": "sc_becky-francis",
+      "name": "Becky Francis",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 11051,
+      "works_count": 213,
+      "rank": 68,
+      "source_url": "https://openalex.org/A5081456247"
+    },
+    {
+      "scholar_id": "sc_paul-lazarsfeld",
+      "name": "Paul Lazarsfeld",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 10887,
+      "works_count": 295,
+      "rank": 69,
+      "source_url": "https://openalex.org/A5078937078"
+    },
+    {
+      "scholar_id": "sc_robin-cohen",
+      "name": "Robin Cohen",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 10375,
+      "works_count": 371,
+      "rank": 70,
+      "source_url": "https://openalex.org/A5000636604"
+    },
+    {
+      "scholar_id": "sc_william-whyte",
+      "name": "William Whyte",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 10172,
+      "works_count": 316,
+      "rank": 71,
+      "source_url": "https://openalex.org/A5000160202"
+    },
+    {
+      "scholar_id": "sc_denis-mcquail",
+      "name": "Denis McQuail",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 10133,
+      "works_count": 243,
+      "rank": 72,
+      "source_url": "https://openalex.org/A5087882199"
+    },
+    {
+      "scholar_id": "sc_kingsley-davis",
+      "name": "Kingsley Davis",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 9927,
+      "works_count": 196,
+      "rank": 73,
+      "source_url": "https://openalex.org/A5109953582"
+    },
+    {
+      "scholar_id": "sc_antonio-gramsci",
+      "name": "Antonio Gramsci",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 9863,
+      "works_count": 328,
+      "rank": 74,
+      "source_url": "https://openalex.org/A5053806215"
+    },
+    {
+      "scholar_id": "sc_andre-gunder-frank",
+      "name": "André Gunder Frank",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 9489,
+      "works_count": 331,
+      "rank": 75,
+      "source_url": "https://openalex.org/A5109832124"
+    },
+    {
+      "scholar_id": "sc_lyn-craig",
+      "name": "Lyn Craig",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 9305,
+      "works_count": 131,
+      "rank": 76,
+      "source_url": "https://openalex.org/A5039537672"
+    },
+    {
+      "scholar_id": "sc_william-goode",
+      "name": "William Goode",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 8661,
+      "works_count": 126,
+      "rank": 77,
+      "source_url": "https://openalex.org/A5112359246"
+    },
+    {
+      "scholar_id": "sc_nigel-south",
+      "name": "Nigel South",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 8344,
+      "works_count": 347,
+      "rank": 78,
+      "source_url": "https://openalex.org/A5072605005"
+    },
+    {
+      "scholar_id": "sc_barbara-risman",
+      "name": "Barbara Risman",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7938,
+      "works_count": 133,
+      "rank": 79,
+      "source_url": "https://openalex.org/A5072332970"
+    },
+    {
+      "scholar_id": "sc_robert-mcchesney",
+      "name": "Robert McChesney",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7657,
+      "works_count": 190,
+      "rank": 80,
+      "source_url": "https://openalex.org/A5003085881"
+    },
+    {
+      "scholar_id": "sc_peter-laslett",
+      "name": "Peter Laslett",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7636,
+      "works_count": 237,
+      "rank": 81,
+      "source_url": "https://openalex.org/A5040370169"
+    },
+    {
+      "scholar_id": "sc_george-murdock",
+      "name": "George Murdock",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7590,
+      "works_count": 133,
+      "rank": 82,
+      "source_url": "https://openalex.org/A5075158382"
+    },
+    {
+      "scholar_id": "sc_walt-whitman-rostow",
+      "name": "Walt Whitman Rostow",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7371,
+      "works_count": 766,
+      "rank": 83,
+      "source_url": "https://openalex.org/A5061378543"
+    },
+    {
+      "scholar_id": "sc_nicholas-negroponte",
+      "name": "Nicholas Negroponte",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7195,
+      "works_count": 86,
+      "rank": 84,
+      "source_url": "https://openalex.org/A5053910694"
+    },
+    {
+      "scholar_id": "sc_ben-barber",
+      "name": "Ben Barber",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7088,
+      "works_count": 287,
+      "rank": 85,
+      "source_url": "https://openalex.org/A5109802190"
+    },
+    {
+      "scholar_id": "sc_alice-sullivan",
+      "name": "Alice Sullivan",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 7018,
+      "works_count": 133,
+      "rank": 86,
+      "source_url": "https://openalex.org/A5030484951"
+    },
+    {
+      "scholar_id": "sc_khalid-koser",
+      "name": "Khalid Koser",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 6855,
+      "works_count": 198,
+      "rank": 87,
+      "source_url": "https://openalex.org/A5047127473"
+    },
+    {
+      "scholar_id": "sc_peter-saunders",
+      "name": "Peter Saunders",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 6853,
+      "works_count": 322,
+      "rank": 88,
+      "source_url": "https://openalex.org/A5079898195"
+    },
+    {
+      "scholar_id": "sc_philippe-aries",
+      "name": "Philippe Ariès",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 6774,
+      "works_count": 178,
+      "rank": 89,
+      "source_url": "https://openalex.org/A5063604166"
+    },
+    {
+      "scholar_id": "sc_thomas-friedman",
+      "name": "Thomas Friedman",
+      "tier": "R",
+      "tier_label": "稀有",
+      "cited_by_count": 6734,
+      "works_count": 72,
+      "rank": 90,
+      "source_url": "https://openalex.org/A5060219470"
+    },
+    {
+      "scholar_id": "sc_eric-klinenberg",
+      "name": "Eric Klinenberg",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 6709,
+      "works_count": 106,
+      "rank": 91,
+      "source_url": "https://openalex.org/A5040145943"
+    },
+    {
+      "scholar_id": "sc_philip-vernon",
+      "name": "Philip Vernon",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 6055,
+      "works_count": 255,
+      "rank": 92,
+      "source_url": "https://openalex.org/A5108407347"
+    },
+    {
+      "scholar_id": "sc_lenore-jacobson",
+      "name": "Lenore Jacobson",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5770,
+      "works_count": 8,
+      "rank": 93,
+      "source_url": "https://openalex.org/A5089656762"
+    },
+    {
+      "scholar_id": "sc_neil-postman",
+      "name": "Neil Postman",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5738,
+      "works_count": 141,
+      "rank": 94,
+      "source_url": "https://openalex.org/A5057996612"
+    },
+    {
+      "scholar_id": "sc_edmund-leach",
+      "name": "Edmund Leach",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5556,
+      "works_count": 280,
+      "rank": 95,
+      "source_url": "https://openalex.org/A5104071894"
+    },
+    {
+      "scholar_id": "sc_christin-melanie-vauclair",
+      "name": "Christin-Melanie Vauclair",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5532,
+      "works_count": 146,
+      "rank": 96,
+      "source_url": "https://openalex.org/A5017677648"
+    },
+    {
+      "scholar_id": "sc_manfred-steger",
+      "name": "Manfred Steger",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5506,
+      "works_count": 314,
+      "rank": 97,
+      "source_url": "https://openalex.org/A5059645598"
+    },
+    {
+      "scholar_id": "sc_christine-skelton",
+      "name": "Christine Skelton",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5416,
+      "works_count": 106,
+      "rank": 98,
+      "source_url": "https://openalex.org/A5109076986"
+    },
+    {
+      "scholar_id": "sc_charles-murray",
+      "name": "Charles Murray",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5403,
+      "works_count": 86,
+      "rank": 99,
+      "source_url": "https://openalex.org/A5103975611"
+    },
+    {
+      "scholar_id": "sc_niaz-asadullah",
+      "name": "Niaz Asadullah",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5197,
+      "works_count": 178,
+      "rank": 100,
+      "source_url": "https://openalex.org/A5091853933"
+    },
+    {
+      "scholar_id": "sc_richard-edwards",
+      "name": "Richard Edwards",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 5004,
+      "works_count": 98,
+      "rank": 101,
+      "source_url": "https://openalex.org/A5101721463"
+    },
+    {
+      "scholar_id": "sc_david-gauntlett",
+      "name": "David Gauntlett",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4996,
+      "works_count": 111,
+      "rank": 102,
+      "source_url": "https://openalex.org/A5064585519"
+    },
+    {
+      "scholar_id": "sc_robin-usher",
+      "name": "Robin Usher",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4702,
+      "works_count": 156,
+      "rank": 103,
+      "source_url": "https://openalex.org/A5079130978"
+    },
+    {
+      "scholar_id": "sc_deborah-youdell",
+      "name": "Deborah Youdell",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4690,
+      "works_count": 88,
+      "rank": 104,
+      "source_url": "https://openalex.org/A5058316380"
+    },
+    {
+      "scholar_id": "sc_heidi-safia-mirza",
+      "name": "Heidi Safia Mirza",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4674,
+      "works_count": 103,
+      "rank": 105,
+      "source_url": "https://openalex.org/A5113702850"
+    },
+    {
+      "scholar_id": "sc_desmond-morris",
+      "name": "Desmond Morris",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4668,
+      "works_count": 139,
+      "rank": 106,
+      "source_url": "https://openalex.org/A5109862101"
+    },
+    {
+      "scholar_id": "sc_sudhir-venkatesh",
+      "name": "Sudhir Venkatesh",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4661,
+      "works_count": 99,
+      "rank": 107,
+      "source_url": "https://openalex.org/A5108635780"
+    },
+    {
+      "scholar_id": "sc_albert-halsey",
+      "name": "Albert Halsey",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4511,
+      "works_count": 230,
+      "rank": 108,
+      "source_url": "https://openalex.org/A5015060123"
+    },
+    {
+      "scholar_id": "sc_erich-goode",
+      "name": "Erich Goode",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4241,
+      "works_count": 197,
+      "rank": 109,
+      "source_url": "https://openalex.org/A5078174027"
+    },
+    {
+      "scholar_id": "sc_jan-pakulski",
+      "name": "Jan Pakulski",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4236,
+      "works_count": 200,
+      "rank": 110,
+      "source_url": "https://openalex.org/A5028288668"
+    },
+    {
+      "scholar_id": "sc_mairtin-mac-an-ghaill",
+      "name": "Máirtín Mac an Ghaill",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4219,
+      "works_count": 100,
+      "rank": 111,
+      "source_url": "https://openalex.org/A5029194346"
+    },
+    {
+      "scholar_id": "sc_james-w-b-douglas",
+      "name": "James W.B. Douglas",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4199,
+      "works_count": 186,
+      "rank": 112,
+      "source_url": "https://openalex.org/A5012499523"
+    },
+    {
+      "scholar_id": "sc_wilbert-moore",
+      "name": "Wilbert Moore",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 4171,
+      "works_count": 206,
+      "rank": 113,
+      "source_url": "https://openalex.org/A5109805634"
+    },
+    {
+      "scholar_id": "sc_carolyn-jackson",
+      "name": "Carolyn Jackson",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3733,
+      "works_count": 69,
+      "rank": 114,
+      "source_url": "https://openalex.org/A5064913698"
+    },
+    {
+      "scholar_id": "sc_dale-spender",
+      "name": "Dale Spender",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3711,
+      "works_count": 106,
+      "rank": 115,
+      "source_url": "https://openalex.org/A5003350493"
+    },
+    {
+      "scholar_id": "sc_sue-sharpe",
+      "name": "Sue Sharpe",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3578,
+      "works_count": 62,
+      "rank": 116,
+      "source_url": "https://openalex.org/A5038063543"
+    },
+    {
+      "scholar_id": "sc_nachman-ben-yehuda",
+      "name": "Nachman Ben-Yehuda",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3529,
+      "works_count": 138,
+      "rank": 117,
+      "source_url": "https://openalex.org/A5036462258"
+    },
+    {
+      "scholar_id": "sc_dennis-wrong",
+      "name": "Dennis Wrong",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3364,
+      "works_count": 166,
+      "rank": 118,
+      "source_url": "https://openalex.org/A5031571011"
+    },
+    {
+      "scholar_id": "sc_edward-herman",
+      "name": "Edward Herman",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3345,
+      "works_count": 128,
+      "rank": 119,
+      "source_url": "https://openalex.org/A5066626954"
+    },
+    {
+      "scholar_id": "sc_paul-willis",
+      "name": "Paul Willis",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3262,
+      "works_count": 47,
+      "rank": 120,
+      "source_url": "https://openalex.org/A5059972374"
+    },
+    {
+      "scholar_id": "sc_rhona-rapoport",
+      "name": "Rhona Rapoport",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3165,
+      "works_count": 82,
+      "rank": 121,
+      "source_url": "https://openalex.org/A5108388151"
+    },
+    {
+      "scholar_id": "sc_angela-dale",
+      "name": "Angela Dale",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3112,
+      "works_count": 188,
+      "rank": 122,
+      "source_url": "https://openalex.org/A5108477527"
+    },
+    {
+      "scholar_id": "sc_robert-rapoport",
+      "name": "Robert Rapoport",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3107,
+      "works_count": 115,
+      "rank": 123,
+      "source_url": "https://openalex.org/A5108568807"
+    },
+    {
+      "scholar_id": "sc_charles-cooley",
+      "name": "Charles Cooley",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3068,
+      "works_count": 138,
+      "rank": 124,
+      "source_url": "https://openalex.org/A5032268593"
+    },
+    {
+      "scholar_id": "sc_malcolm-waters",
+      "name": "Malcolm Waters",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 3040,
+      "works_count": 66,
+      "rank": 125,
+      "source_url": "https://openalex.org/A5110481523"
+    },
+    {
+      "scholar_id": "sc_jeffrey-haynes",
+      "name": "Jeffrey Haynes",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2931,
+      "works_count": 359,
+      "rank": 126,
+      "source_url": "https://openalex.org/A5009330957"
+    },
+    {
+      "scholar_id": "sc_germaine-greer",
+      "name": "Germaine Greer",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2917,
+      "works_count": 201,
+      "rank": 127,
+      "source_url": "https://openalex.org/A5001823226"
+    },
+    {
+      "scholar_id": "sc_james-lull",
+      "name": "James Lull",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2784,
+      "works_count": 83,
+      "rank": 128,
+      "source_url": "https://openalex.org/A5022925691"
+    },
+    {
+      "scholar_id": "sc_gustavo-esteva",
+      "name": "Gustavo Esteva",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2684,
+      "works_count": 127,
+      "rank": 129,
+      "source_url": "https://openalex.org/A5112335604"
+    },
+    {
+      "scholar_id": "sc_loraine-gelsthorpe",
+      "name": "Loraine Gelsthorpe",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2627,
+      "works_count": 167,
+      "rank": 130,
+      "source_url": "https://openalex.org/A5044959880"
+    },
+    {
+      "scholar_id": "sc_deborah-chambers",
+      "name": "Deborah Chambers",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2559,
+      "works_count": 97,
+      "rank": 131,
+      "source_url": "https://openalex.org/A5057714547"
+    },
+    {
+      "scholar_id": "sc_ben-baumberg",
+      "name": "Ben Baumberg",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2470,
+      "works_count": 113,
+      "rank": 132,
+      "source_url": "https://openalex.org/A5035695727"
+    },
+    {
+      "scholar_id": "sc_douglas-bourn",
+      "name": "Douglas Bourn",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2411,
+      "works_count": 181,
+      "rank": 133,
+      "source_url": "https://openalex.org/A5005811929"
+    },
+    {
+      "scholar_id": "sc_naomi-wolf",
+      "name": "Naomi Wolf",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2384,
+      "works_count": 37,
+      "rank": 134,
+      "source_url": "https://openalex.org/A5065609769"
+    },
+    {
+      "scholar_id": "sc_stuart-foster",
+      "name": "Stuart Foster",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2267,
+      "works_count": 85,
+      "rank": 135,
+      "source_url": "https://openalex.org/A5086911101"
+    },
+    {
+      "scholar_id": "sc_otto-klineberg",
+      "name": "Otto Klineberg",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2241,
+      "works_count": 263,
+      "rank": 136,
+      "source_url": "https://openalex.org/A5016419102"
+    },
+    {
+      "scholar_id": "sc_auguste-comte",
+      "name": "Auguste Comte",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2223,
+      "works_count": 555,
+      "rank": 137,
+      "source_url": "https://openalex.org/A5038837389"
+    },
+    {
+      "scholar_id": "sc_annette-hill",
+      "name": "Annette Hill",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2134,
+      "works_count": 146,
+      "rank": 138,
+      "source_url": "https://openalex.org/A5006805161"
+    },
+    {
+      "scholar_id": "sc_albert-cohen",
+      "name": "Albert Cohen",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 2124,
+      "works_count": 51,
+      "rank": 139,
+      "source_url": "https://openalex.org/A5042217478"
+    },
+    {
+      "scholar_id": "sc_milton-gordon",
+      "name": "Milton Gordon",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1946,
+      "works_count": 54,
+      "rank": 140,
+      "source_url": "https://openalex.org/A5058518716"
+    },
+    {
+      "scholar_id": "sc_betty-friedan",
+      "name": "Betty Friedan",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1914,
+      "works_count": 45,
+      "rank": 141,
+      "source_url": "https://openalex.org/A5067234844"
+    },
+    {
+      "scholar_id": "sc_robin-fox",
+      "name": "Robin Fox",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1756,
+      "works_count": 172,
+      "rank": 142,
+      "source_url": "https://openalex.org/A5103840228"
+    },
+    {
+      "scholar_id": "sc_steven-horwitz",
+      "name": "Steven Horwitz",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1682,
+      "works_count": 237,
+      "rank": 143,
+      "source_url": "https://openalex.org/A5084868670"
+    },
+    {
+      "scholar_id": "sc_shulamith-firestone",
+      "name": "Shulamith Firestone",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1672,
+      "works_count": 19,
+      "rank": 144,
+      "source_url": "https://openalex.org/A5089208525"
+    },
+    {
+      "scholar_id": "sc_luke-martell",
+      "name": "Luke Martell",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1641,
+      "works_count": 152,
+      "rank": 145,
+      "source_url": "https://openalex.org/A5104358936"
+    },
+    {
+      "scholar_id": "sc_ralph-miliband",
+      "name": "Ralph Miliband",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1594,
+      "works_count": 140,
+      "rank": 146,
+      "source_url": "https://openalex.org/A5113797372"
+    },
+    {
+      "scholar_id": "sc_glenn-rikowski",
+      "name": "Glenn Rikowski",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1458,
+      "works_count": 109,
+      "rank": 147,
+      "source_url": "https://openalex.org/A5089744334"
+    },
+    {
+      "scholar_id": "sc_jean-duncombe",
+      "name": "Jean Duncombe",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1431,
+      "works_count": 20,
+      "rank": 148,
+      "source_url": "https://openalex.org/A5059083302"
+    },
+    {
+      "scholar_id": "sc_amy-chua",
+      "name": "Amy Chua",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1309,
+      "works_count": 28,
+      "rank": 149,
+      "source_url": "https://openalex.org/A5110283791"
+    },
+    {
+      "scholar_id": "sc_farzana-shain",
+      "name": "Farzana Shain",
+      "tier": "N",
+      "tier_label": "普通",
+      "cited_by_count": 1283,
+      "works_count": 40,
+      "rank": 150,
+      "source_url": "https://openalex.org/A5072954577"
+    },
+    {
+      "scholar_id": "sc_peter-willmott",
+      "name": "Peter Willmott",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1250,
+      "works_count": 85,
+      "rank": 151,
+      "source_url": "https://openalex.org/A5020220470"
+    },
+    {
+      "scholar_id": "sc_eli-zaretsky",
+      "name": "Eli Zaretsky",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1249,
+      "works_count": 138,
+      "rank": 152,
+      "source_url": "https://openalex.org/A5081575439"
+    },
+    {
+      "scholar_id": "sc_andrew-keen",
+      "name": "Andrew Keen",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1205,
+      "works_count": 15,
+      "rank": 153,
+      "source_url": "https://openalex.org/A5016117732"
+    },
+    {
+      "scholar_id": "sc_lionel-tiger",
+      "name": "Lionel Tiger",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1191,
+      "works_count": 123,
+      "rank": 154,
+      "source_url": "https://openalex.org/A5076199499"
+    },
+    {
+      "scholar_id": "sc_bernadette-hanlon",
+      "name": "Bernadette Hanlon",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1148,
+      "works_count": 55,
+      "rank": 155,
+      "source_url": "https://openalex.org/A5011472441"
+    },
+    {
+      "scholar_id": "sc_thomas-vicino",
+      "name": "Thomas Vicino",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1140,
+      "works_count": 63,
+      "rank": 156,
+      "source_url": "https://openalex.org/A5015272543"
+    },
+    {
+      "scholar_id": "sc_anne-gray",
+      "name": "Anne Gray",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1031,
+      "works_count": 23,
+      "rank": 157,
+      "source_url": "https://openalex.org/A5112293585"
+    },
+    {
+      "scholar_id": "sc_jeremy-seabrook",
+      "name": "Jeremy Seabrook",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 1030,
+      "works_count": 105,
+      "rank": 158,
+      "source_url": "https://openalex.org/A5111340008"
+    },
+    {
+      "scholar_id": "sc_dennis-marsden",
+      "name": "Dennis Marsden",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 993,
+      "works_count": 51,
+      "rank": 159,
+      "source_url": "https://openalex.org/A5049306975"
+    },
+    {
+      "scholar_id": "sc_leslie-wilkins",
+      "name": "Leslie Wilkins",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 966,
+      "works_count": 113,
+      "rank": 160,
+      "source_url": "https://openalex.org/A5108654303"
+    },
+    {
+      "scholar_id": "sc_serena-parekh",
+      "name": "Serena Parekh",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 951,
+      "works_count": 55,
+      "rank": 161,
+      "source_url": "https://openalex.org/A5088842429"
+    },
+    {
+      "scholar_id": "sc_alexandra-allan",
+      "name": "Alexandra Allan",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 940,
+      "works_count": 37,
+      "rank": 162,
+      "source_url": "https://openalex.org/A5041305046"
+    },
+    {
+      "scholar_id": "sc_mike-wayne",
+      "name": "Mike Wayne",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 896,
+      "works_count": 90,
+      "rank": 163,
+      "source_url": "https://openalex.org/A5076267492"
+    },
+    {
+      "scholar_id": "sc_irene-bruegel",
+      "name": "Irene Bruegel",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 862,
+      "works_count": 63,
+      "rank": 164,
+      "source_url": "https://openalex.org/A5073795416"
+    },
+    {
+      "scholar_id": "sc_steve-chibnall",
+      "name": "Steve Chibnall",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 830,
+      "works_count": 79,
+      "rank": 165,
+      "source_url": "https://openalex.org/A5084805034"
+    },
+    {
+      "scholar_id": "sc_marjorie-ferguson",
+      "name": "Marjorie Ferguson",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 825,
+      "works_count": 17,
+      "rank": 166,
+      "source_url": "https://openalex.org/A5089732112"
+    },
+    {
+      "scholar_id": "sc_michelle-stanworth",
+      "name": "Michelle Stanworth",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 771,
+      "works_count": 76,
+      "rank": 167,
+      "source_url": "https://openalex.org/A5067670216"
+    },
+    {
+      "scholar_id": "sc_declan-gaffney",
+      "name": "Declan Gaffney",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 766,
+      "works_count": 29,
+      "rank": 168,
+      "source_url": "https://openalex.org/A5113148931"
+    },
+    {
+      "scholar_id": "sc_diane-pearce",
+      "name": "Diane Pearce",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 726,
+      "works_count": 5,
+      "rank": 169,
+      "source_url": "https://openalex.org/A5022661821"
+    },
+    {
+      "scholar_id": "sc_elizabeth-newson",
+      "name": "Elizabeth Newson",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 669,
+      "works_count": 63,
+      "rank": 170,
+      "source_url": "https://openalex.org/A5031912475"
+    },
+    {
+      "scholar_id": "sc_ana-rey-cao",
+      "name": "Ana Rey-Cao",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 639,
+      "works_count": 77,
+      "rank": 171,
+      "source_url": "https://openalex.org/A5101664983"
+    },
+    {
+      "scholar_id": "sc_kazi-islam",
+      "name": "Kazi Islam",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 555,
+      "works_count": 12,
+      "rank": 172,
+      "source_url": "https://openalex.org/A5046817170"
+    },
+    {
+      "scholar_id": "sc_sue-palmer",
+      "name": "Sue Palmer",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 555,
+      "works_count": 13,
+      "rank": 173,
+      "source_url": "https://openalex.org/A5043936052"
+    },
+    {
+      "scholar_id": "sc_tessa-blackstone",
+      "name": "Tessa Blackstone",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 555,
+      "works_count": 74,
+      "rank": 174,
+      "source_url": "https://openalex.org/A5030106772"
+    },
+    {
+      "scholar_id": "sc_michael-young",
+      "name": "Michael Young",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 539,
+      "works_count": 19,
+      "rank": 175,
+      "source_url": "https://openalex.org/A5036269432"
+    },
+    {
+      "scholar_id": "sc_barry-sugarman",
+      "name": "Barry Sugarman",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 503,
+      "works_count": 42,
+      "rank": 176,
+      "source_url": "https://openalex.org/A5079901271"
+    },
+    {
+      "scholar_id": "sc_kate-millett",
+      "name": "Kate Millett",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 491,
+      "works_count": 57,
+      "rank": 177,
+      "source_url": "https://openalex.org/A5018975499"
+    },
+    {
+      "scholar_id": "sc_tony-charlton",
+      "name": "Tony Charlton",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 485,
+      "works_count": 50,
+      "rank": 178,
+      "source_url": "https://openalex.org/A5063706968"
+    },
+    {
+      "scholar_id": "sc_anthony-mcmahon",
+      "name": "Anthony McMahon",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 480,
+      "works_count": 44,
+      "rank": 179,
+      "source_url": "https://openalex.org/A5067180057"
+    },
+    {
+      "scholar_id": "sc_kenichi-ohmae",
+      "name": "Kenichi Ohmae",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 466,
+      "works_count": 10,
+      "rank": 180,
+      "source_url": "https://openalex.org/A5023249464"
+    },
+    {
+      "scholar_id": "sc_melanie-phillips",
+      "name": "Melanie Phillips",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 454,
+      "works_count": 26,
+      "rank": 181,
+      "source_url": "https://openalex.org/A5109264167"
+    },
+    {
+      "scholar_id": "sc_godula-kosack",
+      "name": "Godula Kosack",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 443,
+      "works_count": 39,
+      "rank": 182,
+      "source_url": "https://openalex.org/A5062820177"
+    },
+    {
+      "scholar_id": "sc_guy-cumberbatch",
+      "name": "Guy Cumberbatch",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 334,
+      "works_count": 29,
+      "rank": 183,
+      "source_url": "https://openalex.org/A5057282906"
+    },
+    {
+      "scholar_id": "sc_robert-chester",
+      "name": "Robert Chester",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 330,
+      "works_count": 35,
+      "rank": 184,
+      "source_url": "https://openalex.org/A5071492790"
+    },
+    {
+      "scholar_id": "sc_eduardo-galeano",
+      "name": "Eduardo Galeano",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 325,
+      "works_count": 168,
+      "rank": 185,
+      "source_url": "https://openalex.org/A5056239720"
+    },
+    {
+      "scholar_id": "sc_jason-nicholls",
+      "name": "Jason Nicholls",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 315,
+      "works_count": 21,
+      "rank": 186,
+      "source_url": "https://openalex.org/A5112044184"
+    },
+    {
+      "scholar_id": "sc_shelley-wilcox",
+      "name": "Shelley Wilcox",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 299,
+      "works_count": 19,
+      "rank": 187,
+      "source_url": "https://openalex.org/A5049436882"
+    },
+    {
+      "scholar_id": "sc_johnson-oluwole-ayodele",
+      "name": "Johnson Oluwole Ayodele",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 254,
+      "works_count": 47,
+      "rank": 188,
+      "source_url": "https://openalex.org/A5007918044"
+    },
+    {
+      "scholar_id": "sc_tony-sewell",
+      "name": "Tony Sewell",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 239,
+      "works_count": 7,
+      "rank": 189,
+      "source_url": "https://openalex.org/A5003224981"
+    },
+    {
+      "scholar_id": "sc_nicola-ross",
+      "name": "Nicola Ross",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 233,
+      "works_count": 25,
+      "rank": 190,
+      "source_url": "https://openalex.org/A5005757141"
+    },
+    {
+      "scholar_id": "sc_ronald-fletcher",
+      "name": "Ronald Fletcher",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 216,
+      "works_count": 79,
+      "rank": 191,
+      "source_url": "https://openalex.org/A5109418673"
+    },
+    {
+      "scholar_id": "sc_jo-mortimore",
+      "name": "Jo Mortimore",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 207,
+      "works_count": 16,
+      "rank": 192,
+      "source_url": "https://openalex.org/A5030634920"
+    },
+    {
+      "scholar_id": "sc_fran-ansley",
+      "name": "Fran Ansley",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 195,
+      "works_count": 16,
+      "rank": 193,
+      "source_url": "https://openalex.org/A5007889900"
+    },
+    {
+      "scholar_id": "sc_michiko-kakutani",
+      "name": "Michiko Kakutani",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 184,
+      "works_count": 3,
+      "rank": 194,
+      "source_url": "https://openalex.org/A5065105939"
+    },
+    {
+      "scholar_id": "sc_stanley-cohen",
+      "name": "Stanley Cohen",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 123,
+      "works_count": 16,
+      "rank": 195,
+      "source_url": "https://openalex.org/A5105403596"
+    },
+    {
+      "scholar_id": "sc_jennifer-sommerville",
+      "name": "Jennifer Sommerville",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 107,
+      "works_count": 17,
+      "rank": 196,
+      "source_url": "https://openalex.org/A5112360361"
+    },
+    {
+      "scholar_id": "sc_thomas-sankara",
+      "name": "Thomas Sankara",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 104,
+      "works_count": 12,
+      "rank": 197,
+      "source_url": "https://openalex.org/A5078296258"
+    },
+    {
+      "scholar_id": "sc_roshan-ali",
+      "name": "Roshan Ali",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 73,
+      "works_count": 3,
+      "rank": 198,
+      "source_url": "https://openalex.org/A5016213980"
+    },
+    {
+      "scholar_id": "sc_ahmed-rameez-ul-huda",
+      "name": "Ahmed Rameez Ul Huda",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 67,
+      "works_count": 1,
+      "rank": 199,
+      "source_url": "https://openalex.org/A5012260452"
+    },
+    {
+      "scholar_id": "sc_ken-browne",
+      "name": "Ken Browne",
+      "tier": "C",
+      "tier_label": "基础",
+      "cited_by_count": 32,
+      "works_count": 5,
+      "rank": 200,
+      "source_url": "https://openalex.org/A5078954717"
+    }
+  ],
+  "unranked": [
+    {
+      "scholar_id": "sc_chris-edwards",
+      "name": "Chris Edwards",
+      "reason": "暂无可靠单一人选",
+      "note": "OpenAlex 中未找到可靠的“传统与现代结合/东亚集体主义”论述作者档案；同名教育学者与主题不符，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_cyndi-tebbel",
+      "name": "Cyndi Tebbel",
+      "reason": "OpenAlex 未找到",
+      "note": ""
+    },
+    {
+      "scholar_id": "sc_david-morley",
+      "name": "David Morley",
+      "reason": "引用档案质量：incomplete",
+      "note": "OpenAlex 作者档案未完整归并 Family Television / Nationwide 等专著，被引量不能视为完整学术影响。"
+    },
+    {
+      "scholar_id": "sc_douglas-murray",
+      "name": "Douglas Murray",
+      "reason": "引用档案质量：contaminated",
+      "note": "OpenAlex 作者档案混入同名作者作品。"
+    },
+    {
+      "scholar_id": "sc_eirene-mitsos",
+      "name": "Eirene Mitsos",
+      "reason": "OpenAlex 未找到",
+      "note": ""
+    },
+    {
+      "scholar_id": "sc_freddy-gray",
+      "name": "Freddy Gray",
+      "reason": "OpenAlex 未找到",
+      "note": ""
+    },
+    {
+      "scholar_id": "sc_gregory-mccabe",
+      "name": "Gregory McCabe",
+      "reason": "暂无可靠单一人选",
+      "note": "OpenAlex 中未找到与课程词汇“超级英雄电影/去抑制”研究可靠对应的作者档案，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_herbert-hyman",
+      "name": "Herbert Hyman",
+      "reason": "引用档案质量：partial",
+      "note": "OpenAlex 作者档案混入少量同名化学作品。"
+    },
+    {
+      "scholar_id": "sc_john-whale",
+      "name": "John Whale",
+      "reason": "暂无可靠单一人选",
+      "note": "OpenAlex 未找到可靠的媒体评论者 John Whale 作者档案（The Politics of the Media 等著作未挂作者 ID），暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_kate-bell",
+      "name": "Kate Bell",
+      "reason": "引用档案质量：incomplete",
+      "note": "OpenAlex 作者档案未覆盖其全部福利报道研究，被引量偏低。"
+    },
+    {
+      "scholar_id": "sc_kate-reynolds",
+      "name": "Kate Reynolds",
+      "reason": "暂无可靠单一人选",
+      "note": "OpenAlex 同名多为心理学/健康学者，未找到与课程/性别论述可靠对应的作者档案，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_marfa-ines-taboas-pais",
+      "name": "Marfa Ines Taboas-Pais",
+      "reason": "OpenAlex 未找到",
+      "note": ""
+    },
+    {
+      "scholar_id": "sc_marie-ruge",
+      "name": "Marie Ruge",
+      "reason": "OpenAlex 未找到",
+      "note": ""
+    },
+    {
+      "scholar_id": "sc_michael-anderson",
+      "name": "Michael Anderson",
+      "reason": "暂无可靠单一人选",
+      "note": "相关著作 Approaches to the History of the Western Family 可见，但 OpenAlex 同名档案混并严重，无干净单一档案，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_michael-ward",
+      "name": "Michael Ward",
+      "reason": "暂无可靠单一人选",
+      "note": "未找到与 The Boiz and the Geeks 研究可靠对应的 OpenAlex 作者档案，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_owen-spencer-thomas",
+      "name": "Owen Spencer-Thomas",
+      "reason": "OpenAlex 未找到",
+      "note": ""
+    },
+    {
+      "scholar_id": "sc_paul-connolly",
+      "name": "Paul Connolly",
+      "reason": "引用档案质量：contaminated",
+      "note": "OpenAlex 作者档案混入同名大气科学学者。"
+    },
+    {
+      "scholar_id": "sc_paul-henderson",
+      "name": "Paul Henderson",
+      "reason": "暂无可靠单一人选",
+      "note": "未找到与“智力概念被反向工程/合法化特权”论述可靠对应的 OpenAlex 作者档案，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_paul-kennedy",
+      "name": "Paul Kennedy",
+      "reason": "暂无可靠单一人选",
+      "note": "Global Sociology 的共同作者 Paul Kennedy 在 OpenAlex 该作品上无作者 ID；同名历史学家 Paul Kennedy 不是本人，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_pearce-et-al",
+      "name": "Pearce et al.",
+      "reason": "暂无可靠单一人选",
+      "note": "按规则跳过 OpenAlex 匹配。"
+    },
+    {
+      "scholar_id": "sc_richard-rhodes",
+      "name": "Richard Rhodes",
+      "reason": "暂无可靠单一人选",
+      "note": "未找到与 2000 年“电视与欧美/日本暴力犯罪”研究可靠对应的 OpenAlex 作者档案，暂不匹配。"
+    },
+    {
+      "scholar_id": "sc_timberly-martin",
+      "name": "Timberly Martin",
+      "reason": "暂无可靠单一人选",
+      "note": "OpenAlex 未找到作者档案，暂不匹配。"
+    }
+  ]
+}

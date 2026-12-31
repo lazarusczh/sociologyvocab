@@ -1,0 +1,480 @@
+{
+  "excluded": {
+    "America Psychology Association (APA)": "机构/协会，不是学者；词库拼写为 America，规范名应为 American Psychological Association",
+    "America Sociology Association (ASA)": "机构/协会，不是学者；词库拼写为 America，规范名应为 American Sociological Association",
+    "Centre for the Modern Family (quoted by Daily Mail)": "研究机构，不是学者",
+    "Congress Commission on Immigration Reform": "政府委员会，不是学者",
+    "Glasgow University Media Group (GUMG)": "研究团队，不是单个学者",
+    "Japan's 6th national survey on household changes": "调查项目，不是学者",
+    "Pew Research Centre": "研究机构，不是学者",
+    "Resource unknown": "占位条目，不是学者",
+    "RIAS (Ageas), a British insurance company": "保险公司，不是学者",
+    "Supreme People's Court of China": "司法机关，不是学者",
+    "UK Government": "政府，不是学者",
+    "US Congressional Research Service": "研究机构，不是学者",
+    "World Bank": "国际组织，不是学者"
+  },
+  "aliases": {
+    "Emile Durkheim": {
+      "canonical": "Émile Durkheim",
+      "aliases": [
+        "Emile Durkheim"
+      ]
+    },
+    "Phillipe Aries": {
+      "canonical": "Philippe Ariès",
+      "aliases": [
+        "Phillipe Aries"
+      ],
+      "note": "词库存在 Philippe Ariès 与 Phillipe Aries 两种写法，合并为同一人。"
+    },
+    "Manual Castells": {
+      "canonical": "Manuel Castells",
+      "aliases": [
+        "Manual Castells"
+      ],
+      "note": "词库拼写为 Manual Castells，按通行姓名规范为 Manuel Castells。"
+    },
+    "Kahlid Koser": {
+      "canonical": "Khalid Koser",
+      "aliases": [
+        "Kahlid Koser"
+      ],
+      "note": "词库拼写为 Kahlid Koser，按通行姓名规范为 Khalid Koser。"
+    },
+    "Stephan Ball": {
+      "canonical": "Stephen Ball",
+      "aliases": [
+        "Stephan Ball"
+      ],
+      "note": "词库拼写为 Stephan Ball，按通行姓名规范为 Stephen Ball。"
+    },
+    "Mairtin Mac an Ghaill": {
+      "canonical": "Máirtín Mac an Ghaill",
+      "aliases": [
+        "Mairtin Mac an Ghaill"
+      ],
+      "note": "补全爱尔兰语姓名重音符号。"
+    },
+    "Michael (Dunlop) Young": {
+      "canonical": "Michael (Dunlop) Young",
+      "aliases": [
+        "Michael Young",
+        "Michael Dunlop Young"
+      ],
+      "note": "Michael Dunlop Young，即 Lord Young of Dartington（1915–2002）；《The Rise of the Meritocracy》作者、Peter Willmott 的合著者。与教育社会学家 Michael F. D. Young 不是同一人。"
+    },
+    "Michael Young": {
+      "canonical": "Michael (Dunlop) Young",
+      "aliases": [
+        "Michael Young"
+      ],
+      "note": "仅用于合著条目中的成员名；合著成员单独拆分会绕过此别名规则，不生成人物卡。"
+    },
+    "Michael F.D. Young": {
+      "canonical": "Michael F. D. Young",
+      "aliases": [
+        "Michael F.D. Young"
+      ],
+      "note": "教育社会学家，研究课程知识与权力关系；与 Lord Young of Dartington 不是同一人。"
+    },
+    "bell hooks": {
+      "canonical": "bell hooks",
+      "aliases": [
+        "Gloria Jean Watkins"
+      ],
+      "note": "笔名 bell hooks，本名 Gloria Jean Watkins；原文笔名全小写，保留。"
+    },
+    "Andre Gunder Frank": {
+      "canonical": "André Gunder Frank",
+      "aliases": [
+        "Andre Gunder Frank"
+      ]
+    },
+    "Jean-Francois Lyotard": {
+      "canonical": "Jean-François Lyotard",
+      "aliases": [
+        "Jean-Francois Lyotard"
+      ]
+    },
+    "Pearce": {
+      "canonical": "Pearce et al.",
+      "aliases": [
+        "Pearce"
+      ],
+      "identity_status": "needs_review",
+      "skip_openalex": true,
+      "note": "原文只写 'Pearce et al.'（美国单亲家庭统计），无法确认与词库里的 'Diane Pearce'（贫困女性化）是同一人，暂不归并，也不匹配 OpenAlex。"
+    }
+  },
+  "openalex": {
+    "Máirtín Mac an Ghaill": {
+      "query": "Mairtin Mac an Ghaill"
+    },
+    "Pearce et al.": {
+      "skip": true
+    },
+    "Albert Cohen": {
+      "author_id": "A5042217478",
+      "note": "人工核对：犯罪学家 Albert K. Cohen（Delinquent Boys, 1955）；原自动匹配为数学家。"
+    },
+    "Anne Gray": {
+      "author_id": "A5112293585",
+      "note": "人工核对：Anne Gray（The Time Economy of Parenting, 2006）；原姓名搜索首位为生物医学研究者。"
+    },
+    "Barry Sugarman": {
+      "author_id": "A5079901271",
+      "note": "人工核对：教育社会学者（The School and Moral Development；Introduction to Moral Education；1967 年伦敦学童研究）。"
+    },
+    "Ben Barber": {
+      "author_id": "A5109802190",
+      "note": "人工核对：Benjamin R. Barber（Jihad vs. McWorld, 1995；Strong Democracy）；原自动匹配为图论研究者。"
+    },
+    "Charles Murray": {
+      "author_id": "A5103975611",
+      "note": "人工核对：Charles A. Murray（The Bell Curve；Losing Ground）；原姓名搜索前 5 条无此作者。"
+    },
+    "David Morley": {
+      "author_id": "A5102457470",
+      "note": "人工核对：媒体/文化研究 David Morley（Goldsmiths；Stuart Hall: Critical Dialogues；Television and gender）；原自动匹配为神经科研究者。OpenAlex 对其专著的归并有缺漏，被引量偏低。",
+      "citation_quality": "incomplete",
+      "citation_note": "OpenAlex 作者档案未完整归并 Family Television / Nationwide 等专著，被引量不能视为完整学术影响。"
+    },
+    "Deborah Chambers": {
+      "author_id": "A5057714547",
+      "note": "人工核对：媒体/文化研究 Deborah Chambers（Women and Journalism；Representing the Family）。"
+    },
+    "Douglas Murray": {
+      "author_id": "A5075644587",
+      "note": "人工核对：Douglas J. Murray（The Strange Death of Europe, 2017）；档案混入同名军事/法律作品，被引量不能直接用作稀有度刻度。",
+      "citation_quality": "contaminated",
+      "citation_note": "OpenAlex 作者档案混入同名作者作品。"
+    },
+    "George Herbert Mead": {
+      "author_id": "A5111378233",
+      "note": "人工核对：George H. Mead（Mind, Self, and Society 等）；替换仅 1 作品 0 被引的同名档案。"
+    },
+    "Jennifer Sommerville": {
+      "author_id": "A5112360361",
+      "note": "人工核对：Jennifer Somerville（OpenAlex 显示单 m；Feminism and the Family, 2000）；原自动匹配为外科研究者。"
+    },
+    "Kate Bell": {
+      "author_id": "A5147356733",
+      "note": "人工核对：福利/劳动力市场政策研究 Kate Bell（Lone parents and mini jobs；Inequality in the labour market），与 Ben Baumberg、Declan Gaffney 的福利报道研究领域吻合；OpenAlex 著作覆盖有限。",
+      "citation_quality": "incomplete",
+      "citation_note": "OpenAlex 作者档案未覆盖其全部福利报道研究，被引量偏低。"
+    },
+    "Kazi Islam": {
+      "author_id": "A5046817170",
+      "note": "人工核对：Kazi Md Mukitul Islam（Gender stereotypes and education: A comparative content analysis...，2018，338 引）；原自动匹配为 RNA 干扰研究者。"
+    },
+    "Michael (Dunlop) Young": {
+      "author_id": "A5036269432",
+      "note": "人工核对：Michael Dunlop Young（The Rise of the Meritocracy；Family and Kinship in East London 合著者）。"
+    },
+    "Nicola Ross": {
+      "author_id": "A5005757141",
+      "note": "人工核对：Nicola M. Ross（Relationships between grandparents and teenage grandchildren, 2005；Grandparents and Teen Grandchildren, 2005）；原自动匹配为麻醉研究者。"
+    },
+    "Paul Connolly": {
+      "author_id": "A5081663338",
+      "note": "人工核对：教育/种族研究 Paul Connolly（Racism, Gender Identities and Young Children；Boys and Schooling in the Early Years）；档案混入同名大气科学学者，被引量不可直接用于稀有度。",
+      "citation_quality": "contaminated",
+      "citation_note": "OpenAlex 作者档案混入同名大气科学学者。"
+    },
+    "Paul Willis": {
+      "author_id": "A5059972374",
+      "note": "人工核对：Paul E. Willis（Common Culture；Profane Culture；Learning to Labour；Youth Culture and Social Dynamics）。另一候选 A5003035296 与多个同名作者混并。"
+    },
+    "Richard Edwards": {
+      "author_id": "A5101721463",
+      "note": "人工核对：成人/继续教育与教育研究 Richard Edwards（Postmodernism and Education；Teacher Agency in Curriculum Making）。"
+    },
+    "Richard Herrnstein": {
+      "author_id": "A5007803762",
+      "note": "人工核对：Richard J. Herrnstein（The Bell Curve；Crime and Human Nature；与 Charles A. Murray 合著）。"
+    },
+    "Robert Rapoport": {
+      "author_id": "A5108568807",
+      "note": "人工核对：Robert Norman Rapoport（Dual Career Family；Families and Work；与 Rhona Rapoport 合著）。"
+    },
+    "Robin Cohen": {
+      "author_id": "A5000636604",
+      "note": "人工核对：Robin A. Cohen（Diaspora/migration/transnational identity；Global Sociology 合著者；Global Diasporas）。"
+    },
+    "Ronald Fletcher": {
+      "author_id": "A5109418673",
+      "note": "人工核对：社会学理论 Ronald Fletcher（The Making of Sociology；Functionalism as a Social Theory；The Crisis of Industrial Civilization）。"
+    },
+    "Roshan Ali": {
+      "author_id": "A5016213980",
+      "note": "人工核对：Roshan Amber Ali（合著 Portrayal of Women in Pakistani Media, 2015；该文 67 引）；原自动匹配为材料科学研究者。"
+    },
+    "Stanley Cohen": {
+      "author_id": "A5105403596",
+      "note": "人工核对：犯罪学/媒体研究 Stanley Cohen（Folk Devils and Moral Panics；The Manufacture of News；Escape Attempts）；原自动匹配为生物化学同名作者。"
+    },
+    "Stuart Foster": {
+      "author_id": "A5086911101",
+      "note": "人工核对：历史教育 Stuart Foster（What Shall We Tell the Children?；历史教科书研究）；原姓名搜索首位为医学超声研究者。"
+    },
+    "William Whyte": {
+      "author_id": "A5000160202",
+      "note": "人工核对：William Foote Whyte（Street Corner Society；Participatory Action Research）；原自动匹配为室内空气/健康研究者。"
+    },
+    "Chris Edwards": {
+      "skip": true,
+      "note": "OpenAlex 中未找到可靠的“传统与现代结合/东亚集体主义”论述作者档案；同名教育学者与主题不符，暂不匹配。"
+    },
+    "Gregory McCabe": {
+      "skip": true,
+      "note": "OpenAlex 中未找到与课程词汇“超级英雄电影/去抑制”研究可靠对应的作者档案，暂不匹配。"
+    },
+    "John Whale": {
+      "skip": true,
+      "note": "OpenAlex 未找到可靠的媒体评论者 John Whale 作者档案（The Politics of the Media 等著作未挂作者 ID），暂不匹配。"
+    },
+    "Kate Reynolds": {
+      "skip": true,
+      "note": "OpenAlex 同名多为心理学/健康学者，未找到与课程/性别论述可靠对应的作者档案，暂不匹配。"
+    },
+    "Michael Anderson": {
+      "skip": true,
+      "note": "相关著作 Approaches to the History of the Western Family 可见，但 OpenAlex 同名档案混并严重，无干净单一档案，暂不匹配。"
+    },
+    "Michael Ward": {
+      "skip": true,
+      "note": "未找到与 The Boiz and the Geeks 研究可靠对应的 OpenAlex 作者档案，暂不匹配。"
+    },
+    "Paul Henderson": {
+      "skip": true,
+      "note": "未找到与“智力概念被反向工程/合法化特权”论述可靠对应的 OpenAlex 作者档案，暂不匹配。"
+    },
+    "Paul Kennedy": {
+      "skip": true,
+      "note": "Global Sociology 的共同作者 Paul Kennedy 在 OpenAlex 该作品上无作者 ID；同名历史学家 Paul Kennedy 不是本人，暂不匹配。"
+    },
+    "Richard Rhodes": {
+      "skip": true,
+      "note": "未找到与 2000 年“电视与欧美/日本暴力犯罪”研究可靠对应的 OpenAlex 作者档案，暂不匹配。"
+    },
+    "Timberly Martin": {
+      "skip": true,
+      "note": "OpenAlex 未找到作者档案，暂不匹配。"
+    },
+    "Alvin Gouldner": {
+      "author_id": "A5110332819",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Amy Chua": {
+      "author_id": "A5110283791",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Annette Lareau": {
+      "author_id": "A5017857804",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Arlie Hochschild": {
+      "author_id": "A5028863339",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Arthur Jensen": {
+      "author_id": "A5103561785",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Barbara Risman": {
+      "author_id": "A5072332970",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Basil Bernstein": {
+      "author_id": "A5113467182",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Ben Baumberg": {
+      "author_id": "A5035695727",
+      "note": "人工核对：Ben Baumberg Geiger（现用名）；主题为社会政策/退休/残障与就业，与福利报道研究一致。"
+    },
+    "Charles Cooley": {
+      "author_id": "A5032268593",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "David Gillborn": {
+      "author_id": "A5023628866",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Dennis Wrong": {
+      "author_id": "A5031571011",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Edmund Leach": {
+      "author_id": "A5104071894",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Edward Herman": {
+      "author_id": "A5066626954",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "George Borjas": {
+      "author_id": "A5003739742",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "George Murdock": {
+      "author_id": "A5075158382",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Hans Eysenck": {
+      "author_id": "A5110689129",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Henry Giroux": {
+      "author_id": "A5003352720",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Herbert Gans": {
+      "author_id": "A5109903059",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Herbert Gintis": {
+      "author_id": "A5018797763",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Howard Becker": {
+      "author_id": "A5086072624",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Immanuel Wallerstein": {
+      "author_id": "A5033277158",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Ivan Illich": {
+      "author_id": "A5018958570",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "James Banks": {
+      "author_id": "A5024723921",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Jay Blumler": {
+      "author_id": "A5112022939",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Jeffrey Sachs": {
+      "author_id": "A5053249725",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "John Goldthorpe": {
+      "author_id": "A5069735487",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Leslie Wilkins": {
+      "author_id": "A5108654303",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Loraine Gelsthorpe": {
+      "author_id": "A5044959880",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Manfred Steger": {
+      "author_id": "A5059645598",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Michael Sandel": {
+      "author_id": "A5024672426",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Milton Gordon": {
+      "author_id": "A5058518716",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Niaz Asadullah": {
+      "author_id": "A5091853933",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Nicholas Negroponte": {
+      "author_id": "A5053910694",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Paul Lazarsfeld": {
+      "author_id": "A5078937078",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Philip Vernon": {
+      "author_id": "A5108407347",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Pierre Bourdieu": {
+      "author_id": "A5035242470",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Raewyn Connell": {
+      "author_id": "A5060151416",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Robert Dahl": {
+      "author_id": "A5054228792",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Robert McChesney": {
+      "author_id": "A5003085881",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Robert Merton": {
+      "author_id": "A5112712778",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Robin Usher": {
+      "author_id": "A5079130978",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Stephen Ball": {
+      "author_id": "A5033821921",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Steven Horwitz": {
+      "author_id": "A5084868670",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Sudhir Venkatesh": {
+      "author_id": "A5108635780",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Thomas Friedman": {
+      "author_id": "A5060219470",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Thomas Kuhn": {
+      "author_id": "A5102738088",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Thomas Vicino": {
+      "author_id": "A5015272543",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Wilbert Moore": {
+      "author_id": "A5109805634",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "William Goode": {
+      "author_id": "A5112359246",
+      "note": "人工核对：规范名对应的作者档案；主题与代表作和词条论述一致。"
+    },
+    "Albert Halsey": {
+      "author_id": "A5015060123",
+      "note": "人工核对：A. H. Halsey（Change in British Society, 1978；教育社会学）。"
+    },
+    "Walt Whitman Rostow": {
+      "author_id": "A5061378543",
+      "note": "人工核对：Walt W. Rostow（The Stages of Economic Growth, 1959）。"
+    },
+    "James W.B. Douglas": {
+      "author_id": "A5012499523",
+      "note": "人工核对：James W. B. Douglas（The Home and the School, 1969；英国教育社会学家）。"
+    },
+    "Herbert Hyman": {
+      "author_id": "A5000863754",
+      "note": "人工核对：Herbert Hiram Hyman（调查方法/社会心理学）；OpenAlex 档案混入少量同名化学作品，被引量可能有小幅污染。",
+      "citation_quality": "partial",
+      "citation_note": "OpenAlex 作者档案混入少量同名化学作品。"
+    }
+  }
+}
