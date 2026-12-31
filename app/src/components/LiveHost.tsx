@@ -44,6 +44,7 @@ import CategoryFilter, { filterByPaperCat } from './CategoryFilter';
 import LiveBoard from './LiveBoard';
 import LiveOralHost from './LiveOralHost';
 import SimHost from './SimHost';
+import ClassDuelHost from './ClassDuelHost';
 
 // 输入框 -> 秒数：允许教师留空（回落默认），并夹在 5s ~ 600s 之间
 function toSeconds(v: string, fallback: number): number {
@@ -75,8 +76,8 @@ export default function LiveHost() {
 
   const stage: 'knockout' | 'buzz' = stageOverride ?? round?.stage ?? 'knockout';
 
-  // 创建前先选模式（两种模式刻意分开：拼写竞赛 / 口头速答）
-  const [mode, setMode] = useState<'spell' | 'oral'>('spell');
+  // 创建前先选模式（三种模式刻意分开：拼写竞赛 / 口头速答 / 课堂同题竞速）
+  const [mode, setMode] = useState<'spell' | 'oral' | 'classduel'>('spell');
 
   // 出题范围（仅拼写竞赛在创建前可选；创建后写进会话 config，之后只读）
   const [paper, setPaper] = useState('all');
@@ -155,7 +156,7 @@ export default function LiveHost() {
         const s = await fetchRunningSession();
         if (!alive) return;
         setSession(s);
-        if (s) await refresh(s.id);
+        if (s && s.kind === 'spell') await refresh(s.id);
         // 没有进行中的活动时，看一眼上一场（已结束的）—— 用于「重新开启（保留参与者）」
         const recent = uid ? await fetchRecentHostSession(uid) : null;
         if (alive) setLastSession(recent && recent.state !== 'running' && recent.kind === 'spell' ? recent : null);
@@ -177,7 +178,7 @@ export default function LiveHost() {
     // "cannot add postgres_changes callbacks ... after subscribe()"，
     // 而 effect 抛错 = React 卸载整棵树 = **整页白屏**（2026-10-08 事故）。
     // hooks 都在条件 return 之前，所以必须在这里显式跳过，不能靠"不渲染"来回避。
-    if (!session || session.kind === 'oral' || session.kind === 'sim') return;
+    if (!session || session.kind === 'oral' || session.kind === 'sim' || session.kind === 'classduel') return;
     return subscribeLive(session.id, () => void refresh(session.id));
   }, [session, refresh]);
 
@@ -377,15 +378,20 @@ export default function LiveHost() {
           <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <button className={mode === 'spell' ? 'primary' : 'ghost'} onClick={() => setMode('spell')}>拼写竞赛</button>
             <button className={mode === 'oral' ? 'primary' : 'ghost'} onClick={() => setMode('oral')}>口头速答</button>
+            <button className={mode === 'classduel' ? 'primary' : 'ghost'} onClick={() => setMode('classduel')}>课堂同题竞速</button>
           </div>
           <p className="muted" style={{ fontSize: '0.9rem', marginBottom: 0 }}>
             {mode === 'spell'
               ? '全班同一道题、答错出局、剩 3 人抢答定胜负。需要先选定题库范围。'
-              : '问题由你口头说，学生打字作答、随时可改；投屏匿名展示答案。不需要题库范围。'}
+              : mode === 'oral'
+                ? '问题由你口头说，学生打字作答、随时可改；投屏匿名展示答案。不需要题库范围。'
+                : '全班两两同题快问快答：同一时间开题，到点自动结算；支持瑞士轮 / 单循环 / 淘汰赛。'}
           </p>
         </div>
 
-        {mode === 'spell' ? (
+        {mode === 'classduel' ? (
+          <ClassDuelHost session={null} onCreated={(s) => setSession(s)} onExit={handleClose} />
+        ) : mode === 'spell' ? (
           <>
             <CategoryFilter
               items={vocab}
@@ -473,6 +479,11 @@ export default function LiveHost() {
   // 口头速答交给它自己的控制台（与拼写竞赛完全分开）
   if (session.kind === 'oral') {
     return <LiveOralHost session={session} onExit={handleClose} />;
+  }
+
+  // 课堂同题竞速：自己的创建 / 候场 / 控场面板
+  if (session.kind === 'classduel') {
+    return <ClassDuelHost session={session} onCreated={(s) => setSession(s)} onExit={handleClose} />;
   }
 
   const aliveCount = groupState.filter((s) => s.out_round_no === null).length;

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import LiveOralStudent from './LiveOralStudent';
 import SimStudent from './SimStudent';
+import ClassDuelStudent from './ClassDuelStudent';
 import {
   fetchGroupState,
   fetchLatestRound,
@@ -149,7 +150,7 @@ export default function LiveStudent() {
   useEffect(() => {
     // 同 LiveHost：口头速答的订阅归 LiveOralStudent，这里必须跳过，
     // 否则两个组件订阅同名 channel 会在 subscribe() 之后再加回调而抛错（白屏）。
-    if (!session || !joined || session.kind === 'oral' || session.kind === 'sim') return;
+    if (!session || !joined || session.kind === 'oral' || session.kind === 'sim' || session.kind === 'classduel') return;
     return subscribeLive(session.id, (sig) => {
       if (sig.table !== 'live_participants') void refresh(session.id);
     });
@@ -236,6 +237,11 @@ export default function LiveStudent() {
         <LiveOralStudent session={session} />
       </>
     );
+  }
+
+  // 课堂同题竞速：自己的学生端（自带标题、候场/答题/排名）
+  if (session.kind === 'classduel') {
+    return <ClassDuelStudent session={session} />;
   }
 
   if (!round) {

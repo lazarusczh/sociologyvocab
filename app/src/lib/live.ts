@@ -53,7 +53,7 @@ export function roundSeconds(config: Partial<LiveConfig> | null | undefined, sta
 export interface LiveSession {
   id: string;
   // sim = 模拟调研（控制台与数据层在 lib/sim.ts，这里只用于分派）
-  kind: 'spell' | 'guess' | 'oral' | 'sim';
+  kind: 'spell' | 'guess' | 'oral' | 'sim' | 'classduel';
   class_id: string | null;
   host_id: string | null;
   title: string | null;
