@@ -120,7 +120,7 @@ export default function HomeworkNoticeDialog({ quiz, onClose }: Props) {
             <div className="homework-modal__eyebrow">教师端 · 手动推送</div>
             <h3 id="homework-notice-dialog-title">作业首页通知</h3>
           </div>
-          <button className="ghost homework-modal__close" onClick={onClose} disabled={!!busy} aria-label="关闭">
+          <button className="homework-modal__close" onClick={onClose} disabled={!!busy} aria-label="关闭">
             ×
           </button>
         </div>

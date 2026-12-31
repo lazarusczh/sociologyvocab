@@ -2229,50 +2229,150 @@ export default function QuizManager() {
       {/* 导出 Word / PDF：只读题目快照 */}
       {exportSource && (
         <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 20, 27, 0.45)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+          className="export-modal__backdrop"
           onClick={() => { if (!exportBusy) setExportSource(null); }}
         >
-          <div className="card" style={{ maxWidth: 500, width: '100%', padding: '1rem' }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0 }}>导出「{exportSource.title}」</h3>
-            <p className="muted" style={{ fontSize: '0.85rem', marginTop: 0 }}>
-              按当前题目快照导出，不重新抽题；已有交卷也可导。PDF 走浏览器打印，请在打印窗口里选「另存为 PDF」。
-            </p>
-            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <input type="radio" name="export-format" checked={exportFormat === 'docx'} onChange={() => setExportFormat('docx')} /> Word（.docx）
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <input type="radio" name="export-format" checked={exportFormat === 'pdf'} onChange={() => setExportFormat('pdf')} /> PDF（打印）
-              </label>
-            </div>
-            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.4rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <input type="radio" name="export-blank" checked={exportBlank} onChange={() => setExportBlank(true)} /> 空白卷（学生用）
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <input type="radio" name="export-blank" checked={!exportBlank} onChange={() => setExportBlank(false)} /> 含答案（卷末附答案与评分标准）
-              </label>
-            </div>
-            <label style={{ display: 'block', marginTop: '0.6rem' }}>
-              <span className="muted" style={{ fontSize: '0.8rem' }}>页眉左侧（组名）</span>
-              <input value={exportHeaderLeft} onChange={(e) => setExportHeaderLeft(e.target.value)} style={{ width: '100%' }} disabled={exportBusy} />
-            </label>
-            <label style={{ display: 'block', marginTop: '0.6rem' }}>
-              <span className="muted" style={{ fontSize: '0.8rem' }}>页眉右侧（姓名栏；留空用默认 Name: (ENG) … (CHN) …）</span>
-              <input value={exportHeaderRight} onChange={(e) => setExportHeaderRight(e.target.value)} style={{ width: '100%' }} disabled={exportBusy} />
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: '0.6rem' }}>
-              <input type="checkbox" checked={exportIncludeContext} onChange={(e) => setExportIncludeContext(e.target.checked)} disabled={exportBusy} />
-              数据题附完整原文（默认只印含数据的句子）
-            </label>
-            <p className="muted" style={{ fontSize: '0.8rem', marginBottom: 0 }}>
-              共 {exportSource.questions.length} 题 / 满分 {exportSource.question_count} 分；页眉姓名栏只在首页打印。
-            </p>
-            <div className="row" style={{ justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.9rem' }}>
-              <button onClick={() => setExportSource(null)} disabled={exportBusy}>取消</button>
-              <button className="primary" onClick={confirmExport} disabled={exportBusy}>
-                {exportBusy ? '导出中…' : (exportFormat === 'docx' ? '导出 Word' : '打开打印窗口')}
+          <div
+            className="card export-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="export-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="export-modal__head">
+              <div className="export-modal__heading">
+                <div className="export-modal__eyebrow">导出纸质版</div>
+                <h3 id="export-modal-title">「{exportSource.title}」</h3>
+              </div>
+              <button
+                type="button"
+                className="homework-modal__close"
+                onClick={() => setExportSource(null)}
+                disabled={exportBusy}
+                aria-label="关闭导出弹窗"
+              >
+                ×
               </button>
+            </div>
+
+            <div className="export-modal__body">
+              <p className="export-modal__hint">
+                按当前题目快照导出，不重新抽题；已有交卷也可导。PDF 走浏览器打印，请在打印窗口里选「另存为 PDF」。
+              </p>
+
+              <fieldset className="export-modal__section" disabled={exportBusy}>
+                <legend>文件格式</legend>
+                <div className="export-choice-grid">
+                  <label className={`export-choice ${exportFormat === 'docx' ? 'is-selected' : ''}`}>
+                    <input
+                      className="export-choice__input"
+                      type="radio"
+                      name="export-format"
+                      checked={exportFormat === 'docx'}
+                      onChange={() => setExportFormat('docx')}
+                    />
+                    <span className="export-choice__indicator" aria-hidden="true" />
+                    <span className="export-choice__copy">
+                      <strong>Word</strong>
+                      <small>.docx 文档</small>
+                    </span>
+                  </label>
+                  <label className={`export-choice ${exportFormat === 'pdf' ? 'is-selected' : ''}`}>
+                    <input
+                      className="export-choice__input"
+                      type="radio"
+                      name="export-format"
+                      checked={exportFormat === 'pdf'}
+                      onChange={() => setExportFormat('pdf')}
+                    />
+                    <span className="export-choice__indicator" aria-hidden="true" />
+                    <span className="export-choice__copy">
+                      <strong>PDF</strong>
+                      <small>浏览器打印 / 另存为 PDF</small>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset className="export-modal__section" disabled={exportBusy}>
+                <legend>试卷版本</legend>
+                <div className="export-choice-grid">
+                  <label className={`export-choice ${exportBlank ? 'is-selected' : ''}`}>
+                    <input
+                      className="export-choice__input"
+                      type="radio"
+                      name="export-blank"
+                      checked={exportBlank}
+                      onChange={() => setExportBlank(true)}
+                    />
+                    <span className="export-choice__indicator" aria-hidden="true" />
+                    <span className="export-choice__copy">
+                      <strong>空白卷</strong>
+                      <small>学生用，不含答案</small>
+                    </span>
+                  </label>
+                  <label className={`export-choice ${!exportBlank ? 'is-selected' : ''}`}>
+                    <input
+                      className="export-choice__input"
+                      type="radio"
+                      name="export-blank"
+                      checked={!exportBlank}
+                      onChange={() => setExportBlank(false)}
+                    />
+                    <span className="export-choice__indicator" aria-hidden="true" />
+                    <span className="export-choice__copy">
+                      <strong>含答案</strong>
+                      <small>卷末附答案与评分标准</small>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div className="export-modal__fields">
+                <label className="export-modal__field">
+                  <span>页眉左侧（组名）</span>
+                  <input
+                    value={exportHeaderLeft}
+                    onChange={(e) => setExportHeaderLeft(e.target.value)}
+                    disabled={exportBusy}
+                  />
+                </label>
+                <label className="export-modal__field">
+                  <span>页眉右侧（姓名栏）</span>
+                  <input
+                    value={exportHeaderRight}
+                    onChange={(e) => setExportHeaderRight(e.target.value)}
+                    placeholder="留空使用默认：Name: (ENG) … (CHN) …"
+                    disabled={exportBusy}
+                  />
+                  <small>留空时使用默认姓名栏；页眉姓名栏只在首页打印。</small>
+                </label>
+              </div>
+
+              <label className="export-check">
+                <input
+                  type="checkbox"
+                  checked={exportIncludeContext}
+                  onChange={(e) => setExportIncludeContext(e.target.checked)}
+                  disabled={exportBusy}
+                />
+                <span className="export-check__copy">
+                  <strong>数据题附完整原文</strong>
+                  <small>默认只印含数据的句子</small>
+                </span>
+              </label>
+            </div>
+
+            <div className="export-modal__footer">
+              <div className="export-modal__summary">
+                共 <strong>{exportSource.questions.length}</strong> 题 · 满分 <strong>{exportSource.question_count}</strong> 分
+              </div>
+              <div className="export-modal__actions">
+                <button type="button" onClick={() => setExportSource(null)} disabled={exportBusy}>取消</button>
+                <button type="button" className="primary" onClick={confirmExport} disabled={exportBusy}>
+                  {exportBusy ? '导出中…' : (exportFormat === 'docx' ? '导出 Word' : '打开打印窗口')}
+                </button>
+              </div>
             </div>
           </div>
         </div>
